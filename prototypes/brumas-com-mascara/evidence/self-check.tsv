@@ -1,0 +1,23 @@
+time	2026-12-15 03:00:57
+keep	lines	0	pinned	0
+checklist	L1	unlisted	-	Look: "Noir da Serra": cada cômodo modelado e renderizado no Blender, luz de lampião quente contra sombra azul-chuva; carvão-azulado (sombra), sépia-papel (luz e texto), âmbar só no que é clicável, vinho só na acusação; suspeitos em retratos de silhueta distintos; o fantasma como gravura de jornal antigo. Assinatura: o cursor-lampião que ilumina a cena no escuro, e relâmpagos que clareiam tudo por um instante. Toda figura é desenhada: sem emoji, sem círculos simples. *(inferred (strong))*	
+checklist	L2	unlisted	-	References: Return of the Obra Dinn e The Case of the Golden Idol (dedução em lacunas, só os valores); Agatha Christie (casa isolada, quarto trancado); turmas de detetive de desenho animado (desmascarar o fantasma, só a vibe) *(inferred (strong))*	
+checklist	L3	unlisted	-	View: 2D (cenas pré-renderizadas 3D) · Camera: uma cena estática por cômodo + planta da casa *(provisional)*	
+checklist	F1	unlisted	-	Motor que carrega um caso de um arquivo de dados (cômodos, pistas, suspeitos, falas, solução)	
+checklist	F2	unlisted	-	Cenas por cômodo com pontos examináveis, cursor-lampião e planta para navegar (6 cômodos) *(provisional)*	
+checklist	F3	unlisted	-	Caderno com Pistas, Linha do tempo (22h–00h) e Suspeitos	
+checklist	F4	unlisted	-	Depoimentos fixos por suspeito; o parceiro comenta as descobertas	
+checklist	F5	unlisted	-	Solução em lacunas com fichas do caderno, confirmação em blocos, máscara que se desfaz e reconto final	
+checklist	F6	unlisted	-	Dicas em 3 níveis	
+checklist	F7	unlisted	-	Som sintetizado: chuva, trovão, relógio, "plim" e eureka, com botão de mudo	
+checklist	M1	unlisted	-	Relâmpago: a biblioteca aparece no escuro.	
+checklist	M2	unlisted	-	O parceiro sussurra que foi o Coronel de Capa.	
+checklist	M3	unlisted	-	Você passa o lampião pela sala, clica no relógio caído: "plim", e a pista voa para o caderno.	
+checklist	M4	unlisted	-	Mais pistas na biblioteca, o caderno abre a primeira pergunta em aberto, e a planta da casa se acende para o primeiro depoimento.	
+checklist	C1	unlisted	-	Sem relógio e sem penalidade.	
+checklist	C2	unlisted	-	Pelos 10 minutos chegam as contradições entre depoimentos e pistas.	
+checklist	C3	unlisted	-	Errar a solução só diz "algo não fecha", sem dizer onde.	
+checklist	C4	unlisted	-	Dicas em 3 níveis.	
+checklist	C5	unlisted	-	À 1h a luz cai: um evento novo muda cômodos e expõe segredos.	
+checklist	C6	unlisted	-	*(provisional)*	
+not_assessed	scripted run	the run did not finish (one-shot-run.sh exit 0, no done row)

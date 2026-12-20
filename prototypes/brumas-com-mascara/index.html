@@ -1,0 +1,919 @@
+<!doctype html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION -->
+<!-- Question: montar a solução com provas do caderno dá aquela sensação de eu desvendei? -->
+<!-- Date: 2026-12-15 -->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brumas com Máscara</title>
+<meta name="claude:search" content="Jogo de mistério policial no navegador, estilo whodunit. O jogador investiga uma pousada isolada pela tempestade com um cursor-lampião, examina pistas em cenas 3D renderizadas no Blender, ouve depoimentos de suspeitos e monta a solução em lacunas até desmascarar o falso fantasma. Visual noir em sépia e azul-chuva, point-and-click de dedução.">
+<style>
+  html, body { margin: 0; height: 100%; background: #07080c; overflow: hidden; }
+  body { font-variant-numeric: tabular-nums; }
+  canvas { display: block; margin: 0 auto; }
+  :root { --ink: #1e2230; --paper: #d9c29a; --amber: #e8a33d; --wine: #8e2a2a; --rain: #5b7a99; --txt: 20px; }
+  #ui { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; transform-origin: 0 0;
+        pointer-events: none; font-family: Georgia, 'Times New Roman', serif; color: var(--paper); }
+  #ui * { box-sizing: border-box; }
+  #ui .on { pointer-events: auto; }
+  .hidden { display: none !important; }
+  /* barra de cima: cômodo e objetivo */
+  #top { position: absolute; left: 0; top: 0; right: 0; height: 52px; display: flex; align-items: center; gap: 18px;
+         padding: 0 22px; background: linear-gradient(#07080cee, #07080c00); }
+  #roomName { font-size: 26px; letter-spacing: 1px; color: var(--paper); }
+  #objective { font-size: 17px; color: #b9a988; font-style: italic; }
+  #time { margin-left: auto; font-size: 18px; color: #8fa6bf; }
+  /* barra de baixo */
+  #bottom { position: absolute; left: 0; right: 0; bottom: 0; height: 64px; display: flex; align-items: center; gap: 8px;
+            padding: 0 14px; background: linear-gradient(#07080c00, #07080cf2 40%); }
+  .btn { font-family: inherit; font-size: 17px; color: var(--paper); background: #1e2230; border: 1px solid #4a4335;
+         border-radius: 4px; padding: 8px 12px; cursor: pointer; }
+  .btn:hover, .btn:focus-visible { border-color: var(--amber); color: #fff1d6; outline: none; }
+  .btn[disabled] { opacity: .35; cursor: default; }
+  .btn.here { border-color: var(--amber); background: #3a2a14; }
+  .btn.locked { opacity: .35; }
+  .btn.locked::after { content: ' (trancado)'; font-size: 13px; }
+  .btn.big { font-size: 19px; padding: 9px 16px; }
+  .btn.pulse { animation: pulse 1.4s ease-in-out infinite; }
+  @keyframes pulse { 50% { box-shadow: 0 0 18px var(--amber); border-color: var(--amber); } }
+  #rooms { display: flex; gap: 6px; }
+  #tools { margin-left: auto; display: flex; gap: 6px; }
+  .count { color: var(--amber); }
+  /* caixa de texto: examinar e depoimentos */
+  #box { position: absolute; left: 250px; right: 250px; bottom: 80px; min-height: 120px; padding: 16px 22px 14px;
+         background: #0d0f16f0; border: 1px solid #5a4d36; border-radius: 6px; font-size: var(--txt); line-height: 1.4;
+         box-shadow: 0 8px 30px #000c; }
+  #box .who { color: var(--amber); font-size: 17px; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px; }
+  #box .more { text-align: right; font-size: 15px; color: #9a8c70; margin-top: 8px; }
+  #box .new { color: var(--amber); font-size: 15px; margin-top: 6px; }
+  /* parceiro */
+  #partner { position: absolute; left: 16px; bottom: 80px; width: 220px; padding: 10px 12px; font-size: 16px; line-height: 1.35;
+             background: #161a24ee; border: 1px solid #39445a; border-radius: 6px; color: #c9d4e3; }
+  #partner b { color: #8fb0d6; display: block; font-size: 14px; letter-spacing: 1px; text-transform: uppercase; }
+  /* painéis grandes */
+  .panel { position: absolute; left: 70px; right: 70px; top: 60px; bottom: 76px; background: #11131bf7; border: 1px solid #5a4d36;
+           border-radius: 8px; box-shadow: 0 10px 50px #000; display: flex; flex-direction: column; }
+  .panel h2 { margin: 0; font-weight: normal; font-size: 28px; letter-spacing: 1px; }
+  .phead { display: flex; align-items: center; gap: 10px; padding: 14px 18px; border-bottom: 1px solid #3a3426; }
+  .phead .x { margin-left: auto; }
+  .pbody { flex: 1; overflow: auto; padding: 14px 18px; font-size: 18px; }
+  .tabs { display: flex; gap: 6px; margin-left: 20px; }
+  .card { border: 1px solid #4a4335; background: #1a1d27; border-radius: 5px; padding: 9px 11px; margin: 0 0 8px; cursor: pointer; }
+  .card .t { color: var(--amber); font-size: 17px; }
+  .card .r { color: #8e8470; font-size: 14px; float: right; }
+  .card .d { font-size: 16px; line-height: 1.35; color: #d8ccb2; margin-top: 3px; }
+  .card.pin { border-color: var(--amber); background: #2a2214; }
+  .grid { columns: 2; column-gap: 14px; }
+  .grid .card { break-inside: avoid; }
+  .pins { display: flex; gap: 12px; margin-bottom: 12px; }
+  .pins .card { flex: 1; cursor: default; }
+  .tl { position: relative; padding-left: 90px; }
+  .tl .row { position: relative; margin-bottom: 10px; }
+  .tl .h { position: absolute; left: -90px; width: 72px; text-align: right; color: #8fa6bf; font-size: 18px; }
+  .tl .row::before { content: ''; position: absolute; left: -12px; top: 8px; width: 8px; height: 8px; border-radius: 50%; background: var(--amber); }
+  .sus { display: flex; gap: 14px; border: 1px solid #3a3426; border-radius: 6px; padding: 10px; margin-bottom: 10px; background: #171a23; }
+  .sus canvas { width: 90px; height: 120px; flex: none; }
+  .sus .n { color: var(--paper); font-size: 20px; }
+  .sus .ro { color: #8e8470; font-size: 15px; }
+  .sus ul { margin: 6px 0 0; padding-left: 18px; font-size: 15px; color: #cbbd9f; }
+  .tag { font-size: 13px; padding: 3px 7px; border-radius: 3px; margin-left: 8px; cursor: pointer; border: 1px solid; }
+  .tag.s { color: #f0b9b0; border-color: var(--wine); }
+  .tag.d { color: #9fb3c9; border-color: #4f6580; }
+  .tag.n { color: #a89e88; border-color: #555; }
+  /* solução */
+  #solve .pbody { display: flex; gap: 18px; }
+  #maskCanvas { width: 260px; height: 340px; flex: none; border: 1px solid #3a3426; border-radius: 6px; background: #0b0c11; }
+  .blocks { flex: 1; }
+  .block { border: 1px solid #3a3426; border-radius: 6px; padding: 10px 12px; margin-bottom: 10px; background: #171a23; }
+  .block.ok { border-color: #6d8f5e; background: #18201a; }
+  .block .bt { color: var(--amber); font-size: 15px; letter-spacing: 1px; text-transform: uppercase; }
+  .block .sent { font-size: 19px; line-height: 2.0; }
+  .slot { display: inline-block; min-width: 150px; padding: 2px 10px; border-bottom: 2px dashed #8e7a55; color: #fff1d6;
+          cursor: pointer; line-height: 1.4; text-align: center; }
+  .slot.sel { border-bottom-color: var(--amber); background: #3a2a14; }
+  .slot.empty { color: #6f6655; }
+  .block .res { font-size: 15px; margin-left: 10px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; max-height: 160px; overflow: auto; padding: 8px;
+           border: 1px solid #3a3426; border-radius: 6px; }
+  .chip { font-family: inherit; font-size: 15px; padding: 4px 9px; border-radius: 14px; border: 1px solid #5a4d36; background: #221e16;
+          color: #e6d7b6; cursor: pointer; }
+  .chip.p { border-color: #7d3a3a; background: #2a1616; }
+  .chip:hover { border-color: var(--amber); }
+  /* aviso do apagão / textos centrais */
+  #banner { position: absolute; left: 0; right: 0; top: 260px; text-align: center; font-size: 28px; color: #fff1d6;
+            text-shadow: 0 0 20px #000, 0 0 6px #000; padding: 0 140px; line-height: 1.4; }
+  #hint { position: absolute; right: 16px; bottom: 80px; width: 330px; padding: 12px 14px; font-size: 17px; line-height: 1.4;
+          background: #1b170f; border: 1px solid #8e7a55; border-radius: 6px; color: #f2e4c4; }
+  #hint b { color: var(--amber); font-size: 14px; letter-spacing: 1px; text-transform: uppercase; display: block; }
+  /* final */
+  #end { position: absolute; inset: 0; background: #07080cf5; display: flex; }
+  #endMask { width: 420px; height: 560px; margin: 80px 20px 0 60px; }
+  #endText { flex: 1; padding: 60px 60px 30px 10px; font-size: 19px; line-height: 1.45; overflow: auto; }
+  #endText .step { margin-bottom: 14px; }
+  #endText .pr { font-size: 15px; color: #a3946f; }
+  #endText .pr span { color: var(--amber); }
+  #endText .pr i { color: #6e6655; }
+  #endText h1 { font-weight: normal; font-size: 30px; color: #fff1d6; margin: 0 0 18px; }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="ui">
+  <div id="top" class="hidden"><span id="roomName"></span><span id="objective"></span><span id="time"></span></div>
+  <div id="bottom" class="hidden on">
+    <div id="rooms"></div>
+    <div id="tools">
+      <button class="btn" id="bNotes">Caderno (C) <span class="count" id="nCount">0</span></button>
+      <button class="btn" id="bHint">Dica (H)</button>
+      <button class="btn" id="bSolve">Solução (S)</button>
+      <button class="btn" id="bText" title="Tamanho do texto">Aa</button>
+      <button class="btn" id="bFlash" title="Relâmpagos na tela">Relâmpagos: sim</button>
+      <button class="btn" id="bMute">Som (M)</button>
+    </div>
+  </div>
+  <div id="partner" class="hidden"><b>Tonico</b><span id="partnerText"></span></div>
+  <div id="hint" class="hidden on"><b id="hintTitle">Dica</b><span id="hintText"></span></div>
+  <div id="box" class="hidden on"><div class="who" id="boxWho"></div><div id="boxText"></div><div class="new" id="boxNew"></div><div class="more" id="boxMore"></div></div>
+  <div id="banner" class="hidden"></div>
+
+  <div id="notes" class="panel hidden on">
+    <div class="phead"><h2>Caderno do detetive</h2>
+      <div class="tabs"><button class="btn" data-tab="pistas">Pistas</button><button class="btn" data-tab="tempo">Linha do tempo</button><button class="btn" data-tab="sus">Suspeitos</button></div>
+      <button class="btn x" data-close>Fechar (Esc)</button></div>
+    <div class="pbody" id="notesBody"></div>
+  </div>
+
+  <div id="solve" class="panel hidden on">
+    <div class="phead"><h2>Quadro do desmascaramento</h2><span style="font-size:15px;color:#9a8c70;margin-left:12px">Escolha uma lacuna, depois uma ficha do caderno. Cada bloco só confirma inteiro.</span>
+      <button class="btn x" data-close>Fechar (Esc)</button></div>
+    <div class="pbody"><canvas id="maskCanvas" width="520" height="680"></canvas><div class="blocks" id="blocks"></div></div>
+  </div>
+
+  <div id="end" class="hidden on"><canvas id="endMask" width="840" height="1120"></canvas><div id="endText"></div></div>
+</div>
+<script src="config.js"></script>
+<script src="cases/pousada-das-brumas.js"></script>
+<script src="assets/hotspots.js"></script>
+<script>
+'use strict';
+// ---- Built to be checked ----------------------------------------------------------------
+const params = new URLSearchParams(location.search);
+const tune = new Proxy({}, { get: (_, k) => CONFIG[k].value }); // live: tune.speed is CONFIG.speed.value
+const STEP = 1 / 60;            // simulation step in seconds; motion is per second, never per frame
+const W = 1280, H = 720;        // logical size
+const PIXEL = false;
+const FONT = "Georgia, 'Times New Roman', serif";
+const TITLE = 'Brumas com Máscara';
+const CONTROLS = ['Clique para examinar e para falar com as pessoas', 'Tab / setas: escolher o que examinar   Enter: examinar',
+  'C: caderno   H: dica   S: solução   1–6: cômodos   M: som'];
+const clock = window.GAME_CLOCK || { now: () => performance.now() / 1000 }; // a check may inject one
+const CHEAP = params.get('render') === 'cheap';
+let seed;
+function rng() { // mulberry32; every gameplay random call reads this, never Math.random
+  seed = (seed + 0x6D2B79F5) | 0;
+  let t = Math.imul(seed ^ (seed >>> 15), seed | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+const events = [];
+const C = window.CASE;
+const HS = window.HOTSPOTS || {};
+
+// ---- Screen ---------------------------------------------------------------------------
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+const ui = document.getElementById('ui');
+let viewScale = 1, viewLeft = 0, viewTop = 0;
+function fit() {
+  const k = Math.min(innerWidth / W, innerHeight / H);
+  const r = k * (devicePixelRatio || 1);
+  canvas.width = Math.round(W * r); canvas.height = Math.round(H * r);
+  canvas.style.width = Math.round(W * k) + 'px'; canvas.style.height = Math.round(H * k) + 'px';
+  const top = Math.max(0, Math.floor((innerHeight - H * k) / 2));
+  canvas.style.marginTop = top + 'px';
+  ctx.setTransform(r, 0, 0, r, 0, 0); ctx.imageSmoothingEnabled = true;
+  viewScale = k; viewLeft = Math.floor((innerWidth - W * k) / 2); viewTop = top;
+  ui.style.transform = `translate(${viewLeft}px, ${viewTop}px) scale(${k})`;
+}
+addEventListener('resize', fit); fit();
+function clear(c) { ctx.fillStyle = c; ctx.fillRect(0, 0, W, H); }
+function text(s, x, y, size, c, align = 'center') {
+  ctx.fillStyle = c; ctx.font = `${size}px ${FONT}`; ctx.textAlign = align;
+  ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
+}
+const $ = id => document.getElementById(id);
+const show = (el, on = true) => (typeof el === 'string' ? $(el) : el).classList.toggle('hidden', !on);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+// ---- Images: the Blender renders --------------------------------------------------------
+const IMG = {};
+for (const r of C.rooms) { const im = new Image(); im.src = `assets/rooms/${r.id}.jpg`; IMG[r.id] = im; }
+const imgReady = id => IMG[id] && IMG[id].complete && IMG[id].naturalWidth > 0;
+
+// ---- Input -------------------------------------------------------------------------------
+const down = new Set(), hit = new Set();
+const pressed = code => hit.has(code);
+addEventListener('keydown', e => {
+  startAudio();
+  if (e.target && e.target.tagName === 'BUTTON' && (e.code === 'Enter' || e.code === 'Space')) return; // o botão já clica
+  if (!e.repeat) { down.add(e.code); hit.add(e.code); }
+  if (e.code === 'Space' || e.code.startsWith('Arrow') || e.code === 'Tab') e.preventDefault();
+});
+addEventListener('keyup', e => down.delete(e.code));
+addEventListener('blur', () => down.clear());
+const mouse = { x: W / 2, y: H / 2, seen: false };
+function toLogical(e) { return { x: (e.clientX - viewLeft) / viewScale, y: (e.clientY - viewTop) / viewScale }; }
+canvas.addEventListener('pointermove', e => { const p = toLogical(e); mouse.x = p.x; mouse.y = p.y; mouse.seen = true; });
+canvas.addEventListener('pointerdown', e => { startAudio(); const p = toLogical(e); mouse.x = p.x; mouse.y = p.y; mouse.seen = true; clicks.push(p); });
+const clicks = [];
+
+// ---- Audio: Web Audio, tudo sintetizado ----------------------------------------------------
+let audio = null, muted = false;
+function startAudio() {
+  try { startAudioInner(); } catch (e) { events.push({ type: 'audio-error', msg: String(e) }); }
+}
+function startAudioInner() {
+  if (!audio) {
+    const ac = window.GAME_AUDIO || new (window.AudioContext || window.webkitAudioContext)();
+    const out = ac.createGain(); out.gain.value = muted ? 0 : tune.volume;
+    out.connect(ac.destination); audio = { ac, out };
+    try { startAmbience(); } catch (e) { events.push({ type: 'audio-error', msg: String(e) }); }
+  }
+  if (audio.ac.state === 'suspended') audio.ac.resume();
+}
+function setMuted(m) { muted = m; if (audio) audio.out.gain.value = m ? 0 : tune.volume; $('bMute').textContent = m ? 'Som: mudo (M)' : 'Som (M)'; }
+addEventListener('tune', () => setMuted(muted));
+function noiseBuffer(sec, kind = 'pink') {
+  const ac = audio.ac, n = Math.floor(ac.sampleRate * sec), b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0);
+  let b0 = 0, b1 = 0, b2 = 0, last = 0;
+  for (let i = 0; i < n; i++) {
+    const w = Math.random() * 2 - 1; // ruído de áudio, não é jogabilidade
+    if (kind === 'pink') { b0 = 0.997 * b0 + w * 0.03; b1 = 0.985 * b1 + w * 0.05; b2 = 0.95 * b2 + w * 0.1; d[i] = (b0 + b1 + b2) * 0.6; }
+    else if (kind === 'brown') { last = (last + 0.02 * w) / 1.02; d[i] = last * 3.5; }
+    else d[i] = w;
+  }
+  return b;
+}
+let rainGain = null, droneOsc = [];
+function startAmbience() {
+  const ac = audio.ac;
+  const src = ac.createBufferSource(); src.buffer = noiseBuffer(4, 'pink'); src.loop = true;
+  const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900;
+  rainGain = ac.createGain(); rainGain.gain.value = tune.rainVolume;
+  src.connect(lp).connect(rainGain).connect(audio.out); src.start();
+  const dg = ac.createGain(); dg.gain.value = 0.05; dg.connect(audio.out);
+  for (const f of [55, 55.6]) { const o = ac.createOscillator(); o.type = 'sine'; o.frequency.value = f; o.connect(dg); o.start(); droneOsc.push(o); }
+}
+function tone(freq, dur, type = 'sine', vol = 0.25, when = 0) {
+  if (!audio || muted || !audio.ac.createOscillator) return;
+  const t = audio.ac.currentTime + when, o = audio.ac.createOscillator(), g = audio.ac.createGain();
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(audio.out); o.start(t); o.stop(t + dur + 0.05);
+}
+function noiseHit(dur, freq, type = 'lowpass', vol = 0.5, kind = 'white', when = 0) {
+  if (!audio || muted || !audio.ac.createBuffer) return;
+  const ac = audio.ac, t = ac.currentTime + when, s = ac.createBufferSource(); s.buffer = noiseBuffer(dur + 0.1, kind);
+  const f = ac.createBiquadFilter(); f.type = type; f.frequency.value = freq;
+  const g = ac.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  s.connect(f).connect(g).connect(audio.out); s.start(t); s.stop(t + dur + 0.1);
+  return f;
+}
+const SFX = {
+  clue() { tone(660, 0.6, 'sine', 0.22); tone(990, 0.9, 'sine', 0.16, 0.09); tone(1980, 0.4, 'sine', 0.04, 0.09); },
+  write() { for (let i = 0; i < 4; i++) noiseHit(0.07, 2500 + i * 300, 'bandpass', 0.12, 'white', 0.05 + i * 0.07); },
+  wrong() { tone(110, 0.9, 'sawtooth', 0.08); tone(116.5, 0.9, 'sawtooth', 0.08); noiseHit(1.6, 160, 'lowpass', 0.3, 'brown', 0.2); },
+  eureka() { [523, 659, 784, 1047].forEach((f, i) => tone(f, 1.0, 'triangle', 0.14, i * 0.11)); if (rainGain) duck(2); },
+  thunder(big = false) { noiseHit(0.15, 3000, 'lowpass', big ? 0.7 : 0.35, 'white'); noiseHit(big ? 3.5 : 2.4, 220, 'lowpass', big ? 0.9 : 0.55, 'brown', 0.08); },
+  unmask() { duck(1.2, 0); setTimeout(() => { SFX.thunder(true); [196, 247, 294, 392].forEach(f => tone(f, 3.2, 'triangle', 0.1, 0.25)); }, 1000); },
+  door() { noiseHit(0.25, 400, 'lowpass', 0.25, 'brown'); tone(80, 0.3, 'sine', 0.15); },
+  page() { noiseHit(0.18, 3500, 'highpass', 0.08); },
+};
+function duck(sec, level = 0.05) {
+  if (!rainGain) return; const t = audio.ac.currentTime;
+  rainGain.gain.cancelScheduledValues(t); rainGain.gain.setValueAtTime(level, t);
+  rainGain.gain.linearRampToValueAtTime(tune.rainVolume * (state && state.solved.size === 4 ? 0.5 : 1), t + sec);
+}
+
+// ---- Figuras: silhuetas desenhadas (sem emoji, cada uma com seu contorno) -----------------
+// Desenha de pé com os pés em (x, y), altura h. rim: luz âmbar de um lado.
+function figurePath(c, kind, x, y, h) {
+  const u = h / 100; c.beginPath();
+  const P = (px, py) => [x + px * u, y - py * u];
+  const m = (a, b) => c.moveTo(...P(a, b)), l = (a, b) => c.lineTo(...P(a, b));
+  const q = (a, b, d, e) => c.quadraticCurveTo(...P(a, b), ...P(d, e));
+  const head = (cx, cy, r) => { const [hx, hy] = P(cx, cy); c.moveTo(hx + r * u, hy); c.arc(hx, hy, r * u, 0, Math.PI * 2); };
+  switch (kind) {
+    case 'clarice': // vestido em sino, cabelo curto em capacete
+      m(-6, 82); q(-10, 74, -9, 62); l(-26, 2); q(0, -2, 26, 2); l(9, 62); q(10, 74, 6, 82); q(0, 85, -6, 82); c.closePath();
+      head(0, 90, 8.5); m(-9.5, 93); q(0, 104, 9.5, 93); l(10, 84); l(6, 88); l(-6, 88); l(-10, 84); c.closePath();
+      m(-9, 60); l(-15, 32); l(-12, 31); l(-6, 55); c.closePath(); m(9, 60); l(15, 32); l(12, 31); l(6, 55); c.closePath();
+      break;
+    case 'otavio': // largo e oval, de colete, óculos
+      m(-8, 80); q(-30, 70, -27, 38); q(-24, 22, -14, 18); l(-12, 0); l(-3, 0); l(-2, 17); l(2, 17); l(3, 0); l(12, 0); l(14, 18);
+      q(24, 22, 27, 38); q(30, 70, 8, 80); c.closePath(); head(0, 88, 10);
+      break;
+    case 'vicente': // alto, curvado, casaca com cauda
+      m(-4, 86); q(-14, 84, -15, 74); l(-13, 40); l(-18, 18); l(-10, 30); l(-8, 0); l(-2, 0); l(0, 38); l(3, 0); l(9, 0); l(8, 44);
+      q(10, 70, 6, 80); q(4, 86, -4, 86); c.closePath(); head(-6, 93, 7.5);
+      m(-15, 70); l(-20, 46); l(-17, 45); l(-12, 62); c.closePath();
+      break;
+    case 'marina': // coque alto e cachecol esvoaçante
+      m(-5, 80); q(-14, 76, -13, 60); l(-16, 0); l(16, 0); l(13, 60); q(14, 76, 5, 80); c.closePath();
+      head(0, 88, 8); head(1, 101, 5.5);
+      m(-6, 80); q(10, 84, 30, 76); q(36, 70, 42, 74); q(34, 80, 26, 82); q(12, 86, 6, 82); c.closePath();
+      break;
+    case 'rafael': // ombros quadrados, terno reto
+      m(-24, 80); l(24, 80); l(25, 72); l(21, 34); l(17, 34); l(16, 44); l(14, 40); l(12, 0); l(3, 0); l(1, 36); l(-1, 36); l(-3, 0); l(-12, 0); l(-14, 40); l(-16, 44); l(-17, 34); l(-21, 34); l(-25, 72); c.closePath();
+      head(0, 89, 8.5); m(-5, 80); l(5, 80); l(4, 84); l(-4, 84); c.closePath();
+      break;
+    case 'tonico': // baixinho, boné grande, ombros encolhidos
+      m(-14, 56); q(-20, 30, -16, 22); l(-13, 0); l(-3, 0); l(0, 20); l(3, 0); l(13, 0); l(16, 22); q(20, 30, 14, 56); q(0, 62, -14, 56); c.closePath();
+      head(0, 66, 9); m(-12, 71); q(0, 82, 12, 71); l(18, 69); l(-12, 68); c.closePath();
+      break;
+    case 'coronel': // o fantasma: capa larga e chapéu de abas
+      m(-6, 84); q(-30, 70, -34, 30); q(-38, 10, -30, 0); q(-10, 6, 0, 0); q(10, 6, 30, 0); q(38, 10, 34, 30); q(30, 70, 6, 84); c.closePath();
+      head(0, 90, 8); m(-22, 96); l(22, 96); l(23, 98); l(-23, 98); c.closePath(); m(-10, 97); l(-8, 110); l(8, 110); l(10, 97); c.closePath();
+      break;
+  }
+}
+function drawFigure(c, kind, x, y, h, opts = {}) {
+  c.save();
+  if (!opts.fill) { // sombra no chão
+    c.fillStyle = 'rgba(0,0,0,0.45)'; c.beginPath(); c.ellipse(x, y, h * 0.22, h * 0.035, 0, 0, Math.PI * 2); c.fill();
+  }
+  figurePath(c, kind, x, y, h);
+  if (opts.fill) c.fillStyle = opts.fill;
+  else { const fg = c.createLinearGradient(0, y - h, 0, y); fg.addColorStop(0, '#1b1d26'); fg.addColorStop(0.5, '#0d0e14'); fg.addColorStop(1, '#040507'); c.fillStyle = fg; }
+  c.fill('nonzero');
+  c.lineJoin = 'round';
+  const g = c.createLinearGradient(x - h * 0.3, 0, x + h * 0.3, 0);
+  const rim = opts.rim || 'rgba(232,163,61,0.85)';
+  g.addColorStop(0, rim); g.addColorStop(0.45, 'rgba(232,163,61,0)'); g.addColorStop(1, 'rgba(91,122,153,0.55)');
+  c.strokeStyle = g; c.lineWidth = Math.max(1.5, h / 90); c.stroke();
+  if (opts.focus) { c.strokeStyle = 'rgba(232,163,61,0.9)'; c.setLineDash([6, 6]); c.lineWidth = 2; c.stroke(); }
+  if (kind === 'otavio') { // brilho dos óculos
+    c.fillStyle = 'rgba(255,230,180,0.9)'; const u = h / 100;
+    c.fillRect(x - 6 * u, y - 89 * u, 4 * u, 1.6 * u); c.fillRect(x + 2 * u, y - 89 * u, 4 * u, 1.6 * u);
+  }
+  c.restore();
+}
+
+// ---- O caso: estado -------------------------------------------------------------------
+const clueById = Object.fromEntries(C.clues.map(c => [c.id, c]));
+const talkById = Object.fromEntries(C.talks.map(t => [t.id, t]));
+const susById = Object.fromEntries(C.suspects.map(s => [s.id, s]));
+const roomById = Object.fromEntries(C.rooms.map(r => [r.id, r]));
+const ROOM_ORDER = C.rooms.map(r => r.id);
+// onde cada suspeito fica em cada cômodo (x 0..1, pés em y 0..1, altura em px lógicos)
+const SPOT = {
+  rafael: [0.16, 0.84, 270], clarice: [0.72, 0.86, 260], otavio: [0.10, 0.88, 270],
+  marina: [0.37, 0.9, 270], vicente: [0.87, 0.88, 290],
+};
+let scene, state;
+function reset() {
+  seed = Number(params.get('seed')) || CONFIG.seed;
+  state = {
+    t: 0, score: 0, gained: '',
+    room: 'biblioteca', found: [], act: 1, solved: new Set(), slots: {}, sel: null,
+    status: {}, pins: [], lastFind: 0, hintLevel: 0, hintKey: '', focus: -1,
+    flash: 0, nextFlash: 6, banner: null, partnerLine: C.partnerIntro, partnerT: 9,
+    box: null, maskFall: [], flyers: [], tick: 0, lastPoint: null, seenRooms: new Set(['biblioteca']), tab: 'pistas', blocksMsg: {},
+  };
+}
+const isFound = id => state.found.includes(id);
+function available(cl) { return (cl.act || 1) <= state.act && (cl.needs || []).every(isFound); }
+function unlocked(roomId) { return state.found.length >= roomById[roomId].unlock; }
+function roomClues(roomId) { return C.clues.filter(c => c.room === roomId); }
+function targets() { // o que se pode examinar/clicar no cômodo atual
+  const r = state.room, out = [], seen = new Set();
+  for (const cl of roomClues(r)) {
+    if (!available(cl) || seen.has(cl.hs)) continue;
+    const b = (HS[r] || {})[cl.hs]; if (!b) continue;
+    seen.add(cl.hs);
+    out.push({ kind: 'hs', hs: cl.hs, x: b[0] * W, y: b[1] * H, w: b[2] * W, h: b[3] * H });
+  }
+  for (const s of C.suspects) {
+    if (s.room !== r) continue;
+    const [fx, fy, fh] = SPOT[s.id];
+    out.push({ kind: 'sus', id: s.id, x: fx * W - fh * 0.2, y: fy * H - fh * 1.08, w: fh * 0.4, h: fh * 1.08, fx: fx * W, fy: fy * H, fh });
+  }
+  return out;
+}
+function hsDone(hs) { return roomClues(state.room).filter(c => c.hs === hs && available(c)).every(c => isFound(c.id)); }
+
+function addFound(id) {
+  if (isFound(id)) return false;
+  state.found.push(id); state.lastFind = state.t; events.push({ type: 'found', id });
+  const from = state.lastPoint || { x: W / 2, y: H / 2 };
+  state.flyers.push({ x: from.x, y: from.y, t: 0, label: entry(id).name });
+  $('nCount').textContent = state.found.length;
+  const pl = C.partner[id];
+  if (pl && rng() < tune.partnerChance) say(pl);
+  return true;
+}
+function say(line) { state.partnerLine = line; state.partnerT = 7; }
+
+// examinar um ponto
+function examine(hs) {
+  const list = roomClues(state.room).filter(c => c.hs === hs && available(c));
+  if (!list.length) return;
+  const door = list[0].door;
+  if (door) { // um quarto: tudo o que há nele
+    const fresh = list.filter(c => !isFound(c.id));
+    fresh.forEach(c => addFound(c.id));
+    SFX.door(); if (fresh.length) setTimeout(() => SFX.clue(), 250);
+    openBox(door, list.map(c => `<p style="margin:0 0 8px">${esc(c.text)}</p>`).join(''), fresh.map(c => c.name));
+  } else {
+    const next = list.find(c => !isFound(c.id)) || list[list.length - 1];
+    const fresh = addFound(next.id);
+    if (fresh) SFX.clue();
+    openBox(next.name, esc(next.text), fresh ? [next.name] : []);
+  }
+  afterFind();
+}
+// falar com um suspeito: o próximo depoimento disponível
+function talk(sid) {
+  const s = susById[sid];
+  const t = C.talks.find(t => t.suspect === sid && !isFound(t.id) && (!t.after || isFound(t.after)));
+  if (!t) { openBox(s.name, `<i>"Já disse tudo o que sei, detetive."</i>`, []); return; }
+  addFound(t.id); SFX.write();
+  openBox(s.name + ' · ' + s.role, t.lines.map(l => `"${esc(l)}"`).join('<br><br>'), [t.name]);
+  afterFind();
+}
+function afterFind() {
+  // cômodos que abriram
+  const opened = C.rooms.filter(r => !state.seenRooms.has(r.id) && unlocked(r.id));
+  opened.forEach(r => state.seenRooms.add(r.id));
+  if (opened.length > 1 && C.firstQuestion) { banner(C.firstQuestion, 6); say('A casa toda tá aberta agora. Eu vou atrás de você. Bem atrás.'); }
+  else if (opened.length) banner(`Novo cômodo liberado: ${opened.map(r => r.name).join(', ')}`, 3);
+  if (state.act === 1 && state.found.length >= C.blackoutAt) blackout();
+  refreshHud();
+}
+function blackout() {
+  state.act = 2; state.flash = 1.2; SFX.thunder(true);
+  banner(C.blackoutText, 6);
+  say('A LUZ! Raul, ele chegou! Eu ouvi a capa dele arrastando no chão!');
+  events.push({ type: 'blackout' });
+}
+function banner(t, sec) { state.banner = { t, sec }; }
+function openBox(who, html, news) {
+  state.box = true;
+  $('boxWho').textContent = who; $('boxText').innerHTML = html;
+  $('boxNew').textContent = news.length ? 'Anotado no caderno: ' + news.join(' · ') : '';
+  $('boxMore').textContent = 'clique ou Enter para fechar';
+  show('box');
+}
+function closeBox() { state.box = null; show('box', false); }
+
+// ---- Dicas em 3 níveis ------------------------------------------------------------------
+function openBlocks() { return C.blocks.filter(b => !state.solved.has(b.id)); }
+function hint() {
+  const pend = [];
+  for (const r of C.rooms) {
+    if (!unlocked(r.id)) continue;
+    const left = roomClues(r.id).some(c => available(c) && !isFound(c.id) && (HS[r.id] || {})[c.hs]);
+    const talkLeft = C.suspects.some(s => s.room === r.id && C.talks.some(t => t.suspect === s.id && !isFound(t.id) && (!t.after || isFound(t.after))));
+    if (left || talkLeft) pend.push(r.name + (talkLeft && !left ? ' (alguém ali tem algo novo a dizer)' : ''));
+  }
+  const ob = openBlocks()[0];
+  const key = state.found.length + '|' + (ob ? ob.id : '');
+  if (key !== state.hintKey) { state.hintKey = key; state.hintLevel = 0; }
+  state.hintLevel = Math.min(3, state.hintLevel + 1);
+  let title = '', body = '';
+  if (state.hintLevel === 1) {
+    title = 'Dica 1 de 3: onde olhar';
+    body = pend.length ? 'Ainda há o que ver em: ' + pend.join(', ') + '.' :
+      (state.act === 1 ? 'Você já viu tudo por enquanto. Algo vai mudar quando seu caderno estiver mais cheio.' : 'Você já tem todas as pistas. Abra a Solução (S).');
+  } else if (state.hintLevel === 2) {
+    title = 'Dica 2 de 3: o que comparar';
+    body = ob ? C.compare[ob.id] : 'Tudo confirmado.';
+  } else {
+    title = 'Dica 3 de 3: a pergunta certa';
+    body = ob ? C.questions[ob.id] : 'Tudo confirmado.';
+  }
+  $('hintTitle').textContent = title; $('hintText').textContent = body; show('hint');
+  state.hintT = 12; state.lastFind = state.t; events.push({ type: 'hint', level: state.hintLevel });
+}
+
+// ---- Caderno ----------------------------------------------------------------------------
+function entry(id) { return clueById[id] || talkById[id]; }
+function entryRoom(id) { const c = clueById[id]; if (c) return roomById[c.room].name; const t = talkById[id]; return 'Depoimento'; }
+function entryText(id) { const c = clueById[id]; if (c) return c.text; return talkById[id].lines.map(l => `"${l}"`).join(' '); }
+function renderNotes() {
+  const tab = state.tab, el = $('notesBody');
+  document.querySelectorAll('#notes [data-tab]').forEach(b => b.classList.toggle('here', b.dataset.tab === tab));
+  if (tab === 'pistas') {
+    let h = '';
+    if (state.pins.length) h += '<div class="pins">' + state.pins.map(id => card(id, true)).join('') + '</div>';
+    h += state.found.length ? '<div style="font-size:15px;color:#9a8c70;margin-bottom:8px">Clique em duas pistas para compará-las lado a lado.</div><div class="grid">' +
+      state.found.slice().reverse().map(id => card(id, false)).join('') + '</div>' : '<p>Nada anotado ainda. Passe o lampião pela biblioteca.</p>';
+    el.innerHTML = h;
+    el.querySelectorAll('.grid .card').forEach(cd => cd.onclick = () => {
+      const id = cd.dataset.id; const i = state.pins.indexOf(id);
+      if (i >= 0) state.pins.splice(i, 1); else { state.pins.push(id); if (state.pins.length > 2) state.pins.shift(); }
+      SFX.page(); renderNotes();
+    });
+  } else if (tab === 'tempo') {
+    const rows = state.found.map(id => [entry(id).time, id]).filter(r => r[0]).sort((a, b) => a[0].localeCompare(b[0]));
+    const fixed = [['21:00', 'A chuva começa (segundo Vicente)', 'dep_vicente'], ['22:00', 'Dr. Otávio dá o sedativo a Augusto', 'dep_otavio'],
+      ['22:45', 'Vicente leva o decantador à biblioteca', 'dep_vicente']].filter(f => isFound(f[2]));
+    const all = rows.map(([h, id]) => [h, `<span style="color:#e8a33d">${esc(entry(id).name)}</span>: ${esc(entry(id).card || '')}`])
+      .concat(fixed.map(f => [f[0], esc(f[1])])).sort((a, b) => a[0].localeCompare(b[0]));
+    el.innerHTML = all.length ? '<div class="tl">' + all.map(([h, t]) => `<div class="row"><span class="h">${h.replace(':', 'h')}</span>${t}</div>`).join('') + '</div>'
+      : '<p>Nenhum horário anotado ainda.</p>';
+  } else {
+    el.innerHTML = C.suspects.map(s => {
+      const heard = C.talks.some(t => t.suspect === s.id && isFound(t.id));
+      const linked = state.found.filter(id => (entry(id).suspects || []).includes(s.id) || (talkById[id] && talkById[id].suspect === s.id));
+      const st = state.status[s.id] || 'n';
+      const lbl = { n: 'sem opinião', s: 'SUSPEITO', d: 'DESCARTADO' }[st];
+      return `<div class="sus"><canvas data-fig="${s.id}" width="180" height="240"></canvas><div><div class="n">${esc(s.name)}<span class="tag ${st}" data-st="${s.id}">${lbl}</span></div>
+        <div class="ro">${esc(s.role)} · fica em: ${esc(roomById[s.room].name)}${heard ? '' : ' · ainda não ouvido'}</div>
+        <ul>${linked.map(id => `<li>${esc(entry(id).name)}</li>`).join('') || '<li style="list-style:none;margin-left:-18px;color:#6f6655">Nada ligado a esta pessoa ainda.</li>'}</ul></div></div>`;
+    }).join('');
+    el.querySelectorAll('canvas[data-fig]').forEach(cv => { const c2 = cv.getContext('2d'); c2.fillStyle = '#0b0c11'; c2.fillRect(0, 0, 180, 240); drawFigure(c2, cv.dataset.fig, 90, 230, 200); });
+    el.querySelectorAll('[data-st]').forEach(t => t.onclick = () => {
+      const id = t.dataset.st; const cyc = { n: 's', s: 'd', d: 'n' }; state.status[id] = cyc[state.status[id] || 'n']; renderNotes();
+    });
+  }
+}
+function card(id, pinned) {
+  const e = entry(id);
+  return `<div class="card ${pinned || state.pins.includes(id) ? 'pin' : ''}" data-id="${id}"><span class="r">${esc(entryRoom(id))}</span><div class="t">${esc(e.name)}</div><div class="d">${esc(entryText(id))}</div></div>`;
+}
+
+// ---- Quadro da solução -------------------------------------------------------------------
+function chips() {
+  const out = C.suspects.map(s => ({ key: 'suspect:' + s.id, label: s.name, p: true }));
+  for (const id of state.found) { const e = entry(id); if (e.card) out.push({ key: 'card:' + id, label: e.card }); }
+  return out;
+}
+function chipLabel(key) {
+  const [k, id] = key.split(':');
+  return k === 'suspect' ? susById[id].name : entry(id).card;
+}
+function renderSolve() {
+  const el = $('blocks'); let h = '';
+  for (const b of C.blocks) {
+    const ok = state.solved.has(b.id);
+    h += `<div class="block ${ok ? 'ok' : ''}"><div class="bt">${esc(b.title)}${ok ? ' · confirmado' : ''}<span class="res">${state.blocksMsg[b.id] || ''}</span></div><div class="sent">`;
+    for (const p of b.parts) {
+      if (typeof p === 'string') { h += esc(p); continue; }
+      const v = state.slots[p.slot];
+      h += `<span class="slot ${v ? '' : 'empty'} ${state.sel === p.slot ? 'sel' : ''}" data-slot="${p.slot}" data-block="${b.id}">${v ? esc(chipLabel(v)) : '. . . . .'}</span>`;
+    }
+    h += `</div>${ok ? '' : `<button class="btn" data-confirm="${b.id}">Confirmar este bloco</button>`}`;
+    if (!ok && state.sel && b.parts.some(p => p.slot === state.sel)) {
+      h += '<div class="chips">' + chips().map(c => `<button class="chip ${c.p ? 'p' : ''}" data-chip="${c.key}">${esc(c.label)}</button>`).join('') + '</div>';
+    }
+    h += '</div>';
+  }
+  el.innerHTML = h;
+  el.querySelectorAll('[data-slot]').forEach(s => s.onclick = () => {
+    if (state.solved.has(s.dataset.block)) return;
+    state.sel = state.sel === s.dataset.slot ? null : s.dataset.slot; SFX.page(); renderSolve();
+  });
+  el.querySelectorAll('[data-chip]').forEach(c => c.onclick = () => { state.slots[state.sel] = c.dataset.chip; state.sel = null; SFX.write(); renderSolve(); });
+  el.querySelectorAll('[data-confirm]').forEach(c => c.onclick = () => confirmBlock(c.dataset.confirm));
+  drawMask($('maskCanvas'), state.solved.size, false);
+}
+function confirmBlock(id) {
+  const b = C.blocks.find(x => x.id === id);
+  const slots = b.parts.filter(p => typeof p !== 'string');
+  if (slots.some(p => !state.slots[p.slot])) { state.blocksMsg[id] = 'faltam lacunas'; renderSolve(); return; }
+  const ok = slots.every(p => p.answer.includes(state.slots[p.slot]));
+  events.push({ type: 'confirm', id, ok });
+  if (ok) {
+    state.solved.add(id); state.blocksMsg[id] = ''; SFX.eureka();
+    state.maskFall.push({ piece: state.solved.size - 1, t: 0 });
+    banner('As brumas baixaram.', 2.2);
+    if (state.solved.size === C.blocks.length) setTimeout(() => finish(), 1600);
+  } else { state.blocksMsg[id] = 'algo não fecha.'; SFX.wrong(); }
+  renderSolve();
+}
+
+// A máscara: gravura do Coronel; 4 pedaços caem, um por bloco confirmado
+const MASK = [[0, 0, 0.5, 0.5], [0.5, 0, 0.5, 0.5], [0, 0.5, 0.5, 0.5], [0.5, 0.5, 0.5, 0.5]];
+function drawMask(cv, solved, revealName) {
+  const c = cv.getContext('2d'), w = cv.width, h = cv.height;
+  c.fillStyle = '#d9c29a'; c.fillRect(0, 0, w, h);
+  // papel de jornal velho
+  c.fillStyle = 'rgba(60,40,20,0.08)';
+  for (let i = 0; i < 60; i++) c.fillRect((i * 97) % w, (i * 53) % h, 40 + (i * 13) % 60, 2);
+  c.fillStyle = '#2a2116'; c.font = `bold ${w * 0.07}px ${FONT}`; c.textAlign = 'center';
+  c.fillText('O CORONEL DE CAPA', w / 2, h * 0.08);
+  c.font = `${w * 0.04}px ${FONT}`; c.fillText('Visto na Pousada das Brumas', w / 2, h * 0.13);
+  // por baixo: o rosto verdadeiro (silhueta de ombros quadrados)
+  const fx = w / 2, fy = h * 0.95, fh = h * 0.78;
+  drawFigure(c, susById[C.culprit].shape, fx, fy, fh, { fill: '#2a2116', rim: 'rgba(142,42,42,0.9)' });
+  if (revealName) { c.fillStyle = '#8e2a2a'; c.font = `bold ${w * 0.075}px ${FONT}`; c.fillText(susById[C.culprit].name.toUpperCase(), w / 2, h * 0.21); }
+  // por cima: a gravura do fantasma em hachuras, recortada em 4 pedaços
+  for (let i = 0; i < 4; i++) {
+    const fall = state.maskFall.find(m => m.piece === i);
+    if (i < solved && (!fall || fall.t > 1.2)) continue;
+    const [px, py, pw, ph] = MASK[i];
+    c.save();
+    const dy = fall ? fall.t * fall.t * h * 0.9 : 0, rot = fall ? fall.t * (i % 2 ? 0.6 : -0.6) : 0;
+    c.translate(px * w + pw * w / 2, py * h + ph * h / 2 + dy); c.rotate(rot); c.translate(-(px * w + pw * w / 2), -(py * h + ph * h / 2));
+    c.beginPath(); c.rect(px * w, py * h + h * 0.16 * (py === 0 ? 1 : 0), pw * w, ph * h - h * 0.16 * (py === 0 ? 1 : 0)); c.clip();
+    c.fillStyle = '#cdb68b'; c.fillRect(px * w, py * h, pw * w, ph * h);
+    drawFigure(c, 'coronel', fx, fy, fh, { fill: '#1b150d', rim: 'rgba(40,30,20,0.9)' });
+    c.strokeStyle = 'rgba(30,22,12,0.55)'; c.lineWidth = 1;
+    for (let k = -h; k < w + h; k += 7) { c.beginPath(); c.moveTo(k, py * h); c.lineTo(k + h * 0.5, py * h + ph * h); c.stroke(); }
+    // olhos vazios da máscara
+    c.fillStyle = '#e9dcbc';
+    c.beginPath(); c.ellipse(fx - fh * 0.035, fy - fh * 0.9, fh * 0.018, fh * 0.01, 0, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.ellipse(fx + fh * 0.035, fy - fh * 0.9, fh * 0.018, fh * 0.01, 0, 0, Math.PI * 2); c.fill();
+    c.restore();
+    c.strokeStyle = 'rgba(42,33,22,0.7)'; c.setLineDash([5, 4]); c.strokeRect(px * w, py * h + (py === 0 ? h * 0.16 : 0), pw * w, ph * h - (py === 0 ? h * 0.16 : 0)); c.setLineDash([]);
+  }
+}
+
+// ---- Final: desmascarar e recontar --------------------------------------------------------
+function finish() {
+  closeAll(); scene = 'results'; SFX.unmask(); state.gained = C.culpritLine; state.retellN = 0;
+  events.push({ type: 'solved' });
+  renderEnd(); show('end'); show('top', false); show('bottom', false); show('partner', false); show('banner', false); show('hint', false); show('box', false);
+}
+function renderEnd() {
+  const n = state.retellN;
+  let h = `<h1>${esc(C.culpritLine)}</h1>`;
+  C.retell.slice(0, n).forEach(s => {
+    h += `<div class="step">${esc(s.text)}<div class="pr">Provas: ${s.proof.map(id => isFound(id) ? `<span>${esc(entry(id).name)}</span>` : `<i>${esc(entry(id).name)} (você não chegou a ver)</i>`).join(' · ')}</div></div>`;
+  });
+  h += n < C.retell.length ? '<button class="btn big" id="nextStep">Continuar o reconto (Enter)</button>'
+    : `<p style="color:#9fb3c9">Caso encerrado em ${Math.round(state.t / 60)} minutos, com ${state.found.length} anotações no caderno.</p><button class="btn big" id="again">Jogar de novo (Enter)</button>`;
+  $('endText').innerHTML = h;
+  const nb = $('nextStep'); if (nb) nb.onclick = () => { state.retellN++; SFX.page(); renderEnd(); };
+  const ag = $('again'); if (ag) ag.onclick = () => restart();
+  drawMask($('endMask'), 4, true);
+}
+function restart() { show('end', false); reset(); scene = 'play'; enterPlay(); }
+
+// ---- HUD ---------------------------------------------------------------------------------
+function refreshHud() {
+  $('roomName').textContent = roomById[state.room].name;
+  let obj;
+  if (state.found.length < 3) obj = 'Passe o lampião pela biblioteca e examine a cena.';
+  else if (state.act === 1) obj = 'Reviste a casa e ouça cada suspeito.';
+  else if (state.found.length < 30) obj = 'A luz caiu. Volte aos cômodos com a vela: algo mudou.';
+  else obj = 'Monte a verdade no Quadro (S).';
+  $('objective').textContent = obj;
+  $('time').textContent = state.act === 1 ? 'madrugada, 0h' : 'madrugada, 1h';
+  const rb = $('rooms'); rb.innerHTML = '';
+  C.rooms.forEach((r, i) => {
+    const b = document.createElement('button'); b.className = 'btn' + (r.id === state.room ? ' here' : '') + (unlocked(r.id) ? '' : ' locked');
+    b.textContent = `${i + 1} ${r.name}`; if (!unlocked(r.id)) b.disabled = true;
+    b.onclick = () => goRoom(r.id); rb.appendChild(b);
+  });
+  $('bSolve').disabled = state.found.length < 3;
+}
+function goRoom(id) {
+  if (!unlocked(id) || id === state.room) return;
+  state.room = id; state.focus = -1; closeBox(); SFX.door(); refreshHud(); events.push({ type: 'room', id });
+}
+function closeAll() { ['notes', 'solve'].forEach(p => show(p, false)); state.panel = null; }
+function openPanel(p) {
+  if (state.panel === p) { closeAll(); return; }
+  closeAll(); closeBox(); state.panel = p; show(p); SFX.page();
+  if (p === 'notes') renderNotes(); else renderSolve();
+}
+document.querySelectorAll('#notes [data-tab]').forEach(b => b.onclick = () => { state.tab = b.dataset.tab; SFX.page(); renderNotes(); });
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => closeAll());
+$('bNotes').onclick = () => openPanel('notes');
+$('bSolve').onclick = () => openPanel('solve');
+$('bHint').onclick = () => hint();
+$('bMute').onclick = () => setMuted(!muted);
+$('box').onclick = () => closeBox();
+let flashOn = true;
+$('bFlash').onclick = () => { flashOn = !flashOn; $('bFlash').textContent = 'Relâmpagos: ' + (flashOn ? 'sim' : 'não'); };
+$('bText').onclick = () => { const v = CONFIG.textSize; v.value = v.value >= v.max ? v.min : v.value + 2; document.documentElement.style.setProperty('--txt', v.value + 'px'); };
+function enterPlay() { show('top'); show('bottom'); show('partner'); refreshHud(); $('nCount').textContent = state.found.length; }
+
+// ---- Desenho do cômodo ---------------------------------------------------------------------
+const drops = [];
+function drawRoom(withLamp = true) {
+  const r = state.room;
+  if (imgReady(r)) ctx.drawImage(IMG[r], 0, 0, W, H);
+  else { clear('#10131b'); text('carregando a cena...', W / 2, H / 2, 24, '#5b7a99'); }
+  // suspeitos neste cômodo
+  const tg = targets();
+  tg.forEach((t, i) => { if (t.kind === 'sus') drawFigure(ctx, t.id, t.fx, t.fy, t.fh, { focus: i === state.focus }); });
+  // escuridão com o lampião
+  const blk = state.act === 2;
+  const dark = blk ? tune.darknessBlackout : tune.darkness;
+  const rad = blk ? tune.lampRadiusBlackout : tune.lampRadius;
+  let lx = mouse.x, ly = mouse.y;
+  if (state.focus >= 0 && tg[state.focus]) { lx = tg[state.focus].x + tg[state.focus].w / 2; ly = tg[state.focus].y + tg[state.focus].h / 2; }
+  const flick = 1 + Math.sin(state.t * 13) * 0.02 + Math.sin(state.t * 7.3) * 0.02;
+  if (withLamp) {
+    const g = ctx.createRadialGradient(lx, ly, rad * 0.15, lx, ly, rad * flick);
+    g.addColorStop(0, 'rgba(255,170,80,0.10)'); g.addColorStop(0.55, `rgba(8,10,18,${dark * 0.45})`); g.addColorStop(1, `rgba(5,6,12,${dark})`);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  }
+  // pontos examináveis: contorno âmbar, mais forte perto do lampião
+  tg.forEach((t, i) => {
+    if (t.kind !== 'hs') return;
+    const cx = t.x + t.w / 2, cy = t.y + t.h / 2, d = Math.hypot(cx - lx, cy - ly);
+    const near = Math.max(0, 1 - d / rad);
+    const done = hsDone(t.hs);
+    let a = (tune.hoverReveal * 0.5 + near * 0.8) * (done ? 0.35 : 1);
+    if (i === state.focus || inRect(mouse, t)) a = 1;
+    ctx.save(); ctx.strokeStyle = `rgba(232,163,61,${a})`; ctx.lineWidth = i === state.focus ? 3 : 2;
+    if (done) ctx.setLineDash([4, 5]);
+    roundRect(t.x, t.y, t.w, t.h, 8); ctx.stroke();
+    if (!done && a > 0.5) { // um brilho pequeno no canto: ainda tem coisa ali
+      ctx.fillStyle = `rgba(255,200,120,${a})`; ctx.beginPath(); ctx.arc(t.x + t.w - 4, t.y + 4, 4, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  });
+  // chuva na tela, em diagonal, leve
+  ctx.strokeStyle = 'rgba(150,175,210,0.13)'; ctx.lineWidth = 1;
+  for (const d of drops) { ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(d.x - 6, d.y + 22); ctx.stroke(); }
+  // relâmpago
+  if (state.flash > 0 && flashOn) { ctx.fillStyle = `rgba(200,215,255,${Math.min(0.55, state.flash * 0.6)})`; ctx.fillRect(0, 0, W, H); }
+  // pistas voando para o caderno
+  const nb = notesPoint();
+  for (const f of state.flyers) {
+    const k = Math.min(1, f.t / 0.9), e = k * k * (3 - 2 * k);
+    const x = f.x + (nb.x - f.x) * e, y = f.y + (nb.y - f.y) * e - Math.sin(k * Math.PI) * 120;
+    ctx.save(); ctx.translate(x, y); ctx.rotate((1 - k) * 0.3); ctx.globalAlpha = 1 - k * 0.6;
+    ctx.fillStyle = '#d9c29a'; ctx.strokeStyle = '#8e7a55'; ctx.lineWidth = 1;
+    ctx.fillRect(-46, -14, 92, 28); ctx.strokeRect(-46, -14, 92, 28);
+    ctx.fillStyle = '#2a2116'; ctx.font = `12px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(f.label.length > 16 ? f.label.slice(0, 15) + '…' : f.label, 0, 0);
+    ctx.restore();
+  }
+  // cursor-lampião
+  if (mouse.seen && withLamp) drawLantern(mouse.x, mouse.y);
+}
+function notesPoint() {
+  const r = $('bNotes').getBoundingClientRect();
+  if (!r.width) return { x: 760, y: 690 };
+  return { x: (r.left + r.width / 2 - viewLeft) / viewScale, y: (r.top + r.height / 2 - viewTop) / viewScale };
+}
+function roundRect(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+function inRect(p, t) { return p.x >= t.x && p.x <= t.x + t.w && p.y >= t.y && p.y <= t.y + t.h; }
+function drawLantern(x, y) {
+  ctx.save(); ctx.translate(x + 14, y + 10);
+  const vela = state.act === 2;
+  ctx.fillStyle = '#2a1d10'; ctx.strokeStyle = '#b8862f'; ctx.lineWidth = 1.5;
+  if (!vela) { // lampião: alça, cúpula, vidro com chama, base
+    ctx.beginPath(); ctx.arc(0, -16, 6, Math.PI, 0); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-7, -12); ctx.lineTo(7, -12); ctx.lineTo(5, -9); ctx.lineTo(-5, -9); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,200,110,0.55)'; ctx.fillRect(-5, -9, 10, 13); ctx.strokeRect(-5, -9, 10, 13);
+    ctx.fillStyle = '#ffd27a'; ctx.beginPath(); ctx.ellipse(0, -3, 2, 4 + Math.sin(state.t * 15), 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#2a1d10'; ctx.fillRect(-7, 4, 14, 4); ctx.strokeRect(-7, 4, 14, 4);
+  } else { // vela num pires
+    ctx.fillStyle = '#e8dcc0'; ctx.fillRect(-3, -8, 6, 14);
+    ctx.fillStyle = '#ffd27a'; ctx.beginPath(); ctx.ellipse(Math.sin(state.t * 9), -12, 2.2, 4.5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#6b5a3c'; ctx.beginPath(); ctx.ellipse(0, 7, 9, 3, 0, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+}
+
+// ---- Scenes ----------------------------------------------------------------------------
+const scenes = {
+  figures: {
+    update(dt) { state.t += dt; },
+    draw() {
+      clear('#14161e');
+      const list = [['clarice', 'Clarice'], ['otavio', 'Dr. Otávio'], ['vicente', 'Vicente'], ['marina', 'Marina'], ['rafael', 'Rafael'], ['tonico', 'Tonico (parceiro)'], ['coronel', 'Coronel de Capa']];
+      list.forEach(([k, n], i) => { const x = 110 + i * 175; drawFigure(ctx, k, x, 560, 330); text(n, x, 610, 20, '#d9c29a'); });
+      text('Figuras: cada pessoa com seu contorno', W / 2, 60, 30, '#d9c29a');
+    },
+  },
+  title: {
+    update() {
+      if (pressed('Enter') || pressed('Space') || clicks.length) { clicks.length = 0; reset(); scene = 'intro'; state.introN = 0; }
+    },
+    draw() {
+      if (imgReady('biblioteca')) { ctx.drawImage(IMG.biblioteca, 0, 0, W, H); ctx.fillStyle = 'rgba(5,6,12,0.72)'; ctx.fillRect(0, 0, W, H); } else clear('#0b0d14');
+      text(TITLE, W / 2, 200, 76, '#d9c29a');
+      text('um mistério na Pousada das Brumas', W / 2, 262, 26, '#8fa6bf');
+      CONTROLS.forEach((c, i) => text(c, W / 2, 380 + i * 38, 21, '#b9a988'));
+      text('Clique ou Enter para começar', W / 2, 600, 28, '#e8a33d');
+      drawFigure(ctx, 'coronel', 1110, 690, 300, { fill: '#05060a', rim: 'rgba(91,122,153,0.8)' });
+    },
+  },
+  intro: {
+    update() {
+      if (pressed('Enter') || pressed('Space') || clicks.length) {
+        clicks.length = 0; state.introN++;
+        if (state.introN >= C.intro.length) { scene = 'play'; enterPlay(); state.flash = 1; SFX.thunder(true); }
+      }
+    },
+    draw() {
+      clear('#07080c');
+      const lines = C.intro.slice(0, state.introN + 1);
+      lines.forEach((l, i) => wrapText(l, W / 2, 220 + i * 120, 900, 26, '#d9c29a'));
+      text('clique ou Enter', W / 2, 640, 20, '#6f6655');
+    },
+  },
+  play: {
+    update(dt) {
+      state.t += dt;
+      // relâmpagos
+      state.nextFlash -= dt; state.flash = Math.max(0, state.flash - dt * 2.5);
+      if (state.nextFlash <= 0) { state.flash = 1; state.nextFlash = tune.lightningMin + rng() * (tune.lightningMax - tune.lightningMin); SFX.thunder(false); }
+      // chuva
+      while (drops.length < tune.rainDrops) drops.push({ x: rng() * (W + 100), y: rng() * H, v: 700 + rng() * 400 });
+      drops.length = Math.min(drops.length, tune.rainDrops);
+      for (const d of drops) { d.y += d.v * dt; d.x -= d.v * dt * 0.27; if (d.y > H) { d.y = -30; d.x = rng() * (W + 200); } }
+      // textos que somem
+      if (state.banner) { state.banner.sec -= dt; if (state.banner.sec <= 0) state.banner = null; }
+      if (state.partnerT > 0) state.partnerT -= dt;
+      if (state.hintT > 0) { state.hintT -= dt; if (state.hintT <= 0) show('hint', false); }
+      for (const m of state.maskFall) m.t += dt;
+      for (const f of state.flyers) f.t += dt;
+      state.flyers = state.flyers.filter(f => f.t < 0.95);
+      // o relógio do vestíbulo ainda anda: tique-taque bem baixo
+      state.tick += dt; if (state.tick >= 1) { state.tick -= 1; tone(state.t % 2 < 1 ? 1900 : 1500, 0.03, 'square', 0.012); }
+      if (state.panel === 'solve' && state.maskFall.some(m => m.t < 1.3)) drawMask($('maskCanvas'), state.solved.size, false);
+      // teclas
+      if (pressed('Escape')) { if (state.panel) closeAll(); else closeBox(); }
+      if (pressed('KeyC')) openPanel('notes');
+      if (pressed('KeyS') && !$('bSolve').disabled) openPanel('solve');
+      if (pressed('KeyH')) hint();
+      for (let i = 0; i < C.rooms.length; i++) if (pressed('Digit' + (i + 1))) goRoom(C.rooms[i].id);
+      if (state.panel) { clicks.length = 0; show('partner', false); $('banner').textContent = state.banner ? state.banner.t : ''; show('banner', !!state.banner); return; }
+      if (state.box) {
+        if (pressed('Enter') || pressed('Space') || clicks.length) { clicks.length = 0; closeBox(); }
+        return;
+      }
+      const tg = targets();
+      if (pressed('Tab') || pressed('ArrowRight') || pressed('ArrowDown')) state.focus = tg.length ? (state.focus + 1) % tg.length : -1;
+      if (pressed('ArrowLeft') || pressed('ArrowUp')) state.focus = tg.length ? (state.focus - 1 + tg.length) % tg.length : -1;
+      if ((pressed('Enter') || pressed('Space')) && tg[state.focus]) activate(tg[state.focus]);
+      while (clicks.length) {
+        const p = clicks.shift();
+        // suspeitos primeiro (estão na frente)
+        const t = tg.filter(t => t.kind === 'sus').find(t => inRect(p, t)) || tg.find(t => t.kind === 'hs' && inRect(p, t));
+        if (t) activate(t);
+      }
+      $('bHint').classList.toggle('pulse', state.t - state.lastFind > tune.hintPulseAfter);
+      $('partnerText').textContent = state.partnerLine || '';
+      show('partner', state.partnerT > 0 && !state.panel);
+      $('banner').textContent = state.banner ? state.banner.t : ''; show('banner', !!state.banner);
+    },
+    draw() { drawRoom(); },
+  },
+  results: {
+    update(dt) {
+      state.t += dt; for (const m of state.maskFall) m.t += dt;
+      if (pressed('Enter') || pressed('Space')) {
+        if (state.retellN < C.retell.length) { state.retellN++; SFX.page(); renderEnd(); } else restart();
+      }
+    },
+    draw() { clear('#07080c'); },
+  },
+};
+function activate(t) { state.lastPoint = { x: t.x + t.w / 2, y: t.y + t.h / 2 }; if (t.kind === 'hs') examine(t.hs); else talk(t.id); }
+function wrapText(s, x, y, maxW, size, c) {
+  ctx.font = `${size}px ${FONT}`; const words = s.split(' '); let line = '', ly = y;
+  for (const w of words) { const test = line ? line + ' ' + w : w; if (ctx.measureText(test).width > maxW) { text(line, x, ly, size, c); line = w; ly += size * 1.4; } else line = test; }
+  if (line) text(line, x, ly, size, c);
+}
+
+// ---- Loop: fixed step, frame time clamped ---------------------------------------------
+function step() {
+  if (pressed('KeyM')) { setMuted(!muted); hit.delete('KeyM'); }
+  scenes[scene].update(STEP); hit.clear();
+}
+let last, acc = 0, ALPHA = 1;
+function tick() {
+  const now = clock.now();
+  acc += Math.min(now - last, 0.25); last = now;
+  while (acc >= STEP) { step(); acc -= STEP; }
+  ALPHA = acc / STEP;
+  drawFrame();
+}
+function drawFrame() { scenes[scene].draw(); }
+function frame() { tick(); requestAnimationFrame(frame); }
+function timer() { if (document.visibilityState === 'visible' && clock.now() - last > 0.1) tick(); }
+
+// ---- What a check can read and drive (?manual=1 stops the loop; players never see it) ----
+window.game = {
+  get scene() { return scene; },
+  get state() { return state; },
+  press(code) { hit.add(code); },
+  hold(code, on) { on ? down.add(code) : down.delete(code); },
+  get events() { return events; },
+  step(n = 1, draw = true, alpha = 1) {
+    for (let i = 0; i < n; i++) step();
+    if (draw) { ALPHA = alpha; drawFrame(); }
+  },
+};
+
+reset();
+scene = params.get('scene') || 'title';
+if (scene === 'play') enterPlay();
+last = clock.now();
+if (params.get('manual') === '1') drawFrame();
+else { requestAnimationFrame(frame); setInterval(timer, 50); }
+</script>
+</body>
+</html>
