@@ -22,7 +22,10 @@ window.CASE = {
     { id: 'jantar', name: 'Sala de jantar', unlock: 3 },
     { id: 'copa', name: 'Copa', unlock: 3 },
     { id: 'escritorio', name: 'Escritório', unlock: 3 },
-    { id: 'quartos', name: 'Ala dos quartos', unlock: 9 },
+    // a ala dos quartos abre por um motivo, não por contagem: o cheiro de colônia no chapéu do "fantasma"
+    { id: 'quartos', name: 'Ala dos quartos', unlock: 3, unlockBy: 'chapeu',
+      unlockText: 'Raul cheira o chapéu de novo. "Vicente, preciso sentir o cheiro de cada quarto desta casa." Vicente suspira e destranca a ala dos hóspedes.' },
+    { id: 'adega', name: 'Adega', unlock: 3 },
   ],
   firstQuestion: 'Pergunta em aberto: porta e janela trancadas por dentro... então como alguém saiu? A casa inteira está aberta para você. Ouça cada suspeito.',
   blackoutAt: 13, // pistas no caderno quando a luz cai (1h00)
@@ -67,6 +70,11 @@ window.CASE = {
       text: 'Você puxa o volume "História da Serra, Tomo III". A estante gira. Atrás dela, uma escada em caracol, estreita e úmida, desce até a adega. Há barro vermelho nos degraus.',
       card: 'passagem secreta' },
 
+    // ---- Adega (pelo jardim; a porta fica só no trinco) ----
+    { id: 'escada_adega', room: 'adega', hs: 'hs_escada_adega', name: 'Escada que sobe da adega',
+      text: 'Uma escada em caracol sobe pela parede da adega e termina numa parede de madeira, no escuro. Pelas frestas passa uma luz quente e o tique da chuva numa janela. Há barro vermelho nos degraus de baixo.',
+      card: 'escada da adega sobe para dentro da casa' },
+
     // ---- Vestíbulo ----
     { id: 'capa', room: 'vestibulo', hs: 'hs_capa', name: 'Capa de chuva encharcada',
       text: 'A capa de chuva preta do cabideiro está encharcada e ainda pinga no piso. Todos dizem que ninguém saiu de casa esta noite.',
@@ -80,6 +88,9 @@ window.CASE = {
     { id: 'portajardim', room: 'vestibulo', hs: 'hs_portaservico', name: 'Porta para o jardim',
       text: 'A porta de serviço que dá para o jardim está só encostada. No chão, uma poça e pegadas de barro vermelho, já borradas por quem passou depois.',
       card: 'porta do jardim aberta' },
+    { id: 'capa2', room: 'vestibulo', hs: 'hs_capa', act: 2, name: 'A capa pinga de novo',
+      text: 'No escuro, a capa preta voltou a pingar no piso. Uma poça nova, de minutos atrás. Alguém saiu na chuva depois que a luz caiu.',
+      card: 'capa molhada de novo, depois do apagão' },
 
     // ---- Sala de jantar ----
     { id: 'cartas', room: 'jantar', hs: 'hs_cartas', name: 'Placar do buraco',
@@ -133,6 +144,9 @@ window.CASE = {
     { id: 'colonia', room: 'quartos', hs: 'hs_porta_rafael', door: 'Quarto de Rafael', name: 'Colônia amadeirada',
       text: 'Um frasco de colônia na pia: "Ébano, amadeirada intensa".',
       card: 'colônia de Rafael', suspects: ['rafael'] },
+    { id: 'carta_queimada', room: 'quartos', hs: 'hs_lareira_rafael', act: 2, name: 'Carta meio queimada',
+      text: 'Na lareira do quarto de Rafael, ainda morna, um papel que não queimou inteiro. Na letra de Augusto: "...as escrituras são falsas... amanhã cedo levo tudo à polícia."',
+      card: 'carta de Augusto queimada no quarto de Rafael', suspects: ['rafael'] },
     { id: 'enredo', room: 'quartos', hs: 'hs_porta_marina', door: 'Quarto de Marina', name: 'Caderno de Marina',
       text: 'O caderno de Marina: "Livro novo: Morte na Pousada das Brumas. Vítima envenenada, quarto trancado... e como o assassino sai? AINDA NÃO SEI."',
       card: 'enredo de Marina', suspects: ['marina'] },
@@ -162,6 +176,10 @@ window.CASE = {
     { id: 'dep_rafael3', suspect: 'rafael', after: 'sapatos', name: 'Rafael sobre o barro',
       lines: ['Barro? Pisei no canteiro quando cheguei, à tarde. Uma pousada destas devia ter calçada.'],
       card: 'Rafael: barro "da tarde"' },
+    { id: 'dep_rafael4', suspect: 'rafael', after: 'carta_queimada', name: 'Rafael e a lareira',
+      lines: ['Senti frio quando a luz caiu, detetive. Acendi a lareira com o que tinha à mão.',
+        'Papel velho. Não li.'],
+      card: 'Rafael "não leu" a carta que queimou' },
 
     { id: 'dep_clarice', suspect: 'clarice', name: 'Depoimento de Clarice',
       lines: ['Discuti com ele, sim. Nesta família a gente discute. É tradição, não crime.',
@@ -201,9 +219,14 @@ window.CASE = {
         'Às 23h05 ouvi um baque na biblioteca. Bati, ninguém respondeu. Às 23h45, com o chá, arrombamos a porta.'],
       card: 'baque na biblioteca às 23h05', time: '23:05' },
     { id: 'dep_vicente2', suspect: 'vicente', after: 'garrafas', name: 'O segredo de Vicente',
-      lines: ['Está bem... vendo umas garrafas velhas da adega para pagar a escola da minha neta. Mas eu entro pela porta do jardim.',
-        'Aquela escada do Coronel? Com este joelho? O doutor me proibiu escadas há um ano.'],
+      lines: ['Está bem... vendo umas garrafas velhas da adega para pagar a escola da minha neta. Eu entro pela porta do jardim, e nessas noites deixo a porta da adega só no trinco, para voltar sem passar pela casa.',
+        'Aquela escada do Coronel? Com este joelho? O doutor me proibiu escadas há um ano.',
+        'Meu Deus... então fui eu que deixei o caminho aberto para ele?'],
       card: 'Vicente não usa escadas', suspects: ['vicente'] },
+    { id: 'dep_vicente3', suspect: 'vicente', after: 'toalha', name: 'Vicente e a briga no jantar',
+      lines: ['O vinho? Foi no jantar, senhor. O patrão bateu na mesa e disse ao Sr. Torres: "Amanhã cedo, o senhor e eu vamos juntos ao cartório."',
+        'O Sr. Torres sorriu. Não gostei daquele sorriso.'],
+      card: 'Augusto ameaçou Rafael no jantar', suspects: ['rafael'] },
   ],
 
   // Comentários do parceiro ao achar uma pista (opcional)
@@ -217,18 +240,21 @@ window.CASE = {
     barro: 'Pegada de fantasma é assim mesmo? Vermelhinha?',
     dep_marina: 'Ombros quadrados... o Coronel era bem fortão, dizem.',
     sapatos: 'Esses sapatos andaram no jardim. Com essa chuva.',
+    escada_adega: 'Uma escada que sobe pra dentro da parede. Ótimo. Adorei. Vamos embora?',
+    capa2: 'Pingando de novo?! Ele saiu de novo, Raul! Agora, no escuro!',
+    carta_queimada: 'Fantasma não precisa queimar papel... precisa?',
   },
 
   // A solução: blocos de lacunas. Um bloco só confirma com todas as lacunas certas.
   blocks: [
     { id: 'quem', title: 'Quem e por quê',
-      parts: ['', { slot: 'q1', answer: ['suspect:rafael'] }, ' matou Augusto porque ', { slot: 'q2', answer: ['card:mataborrao'] }, '.'] },
+      parts: ['', { slot: 'q1', answer: ['suspect:rafael'] }, ' matou Augusto porque ', { slot: 'q2', answer: ['card:mataborrao', 'card:carta_queimada'] }, '.'] },
     { id: 'como', title: 'Como',
       parts: ['O veneno foi posto no ', { slot: 'c1', answer: ['card:decantador'] }, ', e a chance veio com: ', { slot: 'c2', answer: ['card:bandeja', 'card:pedidos'] }, '.'] },
     { id: 'quarto', title: 'O quarto trancado',
       parts: ['Depois da morte, o assassino entrou pela ', { slot: 't1', answer: ['card:passagem'] }, ' e parou o relógio em 23h20 para imitar a ', { slot: 't2', answer: ['card:lenda'] }, '.'] },
     { id: 'fantasma', title: 'O fantasma',
-      parts: ['O "Coronel de Capa" visto às 23h15 era ', { slot: 'f1', answer: ['suspect:rafael'] }, ' usando a ', { slot: 'f2', answer: ['card:capa', 'card:chapeu'] }, '.'] },
+      parts: ['O "Coronel de Capa" visto às 23h15 era ', { slot: 'f1', answer: ['suspect:rafael'] }, ' usando a ', { slot: 'f2', answer: ['card:capa', 'card:chapeu', 'card:capa2'] }, '.'] },
   ],
 
   // O reconto final: cada passo com as pistas que o provam.
@@ -236,9 +262,10 @@ window.CASE = {
     { text: 'À tarde, Augusto descobriu que as escrituras trazidas por Rafael Torres eram falsas e rascunhou uma carta para a polícia.', proof: ['mataborrao', 'contrato'] },
     { text: '22h35: com a bandeja esperando na copa, Rafael "pediu gelo" e despejou o veneno no decantador.', proof: ['pedidos', 'dep_clarice2', 'frasco', 'bandeja'] },
     { text: '22h45: Vicente levou o decantador. Augusto trancou a porta, como toda noite, e bebeu. Às 23h05, o baque.', proof: ['dep_vicente', 'taca', 'decantador', 'dep_otavio'] },
-    { text: '23h15: vestindo a capa e o chapéu do vestíbulo, Rafael cruzou o jardim até a adega. Marina viu um "fantasma" com pressa e ombros quadrados.', proof: ['capa', 'chapeu', 'colonia', 'dep_marina', 'portajardim'] },
+    { text: '23h15: vestindo a capa e o chapéu do vestíbulo, Rafael cruzou o jardim até a adega, que Vicente deixava só no trinco. Marina viu um "fantasma" com pressa e ombros quadrados.', proof: ['capa', 'chapeu', 'colonia', 'dep_marina', 'portajardim', 'dep_vicente2'] },
     { text: 'Pela passagem do Coronel, marcada nas plantas que ele trouxe, subiu à biblioteca, levou a carta e parou o relógio em 23h20, a hora da lenda.', proof: ['plantas', 'passagem', 'barro', 'relogio', 'lenda'] },
     { text: 'Voltou pelo mesmo caminho, deixou os sapatos secando e jurou que nunca saiu do quarto. Só esqueceu que a chuva começou às nove.', proof: ['sapatos', 'dep_rafael', 'dep_rafael3'] },
+    { text: 'À 1h, no escuro do apagão, vestiu a capa outra vez e tentou sumir com a carta na lareira do quarto. O papel não queimou inteiro.', proof: ['capa2', 'carta_queimada', 'dep_rafael4'] },
   ],
   culprit: 'rafael',
   culpritLine: 'As brumas baixaram. Agora todo mundo consegue ver você, Rafael Torres.',

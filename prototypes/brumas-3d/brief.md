@@ -20,13 +20,22 @@ Base: `prototypes/brumas-com-mascara/` (a versão point-and-click com cenas do B
 ## A casa
 Biblioteca (início, com o corpo) · Vestíbulo · Sala de jantar · Escritório · Copa · Ala dos quartos (5 quartos) · Jardim na chuva · Adega embaixo da casa · Passagem secreta atrás da estante.
 
+## Decisões do Almir (2026-12-20, depois da conversa com roteiro e arte)
+- Tom: tensão, com sustos de relance (1b)
+- Final: cena de acusação com todos reunidos, usando o quadro por baixo (2b)
+- Suspeitos se movem só em momentos roteirizados (3a)
+- Visual: low-poly estilizado com luz assada no Blender, a "maquete noir" (4a)
+- Rostos: só silhueta, rosto na sombra (5b)
+- Ordem: corrigir roteiro e luz no código enquanto os modelos são feitos no Blender (6)
+
 ## Core loop
 - Andar e examinar objetos com o brilho âmbar; a pista vai para o caderno
 - Falar com cada suspeito no cômodo dele; falas novas aparecem conforme as pistas
-- A casa abre por partes: Tonico segura a porta da biblioteca até 3 pistas; Vicente destranca a ala dos quartos com 9
-- Com 13 pistas a luz cai: velas nos cômodos, vela na mão, a estante "respira" e Vicente esconde garrafas
-- A passagem leva à adega e ao jardim: o caminho do assassino se percorre a pé
-- Montar a solução em lacunas (mesmo quadro da versão 2D), a máscara cai e a noite é recontada
+- A casa abre por partes: Tonico segura a porta da biblioteca até 3 pistas; Vicente destranca a ala dos quartos quando você acha o chapéu com colônia
+- Com 13 pistas a luz cai: velas nos cômodos, vela na mão, a estante "respira", Vicente esconde garrafas, Rafael some do vestíbulo e reaparece no corredor, a capa pinga de novo e há uma carta meio queimada na lareira dele
+- O "fantasma" aparece de relance: na janela da sala de jantar num relâmpago, e como uma capa que farfalha na adega enquanto a vela apaga
+- A adega abre pelo jardim (Vicente a deixa só no trinco) e a passagem liga a biblioteca à adega: o caminho do assassino se percorre a pé, nos dois sentidos
+- Montar a solução em lacunas; com os 4 blocos certos, todos se reúnem na biblioteca e Raul acusa em voz alta, Rafael recua até a estante; depois a máscara cai e a noite é recontada
 
 ## Goal & fail state
 - Vitória: os 4 blocos da solução confirmados
