@@ -15,7 +15,7 @@ Base: `prototypes/brumas-com-mascara/` (a versão point-and-click com cenas do B
 **Question:** andar pela casa e investigar em primeira pessoa deixa o mistério mais imersivo do que clicar em cenas paradas?
 
 ## Look
-"Noir da Serra" em 3D: lampião quente contra sombra azul-chuva, papel de parede diferente em cada cômodo, relâmpagos pelas janelas, chuva caindo no jardim. Âmbar só no que se pode examinar (um brilho que some quando a pista já foi anotada). Suspeitos como figuras de silhueta própria (ombros quadrados de Rafael, vestido em sino de Clarice, Otávio oval de óculos, Vicente curvado de casaca, Marina de coque e cachecol). Tudo feito com formas simples no código; os modelos do Blender podem entrar depois como .glb.
+"Noir da Serra" em 3D: lampião quente contra sombra azul-chuva, papel de parede diferente em cada cômodo, relâmpagos pelas janelas, chuva caindo no jardim. Âmbar só no que se pode examinar (um brilho que some quando a pista já foi anotada). Suspeitos como figuras de silhueta própria (ombros quadrados de Rafael, vestido em sino de Clarice, Otávio oval de óculos, Vicente curvado de casaca, Marina de coque e cachecol). O corpo de Augusto na poltrona (lençol com simulação de tecido), os cinco suspeitos e o Tonico são modelos low-poly do Blender (`Documentos/Brumas/brumas_personagens.blend`), embutidos em `assets/models.js`; o resto da casa ainda é feito com formas simples no código.
 
 ## A casa
 Biblioteca (início, com o corpo) · Vestíbulo · Sala de jantar · Escritório · Copa · Ala dos quartos (5 quartos) · Jardim na chuva · Adega embaixo da casa · Passagem secreta atrás da estante.
@@ -49,7 +49,8 @@ Biblioteca (início, com o corpo) · Vestíbulo · Sala de jantar · Escritório
 - [x] Caderno, linha do tempo, suspeitos, quadro da solução, reconto final (reaproveitados da versão 2D)
 - [x] Planta da casa (P) com onde você está e onde ainda há pistas
 - [x] Som sintetizado: chuva (mais alta lá fora), trovão, passos, portas, "plim"
-- [ ] Modelos do Blender (.glb) no lugar das formas simples
+- [x] Modelos do Blender (.glb) para o corpo e os personagens
+- [ ] Cômodos e props com luz assada no Blender
 - [ ] Suspeitos que andam pela casa
 
 ## Out of scope

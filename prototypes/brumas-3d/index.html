@@ -174,6 +174,7 @@
   <div id="end" class="hidden on"><canvas id="endMask" width="840" height="1120"></canvas><div id="endText"></div></div>
 </div>
 <script src="vendor/three.js"></script>
+<script src="assets/models.js"></script>
 <script src="config.js"></script>
 <script src="cases/pousada-das-brumas.js"></script>
 <script>
@@ -905,10 +906,37 @@ function addGlint(g, y) {
   s.scale.set(0.22, 0.22, 1); s.position.set(0, y, 0); g.add(s); glints.push({ sprite: s, owner: g, ph: rng() * 6 });
 }
 
+// ---- modelos do Blender (assets/models.js): parse uma vez, clonados em cada uso ----
+const modelCache = {};
+function loadModel(name) {
+  if (modelCache[name]) return modelCache[name];
+  modelCache[name] = new Promise((resolve, reject) => {
+    const b64 = window.BRUMAS_MODELS && window.BRUMAS_MODELS[name];
+    if (!b64 || !THREE.GLTFLoader) { reject(new Error('sem modelo ' + name)); return; }
+    const bin = atob(b64); const buf = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+    new THREE.GLTFLoader().parse(buf.buffer, '', (gltf) => {
+      gltf.scene.traverse((o) => { if (o.isMesh) { o.castShadow = !CHEAP; o.receiveShadow = true; if (o.material) o.material.roughness = Math.max(0.45, o.material.roughness); } });
+      resolve(gltf.scene);
+    }, reject);
+  });
+  return modelCache[name];
+}
+const modelStats = { loaded: 0, errors: [] };
+/** Põe o modelo `name` dentro do grupo `g`; se falhar, chama `fallback(g)` (as formas simples). */
+function fillModel(g, name, fallback) {
+  loadModel(name).then((scene) => { g.add(scene.clone(true)); modelStats.loaded++; })
+    .catch((e) => { modelStats.errors.push(name + ': ' + e.message); if (fallback) fallback(g); });
+}
+
 // ---- pessoas em 3D: cada uma com um contorno próprio ----
 const skin = std({ color: 0xb08868, roughness: 0.7 });
 function person(kind) {
   const g = new THREE.Group();
+  fillModel(g, kind, (gg) => personPrims(kind, gg));
+  return g;
+}
+function personPrims(kind, g) {
   const P = (o) => Object.assign({ parent: g, cast: true }, o);
   const legs = (mat, h = 0.85, sp = 0.1) => { box(0.14, h, 0.16, mat, -sp, 0, 0, P()); box(0.14, h, 0.16, mat, sp, 0, 0, P()); box(0.15, 0.08, 0.26, M.black, -sp, 0, 0.04, P()); box(0.15, 0.08, 0.26, M.black, sp, 0, 0.04, P()); };
   const head = (y, r = 0.115) => sphere(r, skin, 0, y, 0, P({ scale: [1, 1.12, 1] }));
@@ -1057,16 +1085,18 @@ function armchair(x, z, ry, mat, parent) {
   box(0.14, 0.25, 0.75, mat, -0.36, 0.42, 0, { parent: g, cast: true }); box(0.14, 0.25, 0.75, mat, 0.36, 0.42, 0, { parent: g, cast: true });
   return g;
 }
-armchair(3.9, 4.4, Math.PI * 0.85, M.leatherRed);
 addCollider(3.45, 4.35, 3.95, 4.85);
-const corpo = inter('O corpo de Augusto', 3.9, 4.4, { data: { flavor: 'O Sr. Augusto Brandão, coberto com um lençol na própria poltrona. O Dr. Otávio já examinou o corpo. A mão direita ainda pende para o lado da mesinha.' }, glint: false });
-// lençol caído sobre o corpo: ombros, cabeça tombada e o tecido escorrendo até o assento
-const sheetMat = std({ color: 0xb9b1a2, roughness: 1 });
-box(0.62, 0.5, 0.32, sheetMat, 0, 0.42, -0.14, { parent: corpo, cast: true });
-sphere(0.14, sheetMat, 0.1, 1.02, -0.12, { parent: corpo, scale: [1, 1.15, 1], cast: true });
-cyl(0.2, 0.34, 0.5, sheetMat, 0, 0.42, -0.08, { parent: corpo, seg: 10, cast: true });
-box(0.5, 0.14, 0.42, sheetMat, 0, 0.42, 0.18, { parent: corpo, cast: true });
-box(0.08, 0.4, 0.1, skin, 0.42, 0.28, 0.12, { parent: corpo }); // a mão que pende
+const corpo = inter('O corpo de Augusto', 3.9, 4.4, { ry: Math.PI * 0.85, data: { flavor: 'O Sr. Augusto Brandão, coberto com um lençol na própria poltrona. O Dr. Otávio já examinou o corpo. A mão direita ainda pende para o lado da mesinha.' }, glint: false });
+// poltrona + corpo sob o lençol: modelo do Blender (lençol com simulação de tecido); formas simples se falhar
+fillModel(corpo, 'poltrona_corpo', () => {
+  armchair(0, 0, 0, M.leatherRed, corpo);
+  const sheetMat = std({ color: 0xb9b1a2, roughness: 1 });
+  box(0.62, 0.5, 0.32, sheetMat, 0, 0.42, -0.14, { parent: corpo, cast: true });
+  sphere(0.14, sheetMat, 0.1, 1.02, -0.12, { parent: corpo, scale: [1, 1.15, 1], cast: true });
+  cyl(0.2, 0.34, 0.5, sheetMat, 0, 0.42, -0.08, { parent: corpo, seg: 10, cast: true });
+  box(0.5, 0.14, 0.42, sheetMat, 0, 0.42, 0.18, { parent: corpo, cast: true });
+  box(0.08, 0.4, 0.1, skin, 0.42, 0.28, 0.12, { parent: corpo });
+});
 // mesinha com decantador e taça
 cyl(0.32, 0.32, 0.04, M.darkWood, 4.8, 0.6, 3.6, { cast: true }); cyl(0.04, 0.06, 0.6, M.darkWood, 4.8, 0, 3.6);
 addCollider(4.5, 5.1, 3.3, 3.9);
@@ -1761,6 +1791,7 @@ function frame() {
 
 // ---- o que um teste pode ler e mexer (os jogadores nunca veem) ------------------------------
 window.game = {
+  get models() { return modelStats; },
   get scene() { return scene; }, get state() { return state; }, get events() { return events; },
   get player() { return player; }, get target() { return target && target.userData.label; },
   start() { startGame(); },

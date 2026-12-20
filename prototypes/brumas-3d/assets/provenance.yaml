@@ -5,3 +5,10 @@
   tool: "esbuild 0.28.2, one plain script for play from a file"
   date: 2026-12-20
   ships: true
+- path: assets/models.js
+  origin: original
+  source: {tool: "Blender 5.3.1 (modelado pelo Claude via conector MCP)", file: "Documentos/Brumas/brumas_personagens.blend"}
+  contents: "poltrona_corpo, rafael, clarice, otavio, vicente, marina, tonico (.glb em base64)"
+  licence: {id: proprietary, note: feito para este projeto}
+  date: 2026-12-20
+  ships: true
