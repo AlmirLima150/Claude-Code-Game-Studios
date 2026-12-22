@@ -29,8 +29,8 @@ Biblioteca (início, com o corpo) · Vestíbulo · Sala de jantar · Escritório
 - Ordem: corrigir roteiro e luz no código enquanto os modelos são feitos no Blender (6)
 
 ## Core loop
-- Andar e examinar objetos com o brilho âmbar; a pista vai para o caderno
-- Falar com cada suspeito no cômodo dele; falas novas aparecem conforme as pistas
+- Andar e examinar objetos com o brilho âmbar; a pista abre na mão: girar, aproximar, clicar nos detalhes (alguns abrem, giram ou saem do lugar). Só vai para o caderno depois de entendida (`exame.js`, textos em `cases/*.exames.js`)
+- Conversar com cada suspeito: escolher a pergunta ou mostrar uma pista; a certa abre um depoimento novo, e o corpo e os gestos entregam quem está nervoso (`conversa.js`, textos em `cases/*.conversas.js`)
 - A casa abre por partes: Tonico segura a porta da biblioteca até 3 pistas; Vicente destranca a ala dos quartos quando você acha o chapéu com colônia
 - Com 13 pistas a luz cai: velas nos cômodos, vela na mão, a estante "respira", Vicente esconde garrafas, Rafael some do vestíbulo e reaparece no corredor, a capa pinga de novo e há uma carta meio queimada na lareira dele
 - O "fantasma" aparece de relance: na janela da sala de jantar num relâmpago, e como uma capa que farfalha na adega enquanto a vela apaga
@@ -44,17 +44,18 @@ Biblioteca (início, com o corpo) · Vestíbulo · Sala de jantar · Escritório
 ## Features
 - [x] Casa 3D andável com colisão, portas e cômodos trancados por progresso
 - [x] Lampião (ato 1) e vela (ato 2) na mão, luz real com sombras
-- [x] 33 pistas como objetos no mundo, 5 suspeitos em 3D que olham para você
+- [x] 36 pistas como objetos no mundo, 5 suspeitos em 3D que olham para você
 - [x] Passagem secreta que gira, adega e jardim com chuva
 - [x] Caderno, linha do tempo, suspeitos, quadro da solução, reconto final (reaproveitados da versão 2D)
 - [x] Planta da casa (P) com onde você está e onde ainda há pistas
 - [x] Som sintetizado: chuva (mais alta lá fora), trovão, passos, portas, "plim"
 - [x] Modelos do Blender (.glb) para o corpo e os personagens
+- [x] Exame de perto das 36 pistas, com mouse ou só teclado
+- [x] Conversas com escolha, reação a pistas mostradas e meia-luz no rosto (Almir, 2026-12-22)
 - [ ] Cômodos e props com luz assada no Blender
 - [ ] Suspeitos que andam pela casa
 
 ## Out of scope
-- Confrontar mentiras mostrando a pista na fala certa
 - Suspeitos que respondem livremente (IA)
 - Vários casos ligados
 

@@ -190,7 +190,7 @@ window.CASE = {
         'Quando passei na copa para pegar água, o Rafael estava lá, mexendo na bandeja.'],
       card: 'Clarice ao telefone, Vicente na copa', time: '23:12', suspects: ['clarice', 'vicente', 'rafael'] },
     { id: 'dep_clarice3', suspect: 'clarice', after: 'cobrancas', name: 'Clarice e as dívidas',
-      lines: ['Um agiota. Satisfeita, detetive? Liguei para pedir mais prazo. Matar meu tio não paga dívida nenhuma antes de um inventário de dois anos.'],
+      lines: ['Um agiota. Satisfeito, detetive? Liguei para pedir mais prazo. Matar meu tio não paga dívida nenhuma antes de um inventário de dois anos.'],
       card: 'Clarice ligava para o agiota' },
 
     { id: 'dep_otavio', suspect: 'otavio', name: 'Depoimento do Dr. Otávio',

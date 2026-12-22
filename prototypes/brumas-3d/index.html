@@ -107,6 +107,33 @@
   #hint { position: absolute; right: 16px; bottom: 72px; width: 330px; padding: 12px 14px; font-size: 17px; line-height: 1.4;
           background: #1b170f; border: 1px solid #8e7a55; border-radius: 6px; color: #f2e4c4; }
   #hint b { color: var(--amber); font-size: 14px; letter-spacing: 1px; text-transform: uppercase; display: block; }
+  /* exame de perto */
+  #exame { position: absolute; inset: 0; }
+  #exPainel { position: absolute; right: 22px; top: 60px; bottom: 60px; width: 360px; display: flex; flex-direction: column; background: #0d0f16e8;
+              border: 1px solid #5a4d36; border-radius: 6px; padding: 18px 20px; box-shadow: 0 8px 30px #000c; }
+  #exTitulo { font-size: 25px; line-height: 1.2; color: #fff1d6; }
+  #exConta { font-size: 15px; color: var(--amber); margin: 6px 0 4px; }
+  #exTexto { flex: 1; min-height: 0; overflow: auto; font-size: var(--txt); line-height: 1.4; }
+  #exTexto p { margin: 12px 0 0; padding-left: 12px; border-left: 2px solid #3a3426; }
+  #exTexto p.intro { border: 0; padding: 0; color: #a89a7e; font-style: italic; }
+  #exTexto p.agora { border-left-color: var(--amber); color: #fff1d6; animation: surge .5s ease-out; }
+  @keyframes surge { from { opacity: 0; transform: translateY(6px); } }
+  #exNota { min-height: 20px; font-size: 15px; color: var(--amber); margin: 10px 0; }
+  #exAjuda { position: absolute; left: 24px; bottom: 22px; font-size: 16px; color: #b9a988; text-shadow: 0 0 6px #000, 0 0 2px #000; }
+  /* conversa */
+  #conversa { position: absolute; left: 190px; right: 190px; bottom: 22px; background: #0d0f16f2; border: 1px solid #5a4d36; border-radius: 6px;
+              padding: 16px 22px; box-shadow: 0 8px 30px #000c; }
+  #cvQuem { color: var(--amber); font-size: 17px; letter-spacing: 1px; } #cvQuem span { color: #9a8c70; letter-spacing: 0; }
+  #cvQuem.raul { color: #8fb0d6; }
+  #cvFala { font-size: calc(var(--txt) + 2px); line-height: 1.4; min-height: 62px; margin-top: 6px; color: #f0e4c8; }
+  #cvFala.gesto { font-style: italic; color: #a89a7e; }
+  #cvNota { font-size: 15px; color: var(--amber); }
+  #cvMais { text-align: right; font-size: 15px; color: #9a8c70; }
+  #cvOpcoes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; margin-top: 10px; max-height: 190px; overflow: auto; }
+  .op { font-family: inherit; font-size: 17px; line-height: 1.3; text-align: left; color: #d8ccb2; background: #191c26; border: 1px solid #3a3426; border-radius: 4px; padding: 8px 11px; cursor: pointer; }
+  .op:hover, .op:focus-visible { border-color: var(--amber); color: #fff1d6; outline: none; }
+  .op i { font-style: normal; color: #8e8470; margin-right: 8px; } .op.nova { border-color: #8a6428; background: #2a2012; color: #ffe7ba; }
+  .op.nova i { color: var(--amber); } .op.feita { color: #9a8f79; }
   #vig { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(0,0,0,0.55) 100%); }
   #fade { position: absolute; inset: 0; background: #000; opacity: 0; transition: opacity .45s; }
   #title { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 40%, #1a1e2bcc, #07080cf8 70%);
@@ -163,12 +190,17 @@
     <div class="pbody"><canvas id="mapCanvas" width="1800" height="1040"></canvas></div>
   </div>
   <div id="vig"></div>
+  <div id="exame" class="hidden">
+    <div id="exAjuda">Arraste para girar · roda do mouse para aproximar · clique nos pontos âmbar (ou E)</div>
+    <div id="exPainel" class="on"><div id="exTitulo"></div><div id="exConta"></div><div id="exTexto"></div><div id="exNota"></div><button class="btn big" id="exSair"></button></div>
+  </div>
+  <div id="conversa" class="hidden on"><div id="cvQuem"></div><div id="cvFala"></div><div id="cvNota"></div><div id="cvMais"></div><div id="cvOpcoes"></div></div>
   <div id="fade"></div>
   <div id="title" class="on">
     <h1>Brumas com Máscara</h1>
     <div class="sub">O CASO DA POUSADA DAS BRUMAS · EM PRIMEIRA PESSOA</div>
     <div id="introText"></div>
-    <div class="ctl">WASD ou setas: andar · mouse: olhar · Shift: correr · E ou clique: examinar e falar<br>C: caderno · Tab: solução · H: dica · P: planta · M: som · Esc: soltar o mouse</div>
+    <div class="ctl">WASD ou setas: andar · mouse: olhar · Shift: correr · E ou clique: examinar e falar<br>Pista na mão: arraste para girar, clique nos detalhes · Na conversa: escolha o que perguntar ou mostrar<br>C: caderno · Tab: solução · H: dica · P: planta · M: som · Esc: soltar o mouse</div>
     <button class="btn big" id="bStart">Entrar na biblioteca (Enter)</button>
   </div>
   <div id="end" class="hidden on"><canvas id="endMask" width="840" height="1120"></canvas><div id="endText"></div></div>
@@ -177,6 +209,8 @@
 <script src="assets/models.js"></script>
 <script src="config.js"></script>
 <script src="cases/pousada-das-brumas.js"></script>
+<script src="cases/pousada-das-brumas.exames.js"></script>
+<script src="cases/pousada-das-brumas.conversas.js"></script>
 <script>
 'use strict';
 // ---- Base ------------------------------------------------------------------------------------
@@ -266,6 +300,8 @@ const SFX = {
     o.type = 'sawtooth'; o.frequency.setValueAtTime(140, t); o.frequency.linearRampToValueAtTime(90, t + 1.2);
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.06, t + 0.1); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.3);
     o.connect(g).connect(audio.out); o.start(t); o.stop(t + 1.4); noiseHit(1.2, 300, 'lowpass', 0.2, 'brown'); },
+  toque() { noiseHit(0.05, 1800, 'bandpass', 0.18); tone(520, 0.25, 'sine', 0.08); },
+  voz(f) { tone(f * (0.94 + Math.random() * 0.12), 0.055, 'triangle', 0.045); }, // só timbre, não é jogabilidade
   page() { noiseHit(0.18, 3500, 'highpass', 0.08); },
   step(outside) { noiseHit(0.09, outside ? 900 : 520, 'lowpass', outside ? 0.16 : 0.12, outside ? 'white' : 'brown'); },
   bump() { noiseHit(0.12, 200, 'lowpass', 0.15, 'brown'); },
@@ -367,19 +403,7 @@ function examineObj(o) {
   const list = d.clues.map(id => clueById[id]).filter(available);
   if (!list.length) { openBox(d.label, esc(d.idle || 'Nada de novo aqui, por enquanto.'), []); return; }
   const next = list.find(c => !isFound(c.id)) || list[list.length - 1];
-  const fresh = addFound(next.id);
-  if (fresh) SFX.clue();
-  openBox(next.name, esc(next.text), fresh ? [next.name] : []);
-  if (next.id === 'passagem' && fresh) { state.passageOpen = 0.001; SFX.creak(); }
-  afterFind();
-}
-function talk(sid) {
-  const s = susById[sid];
-  const t = C.talks.find(t => t.suspect === sid && !isFound(t.id) && (!t.after || isFound(t.after)));
-  if (!t) { openBox(s.name, `<i>"Já disse tudo o que sei, detetive."</i>`, []); return; }
-  addFound(t.id); SFX.write();
-  openBox(s.name + ' · ' + s.role, t.lines.map(l => `"${esc(l)}"`).join('<br><br>'), [t.name]);
-  afterFind();
+  abreExame(next.id, d.label);
 }
 function afterFind() {
   const opened = C.rooms.filter(r => !state.seenRooms.has(r.id) && unlocked(r.id));
@@ -1352,8 +1376,6 @@ addCollider(40.9, 42.1, -1.8, -0.6);
 const escadaAdega = inter('Escada em caracol', 41.5, -1.2, { glintY: 1.4, data: { clues: ['escada_adega'], action: () => {
   if (state.passageOpen >= 1) { ascend(); return; }
   examineObj({ userData: { label: 'Escada em caracol', clues: ['escada_adega'] } });
-  if (isFound('escada_adega')) openBox('Escada que sobe da adega', esc(clueById.escada_adega.text) + '<br><br><i>A parede de madeira lá em cima não cede por este lado.</i>', state.found[state.found.length - 1] === 'escada_adega' && !state.escadaSeen ? [clueById.escada_adega.name] : []);
-  state.escadaSeen = true;
 } } });
 box(1.2, 2.5, 1.2, GHOST, 0, 0, 0, { parent: escadaAdega });
 for (let i = 0; i < 6; i++) plane(0.11, 0.26, M.mudWet, 42.6 + i * 0.5, 0.005, -1.6 - i * 0.6 + (i % 2) * 0.2);
@@ -1475,19 +1497,20 @@ function lockMouse() { if (canvas.requestPointerLock) try { const p = canvas.req
 function unlockMouse() { if (document.pointerLockElement) document.exitPointerLock(); }
 document.addEventListener('pointerlockchange', () => { locked = document.pointerLockElement === canvas; refreshLockTip(); });
 document.addEventListener('mousemove', e => {
-  if (!locked || scene !== 'play' || state.panel) return;
+  if (!locked || scene !== 'play' || state.panel || state.mode) return;
   player.yaw -= e.movementX * tune.mouseSens; player.pitch -= e.movementY * tune.mouseSens;
   player.pitch = Math.max(-1.35, Math.min(1.35, player.pitch));
 });
 canvas.addEventListener('mousedown', () => {
   startAudio();
   if (scene === 'accuse') { advanceAccuse(); return; }
-  if (scene !== 'play') return;
+  if (scene !== 'play' || state.mode === 'exame') return;
+  if (state.mode === 'conversa') { avancaFala(); return; }
   if (state.box) { closeBox(); return; }
   if (!locked) { lockMouse(); return; }
   interact();
 });
-function refreshLockTip() { show('lockTip', scene === 'play' && !locked && !state.panel && !state.box); }
+function refreshLockTip() { show('lockTip', scene === 'play' && !locked && !state.panel && !state.box && !state.mode); }
 function onKey(code) {
   if (scene === 'title') { if (code === 'Enter' || code === 'Space') startGame(); return; }
   if (scene === 'accuse') { if (code === 'Enter' || code === 'Space' || code === 'KeyE') advanceAccuse(); return; }
@@ -1496,6 +1519,8 @@ function onKey(code) {
     return;
   }
   if (code === 'KeyM') { setMuted(!muted); return; }
+  if (state.mode === 'exame') { if (code === 'Escape') fechaExame(); else if (code === 'KeyE' || code === 'Enter' || code === 'Space') exTecla(); return; }
+  if (state.mode === 'conversa') { teclaConversa(code); return; }
   if (state.box && (code === 'KeyE' || code === 'Enter' || code === 'Space' || code === 'Escape')) { closeBox(); return; }
   if (code === 'KeyC') { openPanel('notes'); return; }
   if (code === 'KeyS' && state.panel) { openPanel('solve'); return; }
@@ -1615,13 +1640,10 @@ function setHighlight(o) {
   if (o && !o.userData.suspect && !o.userData.tonico) paint(o, true);
 }
 function interact() {
-  if (!target || state.box || state.panel) return;
+  if (!target || state.box || state.panel || state.mode) return;
   const d = target.userData;
-  if (d.suspect) talk(d.suspect);
-  else if (d.tonico) {
-    const lines = ['Raul, isso aqui tá frio demais pra ser só a chuva...', 'Eu fico de guarda aqui. Na porta. Do lado de fora, de preferência.', 'Você viu o relógio? 23h20! Igual na lenda!'];
-    openBox('Tonico', esc(state.partnerLine && state.partnerT > 0 ? state.partnerLine : lines[state.found.length % lines.length]), []);
-  }
+  if (d.suspect) abreConversa(d.suspect);
+  else if (d.tonico) abreConversa('tonico');
   else examineObj(target);
   refreshLockTip();
 }
@@ -1660,7 +1682,7 @@ function update(dt) {
     }
   }
   // andar
-  if (scene === 'play' && !state.panel && !state.box && fadeT <= 0) {
+  if (scene === 'play' && !state.panel && !state.box && !state.mode && fadeT <= 0) {
     const turnL = down.has('ArrowLeft') || down.has('KeyQ'), turnR = down.has('ArrowRight');
     if (turnL) player.yaw += tune.turnSpeed * dt; if (turnR) player.yaw -= tune.turnSpeed * dt;
     let f = 0, s = 0;
@@ -1680,6 +1702,8 @@ function update(dt) {
   // câmera
   camera.position.set(player.x, EYE + Math.sin(player.bob) * tune.headBob, player.z);
   camera.rotation.set(player.pitch, player.yaw, 0, 'YXZ');
+  if (state.mode === 'exame') exameTick(dt);
+  conversaTick(dt);
   hand.position.y = -0.3 + Math.sin(player.bob * 0.5) * 0.006; hand.position.x = 0.27 + Math.cos(player.bob * 0.5) * 0.005;
   // cômodo atual
   const r = currentRoom();
@@ -1691,11 +1715,11 @@ function update(dt) {
   // luzes
   const act2 = state.act === 2;
   const flick = 0.85 + Math.sin(state.t * 13.1) * 0.06 + Math.sin(state.t * 7.3) * 0.05 + Math.sin(state.t * 23.7) * 0.04;
-  lantern.intensity = act2 ? 0 : tune.lanternIntensity * (0.96 + Math.sin(state.t * 9) * 0.02);
+  lantern.intensity = act2 ? 0 : tune.lanternIntensity * (0.96 + Math.sin(state.t * 9) * 0.02) * lerp(1, tune.talkLight, luzLado);
   lantern.angle = tune.lanternAngle;
   if (state.candleOutT > 0) state.candleOutT -= dt;
   const out = state.candleOutT > 0 ? Math.max(0, 1 - Math.min(1, state.candleOutT, 2.2 - state.candleOutT) * 3) : 1;
-  handLight.intensity = act2 ? tune.candleIntensity * flick * out : 0.6;
+  handLight.intensity = act2 ? tune.candleIntensity * flick * out * lerp(1, tune.talkLight, luzLado) : 0.6 * (1 - luzLado);
   handFlame.scale.y = flick * 1.1 * out; handFlame.visible = out > 0.05;
   lightsTick(act2, flick);
   // relâmpagos
@@ -1740,10 +1764,11 @@ function update(dt) {
     p.rotation.y += diff * Math.min(1, dt * 3);
     p.userData.figure.position.y = Math.sin(state.t * 1.6 + p.position.x) * 0.006;
     p.userData.figure.scale.y = 1 + Math.sin(state.t * 1.8 + p.position.z) * 0.006;
+    poseTick(id, p.userData.figure, dt);
   }
   // Tonico: sai da porta quando a casa abre e vai para o vestíbulo
   if (unlocked('vestibulo') && !state.tonicoMoved) { state.tonicoMoved = true; tonico.position.set(8.7, 0, 1.2); tonico.rotation.y = 0.6; }
-  { const dx = player.x - tonico.position.x, dz = player.z - tonico.position.z; if (Math.hypot(dx, dz) < 4) tonico.rotation.y = Math.atan2(dx, dz); tonico.children[0].position.y = Math.abs(Math.sin(state.t * 20)) * 0.004; }
+  { const dx = player.x - tonico.position.x, dz = player.z - tonico.position.z; if (Math.hypot(dx, dz) < 4) tonico.rotation.y = Math.atan2(dx, dz); tonico.children[0].position.y = Math.abs(Math.sin(state.t * 20)) * 0.004; poseTick('tonico', tonico.children[0], dt); }
   portaQuartos.rotation.y += ((unlocked('quartos') ? -1.6 : 0) - portaQuartos.rotation.y) * Math.min(1, dt * 2);
   quartosDoorInter.visible = !unlocked('quartos');
   // brilho das pistas
@@ -1757,7 +1782,7 @@ function update(dt) {
     g.sprite.position.y += 0;
   }
   // mira
-  if (scene === 'play' && !state.panel && !state.box && fadeT <= 0) {
+  if (scene === 'play' && !state.panel && !state.box && !state.mode && fadeT <= 0) {
     target = findTarget();
     setHighlight(target);
     $('cross').classList.toggle('hot', !!target);
@@ -1779,7 +1804,7 @@ function lightsTick(act2, flick) {
   fireLight.intensity = (act2 ? 1.6 : 3) * flick; fireMesh.forEach((f, i) => f.scale.y = 0.8 + Math.sin(state.t * (9 + i * 3)) * 0.25);
   assignLights(camera.position.x, camera.position.z);
 }
-function render() { renderer.render(world, camera); }
+function render() { if (state.mode === 'exame') renderer.render(exScene, exCam); else renderer.render(world, camera); }
 function frame() {
   const now = clock.now(); const dt = Math.min(0.05, now - last); last = now;
   if (scene === 'play') update(dt);
@@ -1800,9 +1825,18 @@ window.game = {
   lookAt(name) { const o = interactables.find(i => i.userData.label === name || i.userData.suspect === name); if (!o) return false; o.getWorldPosition(tmpV); const box3 = new THREE.Box3().setFromObject(o); const c = box3.getCenter(new THREE.Vector3()); const dx = c.x - player.x, dz = c.z - player.z; player.yaw = Math.atan2(-dx, -dz); player.pitch = Math.atan2(c.y - EYE, Math.hypot(dx, dz)); return true; },
   interact() { update(0.001); interact(); }, close() { closeBox(); },
   find(id) { addFound(id); afterFind(); }, key(code) { onKey(code); }, accuse() { advanceAccuse(); },
+  detalhes() { return exame ? exame.def.d.map((_, i) => exVisivel(i)) : null; },
+  vira(yaw, pitch) { if (exame) { exame.yaw = yaw; exame.pitch = pitch; exame.vy = exame.vp = 0; } },
+  veTudo() { while (exame && !exCompleto()) veDetalhe(exame.def.d.findIndex((d, i) => !exame.vistos.has(i) && (d.depois == null || exame.vistos.has(d.depois)))); },
+  get conversa() { return cv && { quem: cv.sid, fila: cv.fila.length, opcoes: cv.ops.map(o => o.rotulo) }; },
+  escolhe(rotulo) { const o = cv.ops.find(o => o.rotulo === rotulo); if (o) o.faz(); return !!o; }, pulaFalas() { while (cv && !cv.ops.length) avancaFala(); },
   step(n = 1, dt = 1 / 60) { for (let i = 0; i < n; i++) { if (scene === 'accuse') accuseTick(dt); update(dt); } render(); },
 };
 
+</script>
+<script src="exame.js"></script>
+<script src="conversa.js"></script>
+<script>
 reset(); applyAct(); refreshHud();
 // ?scene=play pula o título (para testes)
 if (params.get('scene') === 'play') startGame();

@@ -13,6 +13,14 @@ window.CONFIG = {
   turnSpeed: { value: 2.2, min: 0.5, max: 5, step: 0.1 },          // setas, radianos por segundo
   reach: { value: 2.7, min: 1.5, max: 5, step: 0.1 },              // distância para examinar/falar (m)
   headBob: { value: 0.035, min: 0, max: 0.1, step: 0.005 },        // balanço da cabeça ao andar (m)
+  // ---- exame de perto ----
+  examTurn: { value: 0.0085, min: 0.002, max: 0.02, step: 0.0005 }, // radianos por pixel ao arrastar a pista
+  examRadius: { value: 48, min: 16, max: 100, step: 2 },            // quão perto do detalhe o clique precisa cair (px)
+  examMark: { value: 0.9, min: 0, max: 1, step: 0.05 },             // força dos pontos âmbar (0 = achar sem ajuda)
+  // ---- conversa ----
+  talkSpeed: { value: 46, min: 10, max: 200, step: 2 },             // letras por segundo
+  talkFov: { value: 44, min: 30, max: 70, step: 1 },                // aproximação da câmera ao conversar
+  talkLight: { value: 0.16, min: 0.03, max: 1, step: 0.01 },        // quanto da luz sobra na conversa (rosto na meia-luz)
   // ---- luz ----
   lanternIntensity: { value: 26, min: 0, max: 80, step: 1 },       // o lampião na mão, ato 1
   lanternAngle: { value: 0.62, min: 0.2, max: 1.2, step: 0.02 },   // abertura do facho (rad)
