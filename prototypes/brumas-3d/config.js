@@ -22,15 +22,24 @@ window.CONFIG = {
   talkFov: { value: 44, min: 30, max: 70, step: 1 },                // aproximação da câmera ao conversar
   talkLight: { value: 0.16, min: 0.03, max: 1, step: 0.01 },        // quanto da luz sobra na conversa (rosto na meia-luz)
   // ---- luz ----
-  lanternIntensity: { value: 26, min: 0, max: 80, step: 1 },       // o lampião na mão, ato 1
-  lanternAngle: { value: 0.62, min: 0.2, max: 1.2, step: 0.02 },   // abertura do facho (rad)
-  candleIntensity: { value: 12, min: 0, max: 25, step: 0.5 },     // a vela na mão, ato 2
-  roomLight: { value: 7, min: 0, max: 30, step: 0.5 },             // lustre de cada cômodo, ato 1
-  roomCandle: { value: 9, min: 0, max: 20, step: 0.1 },           // velas espalhadas, ato 2
-  ambient: { value: 0.32, min: 0, max: 2, step: 0.02 },            // luz azul-chuva geral, ato 1
-  moon: { value: 1.8, min: 0, max: 3, step: 0.05 },                // luar azulado no jardim
-  ambientBlackout: { value: 0.3, min: 0, max: 1, step: 0.02 },     // depois que a luz cai
+  lanternIntensity: { value: 14, min: 0, max: 80, step: 1 },       // o lampião na mão, ato 1
+  lanternAngle: { value: 0.75, min: 0.2, max: 1.2, step: 0.02 },   // abertura do facho (rad)
+  candleIntensity: { value: 7, min: 0, max: 25, step: 0.5 },       // a vela na mão, ato 2
+  bakeGain: { value: 2.8, min: 0.2, max: 5, step: 0.1 },           // força da luz assada no Blender (cenário e pessoas)
+  fire: { value: 3, min: 0, max: 12, step: 0.5 },                  // tremor da lareira por cima da luz assada
+  ambient: { value: 0.0, min: 0, max: 2, step: 0.02 },             // luz geral extra, ato 1
+  moon: { value: 0.25, min: 0, max: 3, step: 0.05 },               // luar extra no jardim (o principal está assado)
+  ambientBlackout: { value: 0.0, min: 0, max: 1, step: 0.02 },     // luz geral extra, ato 2
   glint: { value: 1, min: 0, max: 1, step: 0.1 },                  // brilho âmbar nas pistas ainda não vistas (0 = desliga)
+  // ---- acabamento da imagem ----
+  exposure: { value: 1.15, min: 0.4, max: 3, step: 0.05 },         // claridade geral
+  bloom: { value: 0.22, min: 0, max: 1, step: 0.05 },               // halo das luzes (0 = desliga)
+  grain: { value: 0.02, min: 0, max: 0.15, step: 0.005 },         // grão de filme
+  vignette: { value: 0.45, min: 0, max: 1, step: 0.05 },           // cantos escuros
+  fog: { value: 1, min: 0, max: 3, step: 0.1 },                    // névoa
+  shafts: { value: 1, min: 0, max: 3, step: 0.1 },                 // fachos de luz nas janelas
+  dust: { value: 1, min: 0, max: 3, step: 0.1 },                   // poeira no ar
+  resolution: { value: 1, min: 0.4, max: 1, step: 0.05 },          // baixe se o jogo engasgar
   // ---- tempestade ----
   lightningMin: { value: 14, min: 4, max: 60, step: 1 },           // segundos entre relâmpagos (mín.)
   lightningMax: { value: 40, min: 8, max: 120, step: 1 },          // segundos entre relâmpagos (máx.)

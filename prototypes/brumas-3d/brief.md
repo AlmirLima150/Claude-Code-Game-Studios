@@ -15,7 +15,9 @@ Base: `prototypes/brumas-com-mascara/` (a versão point-and-click com cenas do B
 **Question:** andar pela casa e investigar em primeira pessoa deixa o mistério mais imersivo do que clicar em cenas paradas?
 
 ## Look
-"Noir da Serra" em 3D: lampião quente contra sombra azul-chuva, papel de parede diferente em cada cômodo, relâmpagos pelas janelas, chuva caindo no jardim. Âmbar só no que se pode examinar (um brilho que some quando a pista já foi anotada). Suspeitos como figuras de silhueta própria (ombros quadrados de Rafael, vestido em sino de Clarice, Otávio oval de óculos, Vicente curvado de casaca, Marina de coque e cachecol). O corpo de Augusto na poltrona (lençol com simulação de tecido), os cinco suspeitos e o Tonico são modelos low-poly do Blender (`Documentos/Brumas/brumas_personagens.blend`), embutidos em `assets/models.js`; o resto da casa ainda é feito com formas simples no código.
+"Noir da Serra" em 3D: lampião quente contra sombra azul-chuva, papel de parede diferente em cada cômodo, relâmpagos pelas janelas, chuva caindo no jardim. Âmbar só no que se pode examinar (um brilho que some quando a pista já foi anotada). Suspeitos como figuras de silhueta própria (ombros quadrados de Rafael, vestido em sino de Clarice, Otávio oval de óculos, Vicente curvado de casaca, Marina de coque e cachecol). Tudo o que se vê foi modelado no Blender: a casa inteira com jardim e adega (314 peças, `blender/cenario_*.py`), as pessoas sem feições no rosto (`blender/gente.py`) e o corpo na poltrona (`assets/models.js`). A luz de cada cômodo é calculada no Blender duas vezes, com as lâmpadas acesas e com as velas (`blender/assa.py`), e o que se mexe recebe essa mesma luz por uma grade de sondas (`casa.js`). A imagem final tem halo, cor puxada para azul nas sombras e âmbar nas luzes, vinheta e grão (`tela.js`).
+
+Telas (`telas.css`): escuro com um fio colorido por personagem nas falas; papel antigo no caderno, na planta e na solução, com retratos dos suspeitos; a abertura é a fachada na chuva com a estátua do Coronel na frente. Letras: Abril Fatface nos títulos, Spectral no texto.
 
 ## A casa
 Biblioteca (início, com o corpo) · Vestíbulo · Sala de jantar · Escritório · Copa · Ala dos quartos (5 quartos) · Jardim na chuva · Adega embaixo da casa · Passagem secreta atrás da estante.
@@ -52,7 +54,8 @@ Biblioteca (início, com o corpo) · Vestíbulo · Sala de jantar · Escritório
 - [x] Modelos do Blender (.glb) para o corpo e os personagens
 - [x] Exame de perto das 36 pistas, com mouse ou só teclado
 - [x] Conversas com escolha, reação a pistas mostradas e meia-luz no rosto (Almir, 2026-12-22)
-- [ ] Cômodos e props com luz assada no Blender
+- [x] Casa, jardim, adega e pessoas refeitos no Blender com luz assada nos dois atos (Almir, 2026-12-22: "chama o time de design e melhore o visual todo do jogo")
+- [x] Abertura com a fachada em 3D, diálogo, caderno, planta, solução e cartaz final redesenhados
 - [ ] Suspeitos que andam pela casa
 
 ## Out of scope

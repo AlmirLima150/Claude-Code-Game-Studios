@@ -8,6 +8,7 @@ const cvFeitas = new Set();   // perguntas de papo já feitas
 const cvMostradas = new Set(); // 'pessoa:pista' já mostradas
 const cvVisto = {};           // quantas vezes conversou com cada um
 const POSES = { calmo: [0, 0, 0], recua: [-0.1, 0, -0.14], inclina: [0.13, 0, 0.1], nervoso: [0.03, 0, 0], vira: [0, 0.75, 0] }; // [inclinação, giro, avanço]
+const COR_FIO = { rafael: '#8fa3bd', clarice: '#6fa588', otavio: '#c08d5c', vicente: '#b5b1a6', marina: '#b184aa', tonico: '#c29a5e' }; // o fio da caixa e o nome
 const FOV = camera.fov;
 let luzLado = 0; // 0 = lampião na mão, 1 = luz lateral da conversa
 
@@ -23,7 +24,7 @@ function abreConversa(sid) {
   const dados = C.conversas[sid], s = susById[sid];
   cv = { sid, dados, quem: s ? s.name : 'Tonico', papel: s ? s.role : 'parceiro', alvo: sid === 'tonico' ? tonico : people[sid], fila: [], ops: [], pose: 'calmo', texto: '', letras: 0, nota: '', depois: null, pendente: false };
   state.mode = 'conversa'; closeBox(); unlockMouse(); down.clear();
-  show('conversa'); show('bottom', false); show('cross', false); show('partner', false); show('hint', false); refreshLockTip();
+  $('conversa').style.setProperty('--cor', COR_FIO[sid]); show('conversa'); show('bottom', false); show('cross', false); show('partner', false); show('hint', false); refreshLockTip();
   const oi = cvVisto[sid] ? dados.volta : dados.oi; cvVisto[sid] = (cvVisto[sid] || 0) + 1;
   events.push({ type: 'conversa', id: sid });
   fala(oi, menuPrincipal);

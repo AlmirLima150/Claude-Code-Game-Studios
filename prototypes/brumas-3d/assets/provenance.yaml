@@ -8,7 +8,27 @@
 - path: assets/models.js
   origin: original
   source: {tool: "Blender 5.3.1 (modelado pelo Claude via conector MCP)", file: "Documentos/Brumas/brumas_personagens.blend"}
-  contents: "poltrona_corpo, rafael, clarice, otavio, vicente, marina, tonico (.glb em base64)"
+  contents: "poltrona_corpo (.glb em base64)"
   licence: {id: proprietary, note: feito para este projeto}
   date: 2026-12-20
+  ships: true
+- path: assets/cenario.js
+  origin: original
+  source: {tool: "Blender 5.3.1 (modelado pelo Claude via conector MCP)", file: "Documentos/Brumas/brumas_cenario.blend", scripts: "blender/*.py"}
+  contents: "malhas da casa e das pessoas, luz assada dos dois atos, sondas de luz; gerado por blender/empacota.py"
+  licence: {id: proprietary, note: feito para este projeto}
+  date: 2026-12-22
+  ships: true
+- path: assets/retratos.js
+  origin: original
+  source: {tool: "Blender 5.3.1 (Cycles)", scripts: "blender/retrato.py"}
+  contents: "retratos dos suspeitos e figuras do cartaz; gerado por blender/empacota_retratos.py"
+  licence: {id: proprietary, note: feito para este projeto}
+  date: 2026-12-22
+  ships: true
+- path: assets/fontes.css
+  origin: licensed
+  source: {product: "Abril Fatface e Spectral", url: "https://fontsource.org", version: "@fontsource 5.3.1"}
+  licence: {id: OFL-1.1}
+  date: 2026-12-22
   ships: true
