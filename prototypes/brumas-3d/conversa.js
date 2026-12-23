@@ -21,29 +21,41 @@ function poseTick(id, fig, dt) {
 function depoimentos(sid) { return C.talks.filter(t => t.suspect === sid && !isFound(t.id) && (!t.after || isFound(t.after))); }
 
 function abreConversa(sid) {
-  const dados = C.conversas[sid], s = susById[sid];
-  cv = { sid, dados, quem: s ? s.name : 'Tonico', papel: s ? s.role : 'parceiro', alvo: sid === 'tonico' ? tonico : people[sid], fila: [], ops: [], pose: 'calmo', texto: '', letras: 0, nota: '', depois: null, pendente: false };
+  const dados = C.conversas[sid];
+  cv = { sid, dados, fila: [], ops: [], pose: 'calmo', texto: '', letras: 0, nota: '', depois: null, pendente: false };
   state.mode = 'conversa'; closeBox(); unlockMouse(); down.clear();
-  $('conversa').style.setProperty('--cor', COR_FIO[sid]); show('conversa'); show('bottom', false); show('cross', false); show('partner', false); show('hint', false); refreshLockTip();
+  trocaQuem(sid); show('conversa'); show('bottom', false); show('cross', false); show('partner', false); show('hint', false); refreshLockTip();
   const oi = cvVisto[sid] ? dados.volta : dados.oi; cvVisto[sid] = (cvVisto[sid] || 0) + 1;
   events.push({ type: 'conversa', id: sid });
   fala(oi, menuPrincipal);
 }
+/** Quem está falando: nome, voz, cor do fio e para onde a câmera olha. */
+function trocaQuem(sid) {
+  const s = susById[sid]; Object.assign(cv, { sid, dados: C.conversas[sid], quem: s ? s.name : 'Tonico', papel: s ? s.role : 'parceiro', alvo: sid === 'tonico' ? tonico : people[sid], ponto: null, pose: 'calmo' });
+  $('conversa').style.setProperty('--cor', COR_FIO[sid]);
+}
 /** Põe linhas na fila; quando acabam, chama `depois`. */
 function fala(linhas, depois, nota = '') { cv.fila = linhas.slice(); cv.depois = depois; cv.notaFinal = nota; cv.ops = []; $('cvOpcoes').innerHTML = ''; $('cvNota').textContent = ''; proxLinha(); }
 function proxLinha() {
-  const l = cv.fila.shift(); if (l == null) { const d = cv.depois; cv.depois = null; if (d) d(); return; }
-  let texto = l, tipo = 'fala'; const g = /^\*(\w+)\*\s*(.*)$/.exec(l);
-  if (g) { tipo = 'gesto'; cv.pose = g[1]; texto = g[2]; } else if (l.startsWith('> ')) { tipo = 'raul'; texto = l.slice(2); }
-  cv.tipo = tipo; cv.texto = tipo === 'gesto' ? texto : `"${texto}"`; cv.letras = 0;
+  let l = cv.fila.shift(); if (l == null) { const d = cv.depois; cv.depois = null; if (d) d(); return; }
+  if (typeof l === 'object') { // só na acusação: olhar um objeto, tocar um som ou apagar a luz
+    if (l.som) SFX[l.som]();
+    if (l.olha) { if (people[l.olha]) trocaQuem(l.olha); else cv.ponto = pontoDe(l.olha); }
+    if (l.apaga) { cv.texto = ''; $('cvFala').textContent = ''; apagaTudo(proxLinha); return; }
+    proxLinha(); return;
+  }
+  const troca = /^@(\w+) (.*)$/.exec(l); if (troca) { trocaQuem(troca[1]); l = troca[2]; }
+  let texto = l, tipo = 'fala'; const g = /^\*(\w+)\*(:?)\s*(.*)$/.exec(l); // "*pose* gesto narrado" ou "*pose*: fala dita com a pose"
+  if (g) { cv.pose = g[1]; texto = g[3]; if (!g[2]) tipo = 'gesto'; } else if (l.startsWith('> ')) { tipo = 'raul'; texto = l.slice(2); }
+  cv.tipo = tipo; cv.texto = tipo === 'gesto' ? texto : `"${texto.replace(/"([^"]*)"/g, '‘$1’')}"`; cv.letras = 0;
   $('cvQuem').className = tipo === 'raul' ? 'raul' : '';
   $('cvQuem').innerHTML = tipo === 'raul' ? 'Raul Viana' : `${esc(cv.quem)} <span>· ${esc(cv.papel)}</span>`;
   $('cvFala').className = tipo === 'gesto' ? 'gesto' : ''; $('cvFala').textContent = '';
   if (!cv.fila.length && cv.notaFinal) { $('cvNota').textContent = cv.notaFinal; cv.notaFinal = ''; }
-  $('cvMais').textContent = 'E, Enter ou clique para continuar';
+  $('cvMais').textContent = TOQUE ? 'Toque para continuar' : 'E, Enter ou clique para continuar';
 }
 function avancaFala() {
-  if (!cv || cv.ops.length) return;
+  if (!cv || cv.ops.length || (state.accuse && state.accuse.escuro > 0)) return;
   if (cv.letras < cv.texto.length) { cv.letras = cv.texto.length; $('cvFala').textContent = cv.texto; return; }
   proxLinha();
 }
@@ -53,6 +65,7 @@ function opcoes(ops) {
   ops.forEach((o, i) => { const b = document.createElement('button'); b.className = 'op ' + (o.cls || ''); b.innerHTML = `<i>${i < 9 ? i + 1 : '·'}</i>${esc(o.rotulo)}`; b.onclick = () => { b.blur(); o.faz(); }; el.appendChild(b); });
   el.scrollTop = 0;
 }
+function pontoDe(nome) { const o = interactables.find(i => i.userData.label === nome); return o ? new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3()) : null; }
 function menuPrincipal() {
   const { sid, dados } = cv, ops = [];
   for (const t of depoimentos(sid)) ops.push({ rotulo: dados.falas[t.id].p, cls: 'nova', faz: () => depoe(t) });
@@ -61,7 +74,7 @@ function menuPrincipal() {
   if (state.found.some(id => clueById[id])) ops.push({ rotulo: 'Mostrar uma pista...', faz: menuPistas });
   const ouvidas = C.talks.filter(t => t.suspect === sid && isFound(t.id)).map(t => ({ p: dados.falas[t.id].p, l: dados.falas[t.id].l })).concat(papo.filter(p => cvFeitas.has(p.id)));
   if (ouvidas.length) ops.push({ rotulo: 'Voltar a um assunto...', cls: 'feita', faz: () => menuRepete(ouvidas) });
-  ops.push({ rotulo: 'Encerrar a conversa (Esc)', cls: 'feita', faz: despede });
+  ops.push({ rotulo: semTeclas('Encerrar a conversa (Esc)'), cls: 'feita', faz: despede });
   opcoes(ops);
 }
 function menuRepete(lista) { opcoes(lista.map(q => ({ rotulo: q.p, faz: () => fala(['> ' + q.p, ...q.l], menuPrincipal) })).concat({ rotulo: 'Voltar', cls: 'feita', faz: menuPrincipal })); }
@@ -108,9 +121,9 @@ function conversaTick(dt) {
   handLight.position.set(lerp(0.2, -0.95, luzLado), lerp(-0.2, 0.25, luzLado), lerp(-0.3, -1.2, luzLado));
   if (!cv) return;
   // olhar para o rosto; o rosto fica acima da caixa de texto
-  const a = cv.alvo.position, dx = a.x - player.x, dz = a.z - player.z, dist = Math.hypot(dx, dz) || 1, alt = cv.sid === 'tonico' ? 0.95 : 1.33;
+  const a = cv.ponto || cv.alvo.position, dx = a.x - player.x, dz = a.z - player.z, dist = Math.hypot(dx, dz) || 1, alt = cv.ponto ? cv.ponto.y : cv.sid === 'tonico' ? 0.95 : 1.33;
   let d = Math.atan2(-dx, -dz) - player.yaw; d = Math.atan2(Math.sin(d), Math.cos(d));
-  player.yaw += d * Math.min(1, dt * 5); player.pitch += (Math.atan2(alt - EYE, dist) - player.pitch) * Math.min(1, dt * 5);
+  player.yaw += d * Math.min(1, dt * 5); player.pitch += (Math.atan2(alt - EYE, dist) - (TOQUE ? 0.07 : 0) - player.pitch) * Math.min(1, dt * 5); // no celular a caixa ocupa mais: o rosto sobe
   if (!cv.ops.length && cv.letras < cv.texto.length) {
     const antes = Math.floor(cv.letras); cv.letras = Math.min(cv.texto.length, cv.letras + dt * tune.talkSpeed); const agora = Math.floor(cv.letras);
     if (agora > antes) { $('cvFala').textContent = cv.texto.slice(0, agora); if (cv.tipo !== 'gesto' && Math.floor(agora / 3) > Math.floor(antes / 3)) SFX.voz(cv.tipo === 'raul' ? 108 : cv.dados.voz); }

@@ -365,7 +365,7 @@ function pintaExame(ultimo = -1) {
   if (ok && e.def.fim) h += `<p class="agora">${esc(e.def.fim)}</p>`;
   $('exTexto').innerHTML = h; $('exTexto').scrollTop = 1e5;
   $('exNota').textContent = ok && e.novo ? 'Anotado no caderno: ' + clueById[e.id].name : '';
-  $('exSair').textContent = ok ? 'Guardar (E)' : 'Largar (Esc)'; $('exSair').classList.toggle('here', ok);
+  $('exSair').textContent = semTeclas(ok ? 'Guardar (E)' : 'Largar (Esc)'); $('exSair').classList.toggle('here', ok);
 }
 /** O detalhe i está virado para a câmera, liberado e ainda não visto? */
 function exVisivel(i) {
@@ -374,7 +374,7 @@ function exVisivel(i) {
   return exN.dot(exTmp.clone().sub(exCam.position).normalize()) < -0.22;
 }
 /** Posição do detalhe i na tela, em pixels. */
-function exTela(i) { exame.mod.pontos[exame.def.d[i].s].getWorldPosition(exTmp); exTmp.project(exCam); return [(exTmp.x + 1) / 2 * innerWidth, (1 - exTmp.y) / 2 * innerHeight]; }
+function exTela(i) { exame.mod.pontos[exame.def.d[i].s].getWorldPosition(exTmp); exTmp.project(exCam); return [(exTmp.x + 1) / 2 * telaL(), (1 - exTmp.y) / 2 * telaA()]; }
 function exPerto(x, y, raio) { let m = -1, md = raio; exame.def.d.forEach((_, i) => { if (!exVisivel(i)) return; const [px, py] = exTela(i), d = Math.hypot(px - x, py - y); if (d < md) { md = d; m = i; } }); return m; }
 function veDetalhe(i) {
   const e = exame, d = e.def.d[i]; e.vistos.add(i); SFX.toque();
@@ -386,7 +386,7 @@ function veDetalhe(i) {
 /** E: olha o detalhe visível mais perto do centro; se nada estiver à vista, pede para virar. */
 function exTecla() {
   if (exCompleto()) { fechaExame(); return; }
-  const i = exPerto(innerWidth * 0.4, innerHeight / 2, 1e5);
+  const i = exPerto(telaL() * 0.4, telaA() / 2, 1e5);
   if (i >= 0) veDetalhe(i); else { $('exNota').textContent = 'Nada deste lado. Gire para ver o resto.'; exame.dica = 2.5; }
 }
 function fechaExame() {
@@ -411,8 +411,8 @@ function exameTick(dt) {
   for (const a of e.anim) { a.t = Math.min(1, a.t + dt * 1.1); const k = a.t; a.f(k * k * (3 - 2 * k)); } e.anim = e.anim.filter(a => a.t < 1);
   if (e.mod.vivo) e.mod.vivo(e.t);
   exPivot.rotation.set(e.pitch, e.yaw, 0, 'XYZ');
-  exCam.aspect = innerWidth / innerHeight; exCam.position.set(0, 0, e.dist);
-  exCam.setViewOffset(innerWidth, innerHeight, innerWidth * 0.13, 0, innerWidth, innerHeight); // o objeto fica à esquerda do texto
+  exCam.aspect = telaL() / telaA(); exCam.position.set(0, 0, e.dist);
+  exCam.setViewOffset(telaL(), telaA(), telaL() * 0.13, 0, telaL(), telaA()); // o objeto fica à esquerda do texto
   exCam.updateMatrixWorld(); exPivot.updateMatrixWorld(true);
   exKey.intensity = state.act === 2 ? 40 * (0.92 + Math.sin(e.t * 13) * 0.05 + Math.sin(e.t * 7.3) * 0.04) : 46; exKey.color.setHex(state.act === 2 ? 0xffb46a : 0xffd2a0);
   const quente = e.mouse ? exPerto(e.mouse[0], e.mouse[1], tune.examRadius) : -1; e.quente = quente;
@@ -425,13 +425,13 @@ function exameTick(dt) {
   if (e.dica > 0) { e.dica -= dt; if (e.dica <= 0) pintaExame(); }
 }
 // ---- mouse e toque: arrastar gira, roda aproxima, clique curto examina ----
-canvas.style.touchAction = 'none';
-canvas.addEventListener('pointerdown', (ev) => { if (!exame) return; try { canvas.setPointerCapture(ev.pointerId); } catch (_) { /* toque sintético */ } exame.drag = { x: ev.clientX, y: ev.clientY, andou: 0 }; exame.vy = exame.vp = 0; });
+canvas.style.touchAction = 'none'; const TREMOR = TOQUE ? 12 : 5; // px que ainda contam como clique parado
+canvas.addEventListener('pointerdown', (ev) => { if (!exame || !ev.isPrimary) return; try { canvas.setPointerCapture(ev.pointerId); } catch (_) { /* toque sintético */ } const [x, y] = naTela(ev); exame.drag = { x, y, andou: 0 }; exame.vy = exame.vp = 0; });
 canvas.addEventListener('pointermove', (ev) => {
-  if (!exame) return; exame.mouse = [ev.clientX, ev.clientY]; const d = exame.drag; if (!d) return;
-  const dx = ev.clientX - d.x, dy = ev.clientY - d.y; d.x = ev.clientX; d.y = ev.clientY; d.andou += Math.hypot(dx, dy);
-  if (d.andou < 5) return; exame.yaw += dx * tune.examTurn; exame.pitch += dy * tune.examTurn; exame.vy = dx * tune.examTurn * 25; exame.vp = dy * tune.examTurn * 25;
+  if (!exame || !ev.isPrimary) return; const [x, y] = exame.mouse = naTela(ev), d = exame.drag; if (!d) return;
+  const dx = x - d.x, dy = y - d.y; d.x = x; d.y = y; d.andou += Math.hypot(dx, dy);
+  if (d.andou < TREMOR) return; exame.yaw += dx * tune.examTurn; exame.pitch += dy * tune.examTurn; exame.vy = dx * tune.examTurn * 25; exame.vp = dy * tune.examTurn * 25;
 });
-addEventListener('pointerup', (ev) => { if (!exame || !exame.drag) return; const andou = exame.drag.andou; exame.drag = null; if (andou < 5) { const i = exPerto(ev.clientX, ev.clientY, tune.examRadius); if (i >= 0) veDetalhe(i); } });
+addEventListener('pointerup', (ev) => { if (!exame || !exame.drag || !ev.isPrimary) return; const andou = exame.drag.andou; exame.drag = null; if (andou < TREMOR) { const i = exPerto(...naTela(ev), tune.examRadius); if (i >= 0) veDetalhe(i); } });
 canvas.addEventListener('wheel', (ev) => { if (!exame) return; ev.preventDefault(); exame.alvo = Math.max(1.5, Math.min(5, exame.alvo * (ev.deltaY > 0 ? 1.12 : 0.89))); }, { passive: false });
 $('exSair').onclick = () => fechaExame();

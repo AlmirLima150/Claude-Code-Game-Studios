@@ -48,5 +48,17 @@ window.CONFIG = {
   // ---- ritmo do caso ----
   hintPulseAfter: { value: 150, min: 30, max: 600, step: 10 },     // segundos sem descoberta até o botão Dica pulsar
   partnerChance: { value: 1, min: 0, max: 1, step: 0.1 },          // chance de o parceiro comentar uma pista
+  // ---- celular e tablet ----
+  touchLook: { value: 0.0058, min: 0.002, max: 0.015, step: 0.0002 }, // radianos por pixel ao arrastar para olhar
+  touchStick: { value: 52, min: 30, max: 90, step: 2 },            // raio da alavanca de andar (px)
+  touchAim: { value: 26, min: 0, max: 60, step: 2 },               // folga da mira e do toque nas pistas (px)
+  touchLines: { value: 760, min: 360, max: 1080, step: 20 },       // linhas de imagem no celular
+  minFps: { value: 27, min: 15, max: 50, step: 1 },                // abaixo disto a imagem perde pontos sozinha
+  // ---- salvamento ----
+  saveEvery: { value: 8, min: 2, max: 60, step: 1 },               // segundos entre um salvamento e outro
+  // ---- acusação ----
+  accuseOptions: { value: 5, min: 3, max: 8, step: 1 },            // provas oferecidas em cada contestação de Rafael
+  accuseLight: { value: 0.34, min: 0.03, max: 1, step: 0.01 },      // quanto da vela ilumina o rosto de quem fala na acusação
+  accuseMiss: { value: 2, min: 1, max: 4, step: 1 },               // provas erradas até uma testemunha salvar a acusação
   textSize: { value: 20, min: 16, max: 30, step: 1 },              // px lógicos do texto das caixas
 };

@@ -105,7 +105,8 @@ body { font-variant-numeric: tabular-nums; }
 /* abertura e fim */
 #title { position: absolute; inset: 0; background: linear-gradient(90deg, #07090ef2 0, #07090ec0 30%, #07090e00 62%); padding: 128px 0 0 72px; }
 #title h1 { font-family: 'Abril Fatface', Georgia, serif; font-weight: normal; font-size: 92px; line-height: .94; margin: 0; color: #f3e7cb; text-shadow: 0 2px 30px #000; }
-#title .sub { font-size: 21px; margin: 18px 0 40px; color: #a9b8ca; }
+#title .sub { font-size: 21px; margin: 18px 0 40px; color: #a9b8ca; } #salvoInfo { margin: -16px 0 18px; font-size: 18px; color: #d9c9a3; }
+#salvo { position: absolute; right: 30px; top: 48px; font-size: 15px; color: #93a5ba; text-shadow: 0 0 6px #000; opacity: 0; transition: opacity .6s; } #salvo.vivo { opacity: 1; }
 #title .btns { display: flex; gap: 12px; } #title .btns .btn:first-child { background: var(--ambar); border-color: var(--ambar); color: #1c1408; font-weight: 600; } #title .btns .btn:first-child:hover { background: #ffc164; color: #1c1408; }
 #title .ctl { font-size: 17px; line-height: 1.3; color: #cfc3a6; margin: 28px 0 0; display: grid; grid-template-columns: 150px 330px; gap: 5px 14px; } #title .ctl b { font-weight: 600; color: #f3e7cb; }
 #intro { position: absolute; inset: 0; background: #07090ef7; padding: 170px 260px 0; }
@@ -119,3 +120,36 @@ body { font-variant-numeric: tabular-nums; }
 @media (prefers-reduced-motion: reduce) { #intro p { animation-duration: .01s; animation-delay: 0s; } .btn.pulse { animation: none; box-shadow: 0 0 12px var(--ambar); } }
 /* com o papel aberto, o resto sai da frente */
 #ui:has(.panel:not(.hidden), #exame:not(.hidden)) :is(#top, #bottom, #partner, #prompt, #cross, #hint) { visibility: hidden; }
+
+/* ---- celular e tablet: a tela lógica tem 430 a 720 de altura e a largura do aparelho ---- */
+#alavanca { display: none; }
+.toque { position: fixed; left: 0; top: 0; transform-origin: 0 0; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
+.toque #ui { --lado: max(18px, env(safe-area-inset-left), env(safe-area-inset-right), env(safe-area-inset-top)); touch-action: manipulation; }
+.toque #ui:has(#top:not(.hidden)):not(:has(.panel:not(.hidden), #exame:not(.hidden), #conversa:not(.hidden), #title:not(.hidden), #intro:not(.hidden), #end:not(.hidden))) ~ #alavanca { display: block; }
+.toque #alavanca { position: fixed; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
+.toque #alavanca::before { content: ''; position: absolute; left: -52px; top: -52px; width: 104px; height: 104px; box-sizing: border-box; border: 2px solid #ece0c466; border-radius: 50%; }
+.toque #alavancaPino { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; border-radius: 50%; background: #ece0c455; }
+.toque #alavanca.corre::before { border-color: var(--ambar); }
+.toque #alavanca.parada { left: calc(76px + env(safe-area-inset-left)); top: auto; bottom: 76px; opacity: .45; }
+.toque .btn { padding: 9px 13px 10px; min-height: 42px; }
+.toque #top { left: var(--lado); right: var(--lado); top: 12px; } .toque #roomName { font-size: 24px; } .toque #objective { font-size: 15px; max-width: 40%; } .toque #time { display: none; } .toque #top.quieto #objective { transform: translateY(-27px); }
+.toque #bottom { bottom: auto; top: 0; height: 58px; padding: 0 var(--lado); background: none; } .toque #keys { display: none; }
+.toque #bText, .toque #bFlash, .toque #bMute { display: none; } .toque #tools { flex-wrap: wrap; justify-content: flex-end; max-width: 62%; margin-top: 8px; align-self: flex-start; } .toque #tools.aberto > button { display: block; }
+.toque #salvo { right: var(--lado); top: 62px; }
+.toque #cross { left: calc(50% - 2px); top: calc(50% - 2px); } .toque #cross.hot { left: calc(50% - 8px); top: calc(50% - 8px); }
+.toque #prompt { z-index: 2; left: auto; right: var(--lado); top: auto; bottom: 26px; max-width: 46%; padding: 13px 20px 14px; font-size: 18px; background: #10141ce0; border: 1px solid var(--ambar); text-shadow: none; }
+.toque #banner { top: 96px; font-size: 24px; padding: 0 90px; }
+.toque #box { left: 14%; right: 14%; bottom: 16px; min-height: 90px; padding: 12px 18px; } .toque #box .who { font-size: 16px; margin-bottom: 2px; }
+.toque #partner { left: 27%; bottom: 16px; width: 236px; font-size: 15px; padding: 7px 12px 9px; } .toque #hint { right: var(--lado); bottom: 90px; width: 300px; font-size: 16px; }
+.toque #conversa { left: 9%; right: 9%; bottom: 10px; padding: 9px 18px 10px; } .toque #cvQuem { font-size: 19px; } .toque #cvQuem span { font-size: 14px; } .toque #cvFala { min-height: 48px; margin-top: 1px; font-size: var(--txt); line-height: 1.35; }
+.toque #cvOpcoes { max-height: 138px; margin-top: 4px; gap: 0 20px; } .toque .op { font-size: 16px; padding: 11px 2px; } .toque .op i { display: none; } .toque #cvMais, .toque #box .more { font-size: 13px; margin-top: 2px; } .toque #cvNota { margin-top: 2px; font-size: 14px; } .toque #cvNota:empty, .toque #cvMais:empty { display: none; }
+.toque #exPainel { right: var(--lado); top: 12px; bottom: 12px; width: 34%; padding: 12px 16px; } .toque #exTitulo { font-size: 21px; } .toque #exNota { margin: 6px 0; font-size: 14px; } .toque #exTexto p { margin-top: 8px; } .toque #exAjuda { left: var(--lado); bottom: 10px; font-size: 14px; }
+.toque .panel { left: var(--lado); right: var(--lado); top: 8px; bottom: 8px; } .toque .panel h2 { font-size: 23px; } .toque .phead { padding: 10px 18px 8px; } .toque .phead .nota { font-size: 14px; } .toque .pbody { padding: 10px 18px 16px; font-size: 16px; -webkit-overflow-scrolling: touch; }
+.toque .card .t { font-size: 17px; } .toque .card .d { font-size: 15px; } .toque .tag { padding: 7px 10px 8px; }
+.toque .sus { gap: 14px; } .toque .sus .n { font-size: 16px; } .toque .sus .ro, .toque .sus ul, .toque .sus .nada { font-size: 14px; }
+.toque #maskCanvas { width: 176px; height: 230px; } .toque #solve .pbody { gap: 20px; } .toque .block .sent { font-size: 17px; line-height: 2.1; } .toque .slot { min-width: 110px; padding: 4px 8px 5px; } .toque .chips { max-height: none; gap: 8px; } .toque .chip { padding: 9px 12px 11px; font-size: 15px; }
+.toque #title { padding: 9% 0 0 max(44px, var(--lado)); } .toque #title h1 { font-size: 58px; } .toque #title .sub { font-size: 17px; margin: 10px 0 24px; } .toque #salvoInfo { font-size: 15px; margin: -10px 0 14px; } .toque #title .ctl { font-size: 15px; margin-top: 16px; grid-template-columns: 110px 300px; gap: 3px 12px; }
+.toque .btn.big { font-size: 18px; padding: 11px 18px 13px; }
+.toque #intro { padding: 34px 14% 0; } .toque #intro p { font-size: 20px; margin-bottom: 14px; }
+.toque #endMask { width: 252px; height: 336px; margin: 34px 14px 0 calc(var(--lado) + 14px); flex: none; } .toque #endText { padding: 26px calc(var(--lado) + 10px) 26px 18px; font-size: 16px; } .toque #endText h1 { font-size: 25px; } .toque #endText .pr { font-size: 14px; }
+.toque #mapPanel .pbody { display: block; } .toque #mapCanvas { display: block; width: 640px; max-width: 100%; height: auto; margin: 0 auto; }

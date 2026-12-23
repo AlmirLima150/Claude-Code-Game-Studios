@@ -5,7 +5,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Brumas com Máscara 3D</title>
 <link rel="stylesheet" href="assets/fontes.css">
 <link rel="stylesheet" href="telas.css">
@@ -53,6 +53,7 @@
   </div>
   <div id="conversa" class="hidden on"><div id="cvQuem"></div><div id="cvFala"></div><div id="cvNota"></div><div id="cvMais"></div><div id="cvOpcoes"></div></div>
   <div id="fade"></div>
+  <div id="salvo"></div>
   <div id="title" class="on">
     <h1>Brumas<br>com Máscara</h1>
     <div class="sub">O caso da Pousada das Brumas</div>
@@ -70,12 +71,15 @@
 <script src="cases/pousada-das-brumas.js"></script>
 <script src="cases/pousada-das-brumas.exames.js"></script>
 <script src="cases/pousada-das-brumas.conversas.js"></script>
+<script src="cases/pousada-das-brumas.acusacao.js"></script>
 <script>
 'use strict';
 // ---- Base ------------------------------------------------------------------------------------
 const params = new URLSearchParams(location.search);
 const tune = new Proxy({}, { get: (_, k) => CONFIG[k].value });
 const CHEAP = params.get('render') === 'cheap';
+const TOQUE = params.has('toque') ? params.get('toque') === '1' : matchMedia('(hover: none) and (pointer: coarse)').matches; // celular ou tablet
+const semTeclas = s => TOQUE ? s.replace(/ \((?:Enter|Esc|Tab|[A-Z])\)/g, '') : s; // tira "(E)", "(Enter)" dos rótulos
 const FONT = "Spectral, Georgia, serif", CARTAZ = "'Abril Fatface', Georgia, serif";
 const clock = window.GAME_CLOCK || { now: () => performance.now() / 1000 };
 let seed;
@@ -92,7 +96,17 @@ const $ = id => document.getElementById(id);
 const show = (el, on = true) => (typeof el === 'string' ? $(el) : el).classList.toggle('hidden', !on);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ui = $('ui');
+// Celular em pé: o jogo inteiro é desenhado de lado, então basta deitar o aparelho, mesmo com a rotação travada.
+let deLado = false;
+const telaL = () => deLado ? innerHeight : innerWidth, telaA = () => deLado ? innerWidth : innerHeight; // largura e altura do jogo, em pixels
+const naTela = ev => deLado ? [ev.clientY, innerWidth - ev.clientX] : [ev.clientX, ev.clientY];
 function fitUi() {
+  if (TOQUE) { // no celular a tela lógica acompanha o formato do aparelho, com letras maiores
+    deLado = innerHeight > innerWidth; const b = document.body.style;
+    b.width = telaL() + 'px'; b.height = telaA() + 'px'; b.transform = deLado ? 'rotate(90deg) translateY(-100%)' : '';
+    const alt = Math.max(430, Math.min(720, telaA() * 1.12)), k = telaA() / alt;
+    ui.style.width = telaL() / k + 'px'; ui.style.height = alt + 'px'; ui.style.transform = `scale(${k})`; return;
+  }
   const k = Math.min(innerWidth / 1280, innerHeight / 720);
   ui.style.transform = `translate(${Math.floor((innerWidth - 1280 * k) / 2)}px, ${Math.floor((innerHeight - 720 * k) / 2)}px) scale(${k})`;
 }
@@ -110,7 +124,7 @@ function startAudioInner() {
   }
   if (audio.ac.state === 'suspended') audio.ac.resume();
 }
-function setMuted(m) { muted = m; if (audio) audio.out.gain.value = m ? 0 : tune.volume; $('bMute').textContent = m ? 'Som: mudo (M)' : 'Som (M)'; }
+function setMuted(m) { muted = m; if (audio) audio.out.gain.value = m ? 0 : tune.volume; $('bMute').textContent = semTeclas(m ? 'Som: mudo (M)' : 'Som (M)'); }
 function noiseBuffer(sec, kind = 'pink') {
   const ac = audio.ac, n = Math.floor(ac.sampleRate * sec), b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0);
   let b0 = 0, b1 = 0, b2 = 0, last = 0;
@@ -198,7 +212,7 @@ function openBox(who, html, news) {
   state.box = true;
   $('boxWho').textContent = who; $('boxText').innerHTML = html;
   $('boxNew').textContent = news.length ? 'Anotado no caderno: ' + news.join(' · ') : '';
-  $('boxMore').textContent = 'E, Enter ou clique para fechar';
+  $('boxMore').textContent = TOQUE ? 'Toque para fechar' : 'E, Enter ou clique para fechar';
   show('box');
 }
 function closeBox() { state.box = null; show('box', false); }
@@ -253,7 +267,7 @@ function hint() {
       (state.act === 1 ? 'Você já viu tudo por enquanto. Algo vai mudar quando seu caderno estiver mais cheio.' : 'Você já tem todas as pistas. Abra a Solução (Tab).');
   } else if (state.hintLevel === 2) { title = 'Dica 2 de 3: o que comparar'; body = ob ? C.compare[ob.id] : 'Tudo confirmado.'; }
   else { title = 'Dica 3 de 3: a pergunta certa'; body = ob ? C.questions[ob.id] : 'Tudo confirmado.'; }
-  $('hintTitle').textContent = title; $('hintText').textContent = body; show('hint');
+  $('hintTitle').textContent = title; $('hintText').textContent = semTeclas(body); show('hint');
   state.hintT = 14; state.lastFind = state.t; events.push({ type: 'hint', level: state.hintLevel });
 }
 
@@ -271,7 +285,7 @@ function renderNotes() {
   if (tab === 'pistas') {
     let h = '';
     if (state.pins.length) h += '<div class="pins">' + state.pins.map(id => card(id, true)).join('') + '</div>';
-    h += state.found.length ? '<div class="dica">Clique em duas pistas para compará-las lado a lado.</div><div class="grid">' +
+    h += state.found.length ? '<div class="dica">' + (TOQUE ? 'Toque' : 'Clique') + ' em duas pistas para compará-las lado a lado.</div><div class="grid">' +
       state.found.slice().reverse().map(id => card(id, false)).join('') + '</div>' : '<p>Nada anotado ainda. Ande pela biblioteca com o lampião e examine o que brilhar.</p>';
     el.innerHTML = h;
     el.querySelectorAll('.grid .card').forEach(cd => cd.onclick = () => {
@@ -382,59 +396,11 @@ function drawMask(cv, solved, revealName) {
     c.restore();
   }
 }
-function finish() { closeAll(); startAccusation(); }
+function finish() { closeAll(); salva(); startAccusation(); } // a acusação fica em acusacao.js
 function showEnd() {
-  scene = 'results'; SFX.unmask(); state.retellN = 0; unlockMouse();
+  scene = 'results'; apagaSalvo(); SFX.unmask(); state.retellN = 0; unlockMouse();
   events.push({ type: 'solved' });
   renderEnd(); show('end'); ['top', 'bottom', 'partner', 'banner', 'hint', 'box', 'cross', 'prompt', 'lockTip'].forEach(e => show(e, false));
-}
-// ---- A acusação: todos reunidos na biblioteca ----------------------------------------------
-const ACCUSE_SPOTS = { rafael: [2.1, 4.0], clarice: [2.6, 6.9], otavio: [5.5, 7.0], marina: [6.5, 4.4], vicente: [6.4, 2.6] };
-const ACCUSE_LOOK = { quem: 'rafael', como: 'Decantador de cristal', quarto: 'Estante de livros antigos', fantasma: 'rafael' };
-function filled(b) { return b.parts.map(p => typeof p === 'string' ? p : chipLabel(state.slots[p.slot])).join(''); }
-function startAccusation() {
-  scene = 'accuse'; unlockMouse();
-  ['bottom', 'cross', 'prompt', 'lockTip', 'hint', 'banner', 'partner'].forEach(e => show(e, false));
-  const steps = [{ who: 'Raul Viana', text: 'Reuni todos aqui, na biblioteca, porque o Coronel de Capa não existe. Quem matou o Sr. Augusto está nesta sala.', look: 'O corpo de Augusto' }];
-  for (const b of C.blocks) steps.push({ who: 'Raul Viana · ' + b.title, text: filled(b), look: ACCUSE_LOOK[b.id] || 'rafael' });
-  steps.push({ who: 'Rafael Torres', text: 'Isso é ridículo. Uma estante que gira, uma capa molhada... O senhor não tem nada, detetive.', look: 'rafael', back: true });
-  steps.push({ who: 'Raul Viana', text: isFound('carta_queimada') ? 'Tenho a carta que o senhor tentou queimar na lareira do seu quarto. E o barro vermelho da escada do Coronel nos seus sapatos.' : 'Tenho o barro vermelho da escada do Coronel nos seus sapatos. Barro de hoje, doutor, não da tarde.', look: 'rafael' });
-  steps.push({ who: 'Tonico', text: 'Então... não era fantasma? Ainda bem. Quer dizer... eu sabia. Eu sempre soube.', look: 'Tonico' });
-  state.accuse = { i: -1, steps, yaw: player.yaw, pitch: player.pitch, t: 0 };
-  $('fade').style.opacity = 1; SFX.door(); events.push({ type: 'accuse' });
-  setTimeout(() => {
-    for (const id in ACCUSE_SPOTS) { const [x, z] = ACCUSE_SPOTS[id]; people[id].position.set(x, 0, z); moveCollider(id, x, z); }
-    tonico.position.set(7.3, 0, 5.8);
-    player.x = 4.1; player.z = 6.0; player.pitch = -0.05; player.yaw = 0.9;
-    $('fade').style.opacity = 0; advanceAccuse();
-  }, 600);
-}
-function aimAt(name) {
-  const o = name === 'Tonico' ? tonico : interactables.find(i => i.userData.label === name || i.userData.suspect === name); if (!o) return null;
-  const c = new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3());
-  const dx = c.x - player.x, dz = c.z - player.z;
-  return { yaw: Math.atan2(-dx, -dz), pitch: Math.atan2(Math.min(c.y, 1.6) - EYE, Math.hypot(dx, dz)) };
-}
-function advanceAccuse() {
-  const a = state.accuse; if (!a || a.wait > 0) return;
-  a.i++;
-  if (a.i >= a.steps.length) { closeBox(); showEnd(); return; }
-  const st = a.steps[a.i];
-  openBox(st.who, esc(st.text), []); $('boxMore').textContent = 'E, Enter ou clique para continuar';
-  const aim = aimAt(st.look); if (aim) { a.yaw = aim.yaw; a.pitch = aim.pitch; }
-  if (st.back) a.back = 0.001;
-  if (a.i >= 1 && a.i <= C.blocks.length) SFX.eureka(); else SFX.page();
-  a.wait = 0.35;
-}
-function accuseTick(dt) {
-  const a = state.accuse; if (!a) return;
-  if (a.wait > 0) a.wait -= dt;
-  let d = a.yaw - player.yaw; d = Math.atan2(Math.sin(d), Math.cos(d));
-  player.yaw += d * Math.min(1, dt * 3); player.pitch += (a.pitch - player.pitch) * Math.min(1, dt * 3);
-  if (a.back > 0 && a.back < 1) { // Rafael recua até a estante que ele mesmo usou
-    a.back = Math.min(1, a.back + dt * 0.6);
-    people.rafael.position.set(2.1 - a.back * 1.0, 0, 4.0 - a.back * 0.9);
-  }
 }
 function renderEnd() {
   const n = state.retellN;
@@ -443,8 +409,8 @@ function renderEnd() {
     h += `<div class="step">${esc(s.text)}<div class="pr">Provas: ${s.proof.map(id => isFound(id) ? `<span>${esc(entry(id).name)}</span>` : `<i>${esc(entry(id).name)} (você não chegou a ver)</i>`).join(' · ')}</div></div>`;
   });
   h += n < C.retell.length ? '<button class="btn big" id="nextStep">Continuar o reconto (Enter)</button>'
-    : `<p style="color:#a9b8ca">Caso encerrado em ${Math.round(state.t / 60)} minutos, com ${state.found.length} anotações no caderno.</p><button class="btn big" id="again">Jogar de novo (Enter)</button>`;
-  $('endText').innerHTML = h;
+    : `<p style="color:#a9b8ca">${esc(resumoDaAcusacao())} Caso encerrado em ${Math.round(state.t / 60)} minutos, com ${state.found.length} anotações no caderno.</p><button class="btn big" id="again">Jogar de novo (Enter)</button>`;
+  $('endText').innerHTML = semTeclas(h);
   const nb = $('nextStep'); if (nb) nb.onclick = () => { state.retellN++; SFX.page(); renderEnd(); };
   const ag = $('again'); if (ag) ag.onclick = () => location.reload();
   drawMask($('endMask'), 4, true);
@@ -457,17 +423,19 @@ const canvas = $('view');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' }); // o antisserrilhado é feito em tela.js
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.shadowMap.enabled = !CHEAP;
+renderer.shadowMap.enabled = !CHEAP && !TOQUE;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 const world = new THREE.Scene();
 world.background = new THREE.Color(0x05070b);
 world.fog = new THREE.FogExp2(0x0a0e15, 0.02);
 const camera = new THREE.PerspectiveCamera(70, 16 / 9, 0.05, 80);
 world.add(camera);
+let folego = 1; // cai sozinho quando o aparelho não dá conta (ver ritmo)
 function resize() {
-  renderer.setPixelRatio(CHEAP ? 0.5 : Math.min(devicePixelRatio || 1, 1920 / Math.max(innerWidth, 1), 1080 / Math.max(innerHeight, 1)) * tune.resolution); // teto de 1920x1080
-  renderer.setSize(innerWidth, innerHeight, false);
-  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  const teto = TOQUE ? tune.touchLines : 1080; // linhas desenhadas, no máximo
+  renderer.setPixelRatio(CHEAP ? 0.5 : Math.min(devicePixelRatio || 1, teto * 16 / 9 / Math.max(telaL(), 1), teto / Math.max(telaA(), 1)) * tune.resolution * folego);
+  renderer.setSize(telaL(), telaA(), false);
+  camera.aspect = telaL() / telaA(); camera.updateProjectionMatrix();
 }
 addEventListener('resize', resize); resize();
 
@@ -656,7 +624,7 @@ const tonicoGate = addCollider(7.7, 8.3, 3.4, 4.6, {
 });
 
 // ---- o jogador, o lampião e a vela ----
-const player = { x: 5.6, z: 6.1, yaw: 0.62, pitch: -0.14, bob: 0, stepT: 0 };
+const player = { x: 5.48, z: 6.0, yaw: 0.62, pitch: -0.14, bob: 0, stepT: 0 };
 const lantern = new THREE.SpotLight(0xffc27a, 0, 14, tune.lanternAngle, 0.55, 1.6);
 lantern.castShadow = !CHEAP; lantern.shadow.mapSize.set(1024, 1024); lantern.shadow.bias = -0.0008; lantern.shadow.camera.near = 0.1;
 lantern.position.set(0.25, -0.25, -0.1); camera.add(lantern);
@@ -726,7 +694,7 @@ function enterCellarFromGarden() {
 }
 
 // ---- entrada ---------------------------------------------------------------------------------
-const down = new Set();
+const down = new Set(), andar = { f: 0, s: 0, corre: false }; // teclas e alavanca de toque
 let locked = false;
 addEventListener('keydown', e => {
   startAudio();
@@ -737,7 +705,7 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => down.delete(e.code));
 addEventListener('blur', () => down.clear());
-function lockMouse() { if (canvas.requestPointerLock) try { const p = canvas.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch (e) { } }
+function lockMouse() { if (!TOQUE && canvas.requestPointerLock) try { const p = canvas.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch (e) { } }
 function unlockMouse() { if (document.pointerLockElement) document.exitPointerLock(); }
 document.addEventListener('pointerlockchange', () => { locked = document.pointerLockElement === canvas; refreshLockTip(); });
 document.addEventListener('mousemove', e => {
@@ -746,24 +714,25 @@ document.addEventListener('mousemove', e => {
   player.pitch = Math.max(-1.35, Math.min(1.35, player.pitch));
 });
 canvas.addEventListener('mousedown', () => {
+  if (TOQUE) return; // o toque tem o próprio caminho, em toque.js
   startAudio();
-  if (scene === 'accuse') { advanceAccuse(); return; }
+  if (scene === 'accuse') { avancaFala(); return; }
   if (scene !== 'play' || state.mode === 'exame') return;
   if (state.mode === 'conversa') { avancaFala(); return; }
   if (state.box) { closeBox(); return; }
   if (!locked) { lockMouse(); return; }
   interact();
 });
-function refreshLockTip() { show('lockTip', scene === 'play' && !locked && !state.panel && !state.box && !state.mode); }
+function refreshLockTip() { show('lockTip', !TOQUE && scene === 'play' && !locked && !state.panel && !state.box && !state.mode); }
 function onKey(code) {
-  if (scene === 'title') { if (code === 'Enter' || code === 'Space') mostraIntro(); return; }
+  if (scene === 'title') { if (code === 'Enter' || code === 'Space') continuaCaso(); return; }
   if (scene === 'intro') { if (code === 'Enter' || code === 'Space') startGame(); return; }
-  if (scene === 'accuse') { if (code === 'Enter' || code === 'Space' || code === 'KeyE') advanceAccuse(); return; }
+  if (scene === 'accuse') { if (code !== 'Escape') teclaConversa(code); return; }
   if (scene === 'results') {
     if (code === 'Enter') { const b = $('nextStep') || $('again'); if (b) b.click(); }
     return;
   }
-  if (code === 'KeyM') { setMuted(!muted); return; }
+  if (code === 'KeyM') { $('bMute').click(); return; }
   if (state.mode === 'exame') { if (code === 'Escape') fechaExame(); else if (code === 'KeyE' || code === 'Enter' || code === 'Space') exTecla(); return; }
   if (state.mode === 'conversa') { teclaConversa(code); return; }
   if (state.box && (code === 'KeyE' || code === 'Enter' || code === 'Space' || code === 'Escape')) { closeBox(); return; }
@@ -781,7 +750,7 @@ function openPanel(p) {
   if (state.panel === p) { closeAll(); return; }
   if (p === 'solve' && state.found.length < 3) return;
   ['notes', 'solve', 'mapPanel'].forEach(q => show(q, false)); closeBox(); state.panel = p; show(p); SFX.page(); unlockMouse(); down.clear();
-  if (p === 'notes') renderNotes(); else if (p === 'solve') renderSolve(); else drawMap();
+  if (p === 'notes') renderNotes(); else if (p === 'solve') renderSolve(); else { drawMap(); if (TOQUE) centraPlanta(); }
   refreshLockTip();
 }
 document.querySelectorAll('#notes [data-tab]').forEach(b => b.onclick = () => { state.tab = b.dataset.tab; SFX.page(); renderNotes(); });
@@ -791,7 +760,7 @@ $('bSolve').onclick = () => openPanel('solve');
 $('bMap').onclick = () => openPanel('mapPanel');
 $('bHint').onclick = () => hint();
 $('bMute').onclick = () => setMuted(!muted);
-$('box').onclick = () => { if (scene === 'accuse') advanceAccuse(); else closeBox(); };
+$('box').onclick = () => closeBox();
 $('bStart').onclick = () => mostraIntro(); $('bEntrar').onclick = () => startGame();
 $('bCtl').onclick = () => { $('ctl').classList.toggle('hidden'); $('bCtl').classList.toggle('here'); };
 let flashOn = true;
@@ -800,9 +769,9 @@ $('bText').onclick = () => { const v = CONFIG.textSize; v.value = v.value >= v.m
 $('introText').innerHTML = C.intro.map(p => `<p>${esc(p)}</p>`).join('');
 
 function mostraIntro() { startAudio(); scene = 'intro'; show('title', false); show('intro'); }
-function startGame() {
+function startGame(chegada = C.partnerIntro) {
   startAudio(); scene = 'play'; show('title', false); show('intro', false);
-  ['top', 'bottom', 'cross'].forEach(e => show(e)); say(C.partnerIntro);
+  ['top', 'bottom', 'cross'].forEach(e => show(e)); say(chegada);
   refreshHud(); lockMouse(); refreshLockTip();
   events.push({ type: 'start' });
 }
@@ -818,7 +787,7 @@ function refreshHud() {
   else if (!isFound('passagem')) obj = 'A luz caiu. Volte aos cômodos com a vela: algo mudou.';
   else if (state.solved.size < 4) obj = 'Monte a verdade no Quadro da solução (Tab).';
   else obj = '';
-  $('objective').textContent = obj;
+  $('objective').textContent = semTeclas(obj);
   $('time').textContent = state.act === 1 ? 'madrugada, 0h' : 'madrugada, 1h';
   $('bSolve').disabled = state.found.length < 3;
 }
@@ -857,8 +826,8 @@ function drawMap() {
 // ---- mira: o que está à frente ------------------------------------------------------------
 const ray = new THREE.Raycaster(); const centre = new THREE.Vector2(0, 0);
 let target = null;
-function findTarget() {
-  camera.updateMatrixWorld(); ray.setFromCamera(centre, camera); ray.far = tune.reach;
+function findTarget(ponto = centre) {
+  camera.updateMatrixWorld(); ray.setFromCamera(ponto, camera); ray.far = tune.reach;
   const list = interactables.filter(o => o.visible);
   const hits = ray.intersectObjects(list.concat(rayBlockers), true);
   for (const h of hits) {
@@ -868,13 +837,15 @@ function findTarget() {
   }
   return null;
 }
+let promptAtual = '';
+const kE = TOQUE ? '' : '<kbd>E</kbd>';
 function promptFor(o) {
   const d = o.userData;
-  if (d.suspect) { const s = susById[d.suspect]; const news = C.talks.some(t => t.suspect === s.id && !isFound(t.id) && (!t.after || isFound(t.after))); return `<kbd>E</kbd>Falar com ${esc(s.name)}${news ? '' : ' <span style="color:#8e8470">(já ouvido)</span>'}`; }
-  if (d.tonico) return '<kbd>E</kbd>Falar com Tonico';
-  if (d.action) return `<kbd>E</kbd>${esc(d.label)}`;
+  if (d.suspect) { const s = susById[d.suspect]; const news = C.talks.some(t => t.suspect === s.id && !isFound(t.id) && (!t.after || isFound(t.after))); return `${kE}Falar com ${esc(s.name)}${news ? '' : ' <span style="color:#8e8470">(já ouvido)</span>'}`; }
+  if (d.tonico) return `${kE}Falar com Tonico`;
+  if (d.action) return `${kE}${esc(d.label)}`;
   const done = d.clues.length && d.clues.map(id => clueById[id]).filter(available).every(c => isFound(c.id));
-  return `<kbd>E</kbd>Examinar: ${esc(d.label)}${done ? ' <span style="color:#8e8470">(anotado)</span>' : ''}`;
+  return `${kE}Examinar: ${esc(d.label)}${done ? ' <span style="color:#8e8470">(anotado)</span>' : ''}`;
 }
 let highlighted = null;
 function setHighlight(o) {
@@ -948,9 +919,10 @@ function update(dt) {
     if (down.has('KeyW') || down.has('ArrowUp')) f += 1;
     if (down.has('KeyS') || down.has('ArrowDown')) f -= 1;
     if (down.has('KeyA')) s -= 1; if (down.has('KeyD')) s += 1;
-    const len = Math.hypot(f, s);
+    f += andar.f; s += andar.s;
+    const len = Math.hypot(f, s), corre = down.has('ShiftLeft') || down.has('ShiftRight') || andar.corre;
     if (len > 0) {
-      const sp = (down.has('ShiftLeft') || down.has('ShiftRight') ? tune.runSpeed : tune.walkSpeed) * dt / len;
+      const sp = (corre ? tune.runSpeed : tune.walkSpeed) * Math.min(1, len) * dt / len;
       const sin = Math.sin(player.yaw), cos = Math.cos(player.yaw);
       move((-sin * f + cos * s) * sp, (-cos * f - sin * s) * sp);
       player.bob += dt * (sp / dt) * 2.6;
@@ -978,7 +950,7 @@ function update(dt) {
   lantern.angle = tune.lanternAngle;
   if (state.candleOutT > 0) state.candleOutT -= dt;
   const out = state.candleOutT > 0 ? Math.max(0, 1 - Math.min(1, state.candleOutT, 2.2 - state.candleOutT) * 3) : 1;
-  handLight.intensity = act2 ? tune.candleIntensity * flick * out * lerp(1, tune.talkLight, luzLado) : 0.35 * (1 - luzLado);
+  handLight.intensity = act2 ? tune.candleIntensity * flick * out * lerp(1, scene === 'accuse' ? tune.accuseLight : tune.talkLight, luzLado) : 0.35 * (1 - luzLado);
   handFlame.scale.y = flick * 1.1 * out; handFlame.visible = out > 0.05;
   lightsTick(act2, flick);
   // relâmpagos
@@ -1002,12 +974,12 @@ function update(dt) {
     state.passageOpen = Math.min(1, state.passageOpen + dt * 0.5);
     estantePivot.rotation.y = state.passageOpen * 1.45;
     alcovaLuz.intensity = state.passageOpen * 4;
-    if (state.passageOpen >= 1) { estanteCol.x0 = 0.1; estanteCol.x1 = 3.1; estanteCol.z0 = 1.3; estanteCol.z1 = 1.85; alcoveCol.x1 = -0.75; escada.visible = true; events.push({ type: 'passage-open' }); }
+    if (state.passageOpen >= 1) { estanteAberta(); events.push({ type: 'passage-open' }); }
   }
   // pessoas olham para você quando chega perto
   for (const id in people) {
     const p = people[id]; const dx = player.x - p.position.x, dz = player.z - p.position.z; const dist = Math.hypot(dx, dz);
-    const want = dist < 4.5 ? Math.atan2(dx, dz) : p.userData.baseRy;
+    const want = scene === 'accuse' ? olhaNaAcusacao(id) : dist < 4.5 ? Math.atan2(dx, dz) : p.userData.baseRy;
     let diff = want - p.rotation.y; diff = Math.atan2(Math.sin(diff), Math.cos(diff));
     p.rotation.y += diff * Math.min(1, dt * 3);
     p.userData.figure.position.y = Math.sin(state.t * 1.6 + p.position.x) * 0.006;
@@ -1016,7 +988,7 @@ function update(dt) {
   }
   // Tonico: sai da porta quando a casa abre e vai para o vestíbulo
   if (unlocked('vestibulo') && !state.tonicoMoved) { state.tonicoMoved = true; tonico.position.set(8.7, 0, 1.2); tonico.rotation.y = 0.6; }
-  { const dx = player.x - tonico.position.x, dz = player.z - tonico.position.z; if (Math.hypot(dx, dz) < 4) tonico.rotation.y = Math.atan2(dx, dz); tonico.children[0].position.y = Math.abs(Math.sin(state.t * 20)) * 0.004; poseTick('tonico', tonico.children[0], dt); }
+  { const dx = player.x - tonico.position.x, dz = player.z - tonico.position.z; if (scene === 'accuse') tonico.rotation.y = olhaNaAcusacao('tonico'); else if (Math.hypot(dx, dz) < 4) tonico.rotation.y = Math.atan2(dx, dz); tonico.children[0].position.y = Math.abs(Math.sin(state.t * 20)) * 0.004; poseTick('tonico', tonico.children[0], dt); }
   portaQuartos.rotation.y += ((unlocked('quartos') ? -1.6 : 0) - portaQuartos.rotation.y) * Math.min(1, dt * 2);
   quartosDoorInter.visible = !unlocked('quartos');
   // brilho das pistas
@@ -1025,25 +997,30 @@ function update(dt) {
     if (d.suspect) live = C.talks.some(t => t.suspect === d.suspect && !isFound(t.id) && (!t.after || isFound(t.after)));
     else live = d.clues.some(id => available(clueById[id]) && !isFound(id));
     g.owner.getWorldPosition(tmpV); const dist = Math.hypot(tmpV.x - player.x, tmpV.z - player.z);
-    const vis = live && g.owner.visible && dist < 6.5 ? tune.glint : 0;
+    const vis = live && scene !== 'accuse' && g.owner.visible && dist < 6.5 ? tune.glint : 0;
     g.sprite.material.opacity = vis * (0.55 + Math.sin(state.t * 3 + g.ph) * 0.35) * Math.min(1, (6.5 - dist) / 2);
     g.sprite.position.y += 0;
   }
   // mira
   if (scene === 'play' && !state.panel && !state.box && !state.mode && fadeT <= 0) {
-    target = findTarget();
+    target = TOQUE ? miraDeToque() : findTarget();
     setHighlight(target);
     $('cross').classList.toggle('hot', !!target);
-    if (target) { $('prompt').innerHTML = promptFor(target); show('prompt'); } else show('prompt', false);
+    if (target) { const h = promptFor(target); if (h !== promptAtual) $('prompt').innerHTML = promptAtual = h; show('prompt'); } else show('prompt', false);
   } else { show('prompt', false); setHighlight(null); target = null; }
   // textos temporários
   tempoSala += dt; $('top').classList.toggle('quieto', tempoSala > 4 && !state.panel); $('bottom').classList.toggle('quieto', locked && state.t > 14);
+  if (scene === 'play') salvaTick();
   if (state.partnerT > 0) { state.partnerT -= dt; if (state.partnerT <= 0) show('partner', false); }
   if (state.banner) { state.banner.sec -= dt; if (state.banner.sec <= 0) { state.banner = null; show('banner', false); } }
   if (state.hintT > 0) { state.hintT -= dt; if (state.hintT <= 0) show('hint', false); }
   $('bHint').classList.toggle('pulse', state.t - state.lastFind > tune.hintPulseAfter);
   for (const m of state.maskFall) m.t += dt;
   if (state.panel === 'solve' && state.maskFall.some(m => m.t < 1.3)) drawMask($('maskCanvas'), state.solved.size, false);
+}
+function estanteAberta() {
+  estantePivot.rotation.y = 1.45; alcovaLuz.intensity = 4; escada.visible = true;
+  estanteCol.x0 = 0.1; estanteCol.x1 = 3.1; estanteCol.z0 = 1.3; estanteCol.z1 = 1.85; alcoveCol.x1 = -0.75;
 }
 function lightsTick(act2, flick) {
   const perto = camera.position.x < 8.5 && camera.position.z < 8.5 && camera.position.x > -2; // a lareira treme por cima da luz assada
@@ -1068,8 +1045,17 @@ function tituloTick(dt) {
   nextFlash -= dt; if (nextFlash <= 0) { flash = 1; nextFlash = 9; } flash = Math.max(0, flash - dt * 1.4);
   const fora = { outdoor: true }; clima(fora, flashOn ? flash : 0, dt); lantern.intensity = handLight.intensity = 0; hand.visible = false; lightsTick(false, 1); mostraCasa('jardim'); neblina(fora, dt);
 }
+/** Se o aparelho engasga por alguns segundos, desenha com menos pontos; se sobra folga, tenta voltar uma vez. */
+const medida = { n: 0, soma: 0, boas: 0, voltas: 1 };
+function ritmo(d) {
+  if (d > 0.5 || scene === 'title') { medida.n = medida.soma = 0; return; } // aba escondida ou casa ainda carregando
+  medida.n++; medida.soma += d; if (medida.n < 60) return;
+  const media = medida.soma / medida.n; medida.n = medida.soma = 0;
+  if (media > 1 / tune.minFps && folego > 0.5) { folego = Math.max(0.5, folego * 0.84); medida.boas = 0; resize(); }
+  else if (media < 1 / 55 && folego < 1 && medida.voltas && ++medida.boas > 12) { folego = Math.min(1, folego / 0.84); medida.voltas--; medida.boas = 0; resize(); }
+}
 function frame() {
-  const now = clock.now(); const dt = Math.min(0.05, now - last); last = now;
+  const now = clock.now(); const dt = Math.min(0.05, now - last); ritmo(now - last); last = now;
   if (scene === 'play') update(dt);
   else if (scene === 'accuse') { accuseTick(dt); update(dt); }
   else tituloTick(dt);
@@ -1087,12 +1073,13 @@ window.game = {
   place(x, z, yaw, pitch = -0.1) { player.x = x; player.z = z; player.yaw = yaw; player.pitch = pitch; },
   lookAt(name) { const o = interactables.find(i => i.userData.label === name || i.userData.suspect === name); if (!o) return false; o.getWorldPosition(tmpV); const box3 = new THREE.Box3().setFromObject(o); const c = box3.getCenter(new THREE.Vector3()); const dx = c.x - player.x, dz = c.z - player.z; player.yaw = Math.atan2(-dx, -dz); player.pitch = Math.atan2(c.y - EYE, Math.hypot(dx, dz)); return true; },
   interact() { update(0.001); interact(); }, close() { closeBox(); },
-  find(id) { addFound(id); afterFind(); }, key(code) { onKey(code); }, accuse() { advanceAccuse(); },
+  find(id) { addFound(id); afterFind(); }, key(code) { onKey(code); }, 
   detalhes() { return exame ? exame.def.d.map((_, i) => exVisivel(i)) : null; },
   vira(yaw, pitch) { if (exame) { exame.yaw = yaw; exame.pitch = pitch; exame.vy = exame.vp = 0; } },
   veTudo() { while (exame && !exCompleto()) veDetalhe(exame.def.d.findIndex((d, i) => !exame.vistos.has(i) && (d.depois == null || exame.vistos.has(d.depois)))); },
   get conversa() { return cv && { quem: cv.sid, fila: cv.fila.length, opcoes: cv.ops.map(o => o.rotulo) }; },
-  escolhe(rotulo) { const o = cv.ops.find(o => o.rotulo === rotulo); if (o) o.faz(); return !!o; }, pulaFalas() { while (cv && !cv.ops.length) avancaFala(); },
+  escolhe(rotulo) { const o = cv.ops.find(o => o.rotulo === rotulo); if (o) o.faz(); return !!o; }, pulaFalas() { while (cv && !cv.ops.length && !(state.accuse && state.accuse.escuro > 0)) avancaFala(); },
+  falasAteFim() { for (let i = 0; cv && i < 400; i++) { game.pulaFalas(); game.step(2, 0.05); } },
   step(n = 1, dt = 1 / 60) { for (let i = 0; i < n; i++) { if (scene === 'accuse') accuseTick(dt); update(dt); } render(); },
 };
 
@@ -1101,6 +1088,9 @@ window.game = {
 <script src="pistas.js"></script>
 <script src="tela.js"></script>
 <script src="conversa.js"></script>
+<script src="acusacao.js"></script>
+<script src="toque.js"></script>
+<script src="salvar.js"></script>
 <script>
 reset(); applyAct(); refreshHud();
 // ?scene=play pula o título (para testes)
