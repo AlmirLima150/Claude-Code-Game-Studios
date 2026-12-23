@@ -57,7 +57,14 @@ function menuProvas() {
   $('cvNota').textContent = `Contestação ${a.rodada + 1} de ${A.rodadas.length} · ${r.titulo}. Qual prova responde a isso?`;
   const ops = a.provas.filter(podeUsar).map(id => ({ rotulo: entry(id).name, id, faz: () => apresenta(id) }));
   if (!a.pediu) ops.push({ rotulo: 'Olhar para Tonico', cls: 'feita', faz: () => { a.pediu = true; a.limpa = false; fala(['@tonico *inclina* Tonico cochicha, alto demais.', r.dica, '@' + A.acusado + ' *calmo* Quando quiserem.'], menuProvas); } });
-  opcoes(ops);
+  repoeContestacao(r); opcoes(ops);
+}
+/** Depois de um erro ou de uma dica, o que Rafael contestou continua na tela. */
+function repoeContestacao(r) {
+  trocaQuem(A.acusado);
+  cv.tipo = 'fala'; cv.texto = `"${r.fala[r.fala.length - 1].replace(/^(@\w+ )?(\*\w+\*:? )?/, '')}"`; cv.letras = cv.texto.length;
+  $('cvQuem').className = ''; $('cvQuem').innerHTML = `${esc(cv.quem)} <span>· ${esc(cv.papel)}</span>`;
+  $('cvFala').className = ''; $('cvFala').textContent = cv.texto;
 }
 function apresenta(id) {
   const a = state.accuse, r = A.rodadas[a.rodada]; a.fora.add(id);

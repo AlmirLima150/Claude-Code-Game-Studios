@@ -63,6 +63,8 @@ window.CONFIG = {
   saveEvery: { value: 8, min: 2, max: 60, step: 1 },               // segundos entre um salvamento e outro
   // ---- acusação ----
   accuseOptions: { value: 5, min: 3, max: 8, step: 1 },            // provas oferecidas em cada contestação de Rafael
+  cluePage: { value: 6, min: 3, max: 7, step: 1 },                  // pistas por página em "Mostrar uma pista"
+  cluePageTouch: { value: 4, min: 2, max: 7, step: 1 },             // o mesmo, no celular
   accuseLight: { value: 0.34, min: 0.03, max: 1, step: 0.01 },      // quanto da vela ilumina o rosto de quem fala na acusação
   accuseMiss: { value: 2, min: 1, max: 4, step: 1 },               // provas erradas até uma testemunha salvar a acusação
   // ---- opções do jogador ----

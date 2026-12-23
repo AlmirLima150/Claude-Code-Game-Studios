@@ -72,16 +72,19 @@ function menuPrincipal() {
   for (const t of depoimentos(sid)) ops.push({ rotulo: dados.falas[t.id].p, cls: 'nova', faz: () => depoe(t) });
   const papo = dados.papo.filter(p => !p.depois || isFound(p.depois));
   for (const p of papo.filter(p => !cvFeitas.has(p.id))) ops.push({ rotulo: p.p, faz: () => { cvFeitas.add(p.id); SFX.toque(); fala(['> ' + p.p, ...p.l], menuPrincipal); } });
-  if (state.found.some(id => clueById[id])) ops.push({ rotulo: 'Mostrar uma pista...', faz: menuPistas });
+  if (state.found.some(id => clueById[id])) ops.push({ rotulo: 'Mostrar uma pista...', faz: () => menuPistas() });
   const ouvidas = C.talks.filter(t => t.suspect === sid && isFound(t.id)).map(t => ({ p: dados.falas[t.id].p, l: dados.falas[t.id].l })).concat(papo.filter(p => cvFeitas.has(p.id)));
   if (ouvidas.length) ops.push({ rotulo: 'Voltar a um assunto...', cls: 'feita', faz: () => menuRepete(ouvidas) });
   ops.push({ rotulo: semTeclas('Encerrar a conversa (Esc)'), cls: 'feita', faz: despede });
   opcoes(ops);
 }
 function menuRepete(lista) { opcoes(lista.map(q => ({ rotulo: q.p, faz: () => fala(['> ' + q.p, ...q.l], menuPrincipal) })).concat({ rotulo: 'Voltar', cls: 'feita', faz: menuPrincipal })); }
-function menuPistas() {
-  const ids = state.found.filter(id => clueById[id]).reverse();
-  opcoes([{ rotulo: 'Voltar', cls: 'feita', faz: menuPrincipal }].concat(ids.map(id => ({ rotulo: clueById[id].name, cls: cvMostradas.has(cv.sid + ':' + id) ? 'feita' : '', faz: () => mostraPista(id) }))));
+/** As pistas em páginas, da mais nova para a mais antiga: todas cabem na caixa e nas teclas 1 a 9. */
+function menuPistas(pagina = 0) {
+  const ids = state.found.filter(id => clueById[id]).reverse(), por = tune[TOQUE ? 'cluePageTouch' : 'cluePage'], paginas = Math.ceil(ids.length / por);
+  const ops = ids.slice(pagina * por, (pagina + 1) * por).map(id => ({ rotulo: clueById[id].name, cls: cvMostradas.has(cv.sid + ':' + id) ? 'feita' : '', faz: () => mostraPista(id) }));
+  if (paginas > 1) ops.push({ rotulo: `Mais pistas (${pagina + 1} de ${paginas})`, cls: 'nova', faz: () => menuPistas((pagina + 1) % paginas) });
+  opcoes([{ rotulo: 'Voltar', cls: 'feita', faz: menuPrincipal }].concat(ops));
 }
 /** O depoimento vira ficha no caderno assim que a conversa chega nele. */
 function depoe(t) {

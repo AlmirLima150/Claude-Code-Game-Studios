@@ -152,6 +152,7 @@ body { font-variant-numeric: tabular-nums; }
 #endMask { width: 456px; height: 608px; margin: 56px 30px 0 70px; box-shadow: 0 16px 50px #000; transform: rotate(-1.2deg); }
 #endText { flex: 1; padding: 56px 70px 30px 24px; font-size: 19px; line-height: 1.48; overflow: auto; }
 #endText .step { margin-bottom: 16px; } #endText .pr { font-size: 16px; color: #a3997f; } #endText .pr span { color: #d9c9a3; } #endText .pr i { color: #777060; }
+#solve .acusar { position: sticky; bottom: 0; }
 #endText h1 { font-family: 'Abril Fatface', Georgia, serif; font-weight: normal; font-size: 36px; line-height: 1.12; margin: 0 0 20px; }
 @media (prefers-reduced-motion: reduce) { #ligaFotos figure, #liga p { animation-duration: .01s !important; animation-delay: 0s !important; } #intro p { animation-duration: .01s; animation-delay: 0s; } .btn.pulse { animation: none; box-shadow: 0 0 12px var(--ambar); } }
 /* com o papel aberto, o resto sai da frente */
@@ -189,7 +190,8 @@ body { font-variant-numeric: tabular-nums; }
 .toque #title { padding: 9% 0 0 max(44px, var(--lado)); } .toque #title h1 { font-size: 58px; } .toque #title .sub { font-size: 17px; margin: 10px 0 24px; } .toque #salvoInfo { font-size: 15px; margin: -10px 0 14px; } .toque #title .ctl { font-size: 15px; margin-top: 16px; grid-template-columns: 110px 300px; gap: 3px 12px; }
 .toque .btn.big { font-size: 18px; padding: 11px 18px 13px; }
 .toque #intro { padding: 34px 14% 0; } .toque #intro p { font-size: 20px; margin-bottom: 14px; }
-.toque #endMask { width: 252px; height: 336px; margin: 34px 14px 0 calc(var(--lado) + 14px); flex: none; } .toque #endText { padding: 26px calc(var(--lado) + 10px) 26px 18px; font-size: 16px; } .toque #endText h1 { font-size: 25px; } .toque #endText .pr { font-size: 14px; }
+.toque #endMask { width: 252px; height: 336px; margin: 34px 14px 0 calc(var(--lado) + 14px); flex: none; } .toque #endText { padding: 26px calc(var(--lado) + 10px) 26px 18px; font-size: 16px; } .toque #solve .acusar { position: sticky; bottom: 0; }
+#endText h1 { font-size: 25px; } .toque #endText .pr { font-size: 14px; }
 .toque #mapPanel .pbody { display: block; } .toque #mapCanvas { display: block; width: 640px; max-width: 100%; height: auto; margin: 0 auto; }
 .toque #versao { right: var(--lado); bottom: 12px; font-size: 14px; }
 .toque #licao { left: 27%; right: 27%; top: 74px; bottom: auto; font-size: calc(16px * var(--esc)); padding: 8px 12px 9px; gap: 10px; } .toque #licao .btn { font-size: 14px; } .toque #ui:has(#exame:not(.hidden)) #licao { left: var(--lado); right: 38%; top: auto; bottom: 34px; }

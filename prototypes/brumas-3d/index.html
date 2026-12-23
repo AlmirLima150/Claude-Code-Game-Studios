@@ -275,7 +275,7 @@ function hint() {
   const n = state.hintLevel, title = `Dica ${n} de 3`; let body;
   if (podeAcusar()) body = 'Você já entendeu tudo. Abra O caso (Tab) e reúna todos.';
   else if (l) body = dicaDeLigacao(l, n);
-  else if (n > 1 && falta) { const c = [...falta.a, ...falta.b].map(id => clueById[id]).find(c => available(c) && !isFound(c.id)); body = n === 2 ? `Falta uma pista para esta dúvida: ${falta.q}` : `Procure melhor em ${c.door || roomById[c.room].name}.`; }
+  else if (n > 1 && falta) { const c = [...falta.a, ...falta.b].map(id => clueById[id]).find(c => available(c) && !isFound(c.id)); body = n === 2 ? `Falta uma pista para esta dúvida: ${falta.q}` : `Falta “${c.name}”. Procure ${c.onde || 'em ' + (c.door || roomById[c.room].name)}.`; }
   else body = pend.length ? 'Ainda há o que ver em: ' + pend.join(', ') + '. Procure o brilho âmbar.' : 'Você já viu tudo por enquanto. Algo vai mudar quando seu caderno estiver mais cheio.';
   $('hintTitle').textContent = title; $('hintText').textContent = semTeclas(body); show('hint');
   state.hintT = duracao(14); state.lastFind = state.t; events.push({ type: 'hint', level: state.hintLevel });
@@ -397,7 +397,10 @@ function renderEnd() {
   const nb = $('nextStep'); if (nb) nb.onclick = () => { state.retellN++; SFX.page(); renderEnd(); };
   const ag = $('again'); if (ag) ag.onclick = () => location.reload();
   drawMask($('endMask'), 4, true);
+  if (n) mostraFim(); else $('endText').scrollTop = 0;
 }
+/** O reconto cresce para baixo: leva a tela até o trecho novo e o botão. */
+function mostraFim() { const t = $('endText'); t.scrollTo({ top: t.scrollHeight, behavior: opc.menosMov ? 'auto' : 'smooth' }); }
 
 // =================================================================================================
 // ---- O mundo 3D --------------------------------------------------------------------------------
@@ -721,7 +724,10 @@ function onKey(code) {
   if (scene === 'historia') { teclaHistoria(code); return; }
   if (scene === 'accuse') { if (code !== 'Escape') teclaConversa(code); return; }
   if (scene === 'results') {
-    if (code === 'Enter') { const b = $('nextStep') || $('again'); if (b) b.click(); }
+    const ag = $('again');
+    // recomeçar apaga o caso: o primeiro Enter só avisa
+    if (code === 'Enter' && ag && !ag.dataset.certeza) { ag.dataset.certeza = '1'; ag.textContent = 'Recomeçar do zero? Aperte Enter de novo'; mostraFim(); }
+    else if (code === 'Enter') { const b = $('nextStep') || ag; if (b) b.click(); }
     return;
   }
   if (code === 'KeyM') { setMuted(!muted); guardaAjustes(); if (state.panel === 'opcoes') renderOpcoes(); return; }
@@ -840,7 +846,7 @@ let promptAtual = '';
 const kE = TOQUE ? '' : '<kbd>E</kbd>';
 function promptFor(o) {
   const d = o.userData, j = juntarCom(o); if (j) return `${kE}${esc(j.rotulo)}`;
-  if (d.suspect) { const s = susById[d.suspect]; const news = C.talks.some(t => t.suspect === s.id && !isFound(t.id) && (!t.after || sabe(t.after))); return `${kE}Falar com ${esc(s.name)}${news ? '' : ' <span style="color:#8e8470">(já ouvido)</span>'}`; }
+  if (d.suspect) { const s = susById[d.suspect]; const news = C.talks.some(t => t.suspect === s.id && !isFound(t.id) && (!t.after || sabe(t.after))); return `${kE}Falar com ${esc(s.name)}${news ? '' : ' <span style="color:#8e8470">(nada novo)</span>'}`; }
   if (d.tonico) return `${kE}Falar com Tonico`;
   if (d.action) return `${kE}${esc(d.label)}`;
   const done = d.clues.length && d.clues.map(id => clueById[id]).filter(available).every(c => isFound(c.id));
