@@ -1,16 +1,16 @@
 // PROTOTYPE - NOT FOR PRODUCTION
-// A acusação: Raul reúne todos, conta o que descobriu, e Rafael contesta cinco vezes.
-// Linhas: '> ' = Raul · '@pessoa ' troca quem fala (vale até a próxima troca) · '*pose* ' = gesto narrado, '*pose*: ' = fala com a pose
+// A acusação: Gaspar reúne todos, conta o que descobriu, e Rafael contesta cinco vezes.
+// Linhas: '> ' = Gaspar · '@pessoa ' troca quem fala (vale até a próxima troca) · '*pose* ' = gesto narrado, '*pose*: ' = fala com a pose
 //         { olha: 'nome do objeto' } = a câmera vai até o objeto · { apaga: true } = a luz some.
 // Cada rodada: certas (derrubam Rafael), quase (não contam como erro), erradas (resposta própria),
 //              dica (Tonico ajuda) e socorro (uma testemunha salva a acusação).
 window.CASE.acusacao = {
   acusado: 'rafael',
   lugares: { rafael: [2.1, 4.0], clarice: [2.6, 6.9], otavio: [5.5, 7.0], marina: [6.5, 4.4], vicente: [6.4, 2.6], tonico: [7.3, 5.8] },
-  raul: { x: 4.1, z: 6.0, yaw: 0.9 },
-  raulPerto: { x: 2.75, z: 5.3 }, // Raul avança enquanto Rafael recua
+  detetive: { x: 4.1, z: 6.0, yaw: 0.9 },
+  detetivePerto: { x: 2.75, z: 5.3 }, // Gaspar avança enquanto Rafael recua
   recuo: [1.15, 3.15],  // perto da estante, onde ele termina encurralado
-  avanco: [2.95, 4.75], // cara a cara com Raul, quando a sala duvida
+  avanco: [2.95, 4.75], // cara a cara com Gaspar, quando a sala duvida
 
   abertura: [
     { olha: 'O corpo de Augusto' },
@@ -45,12 +45,12 @@ window.CASE.acusacao = {
         dep_rafael2: ['> O senhor já me negou a fraude antes de eu usar essa palavra em voz alta.', '@rafael O senhor leu alguma coisa para me perguntar isso. Então mostre o que leu.'],
       },
       erradas: {
-        testamento: ['> O testamento...', '@rafael ...deixa tudo para Clarice. Obrigado, detetive. O senhor acaba de dar um motivo a ela.', '@clarice *recua*: Raul?'],
+        testamento: ['> O testamento...', '@rafael ...deixa tudo para Clarice. Obrigado, detetive. O senhor acaba de dar um motivo a ela.', '@clarice *recua*: Gaspar?'],
         promissoria: ['> A nota promissória...', '@rafael Essa dívida é do Dr. Otávio. Quer trocar de culpado? Eu espero.', '@otavio *nervoso*: Isso já foi explicado!'],
         cobrancas: ['> As cartas de cobrança...', '@rafael ...estão no quarto da herdeira. Que curioso o senhor me acusar.', '@clarice *vira* Clarice olha para o chão.'],
       },
       iscas: ['testamento', 'promissoria', 'cobrancas', 'dep_clarice3', 'enredo', 'lenda'],
-      dica: 'Motivo, Raul! O que o Sr. Augusto ESCREVEU sobre ele? Papel. Procura papel!',
+      dica: 'Motivo, Gaspar! O que o Sr. Augusto ESCREVEU sobre ele? Papel. Procura papel!',
       socorro: ['@vicente *inclina*: Com licença, senhor. Eu servia o vinho.', 'O patrão disse ao Sr. Torres: "Amanhã cedo, o senhor e eu vamos juntos ao cartório." E o Sr. Torres sorriu.', 'Ninguém sorri assim para uma boa notícia.', '@rafael *recua*: O mordomo ouve demais.'] },
 
     { id: 'veneno', titulo: 'O veneno',
@@ -66,7 +66,7 @@ window.CASE.acusacao = {
         dep_marina3: ['> O senhor pegou emprestado um livro sobre veneno.', '@rafael E devolvi. Falta me pôr perto do copo.'],
       },
       erradas: {
-        sedativo: ['> O sedativo do Dr. Otávio...', '@rafael Dose leve, prescrita, anotada. O senhor quer acusar o médico agora?', '@otavio *recua*: Eu medi aquela dose, Raul.'],
+        sedativo: ['> O sedativo do Dr. Otávio...', '@rafael Dose leve, prescrita, anotada. O senhor quer acusar o médico agora?', '@otavio *recua*: Eu medi aquela dose, Gaspar.'],
         dep_vicente: ['> Vicente levou o decantador...', '@rafael Exato. Vicente. Obrigado.', '@vicente *nervoso*: Senhor... eu jamais...'],
         taca: ['> A taça tem um cheiro amargo...', '@rafael Então sabemos que ele bebeu. Quem serviu?', '@vicente *nervoso* Vicente fecha os olhos.'],
       },
@@ -88,12 +88,12 @@ window.CASE.acusacao = {
         passagem: ['> Há barro vermelho na escada atrás desta estante.', '@rafael Então alguém pisou lá. Alguém.'],
       },
       erradas: {
-        cartas: ['> O placar do buraco...', '@rafael ...prova onde estavam Otávio e Marina. Eu não jogo cartas.', '@otavio Ele tem razão, Raul. Isso é o nosso álibi, não o dele.'],
+        cartas: ['> O placar do buraco...', '@rafael ...prova onde estavam Otávio e Marina. Eu não jogo cartas.', '@otavio Ele tem razão, Gaspar. Isso é o nosso álibi, não o dele.'],
         telefone: ['> O registro do telefone...', '@rafael É a ligação da Clarice. O senhor está cansado, detetive?', '@clarice *vira* Clarice suspira.'],
         relogio: ['> O relógio parado em 23h20...', '@rafael Às 23h20 eu dormia. O relógio diz a hora, não diz quem.', '@marina *recua* Marina anota alguma coisa, e risca.'],
       },
       iscas: ['cartas', 'telefone', 'relogio', 'janela', 'chaveadega', 'janelajardim'],
-      dica: 'Ele jura que não pisou lá fora. PISOU, Raul. Pisou! Olha pra baixo!',
+      dica: 'Ele jura que não pisou lá fora. PISOU, Gaspar. Pisou! Olha pra baixo!',
       socorro: ['@marina *inclina*: Eu vivo de descrever pessoas, Dr. Torres.', 'Altura, ombro, o jeito de olhar para trás antes da porta. Eu descrevi o senhor sem saber.', '@tonico E tem barro na barra da calça dele! Vermelho! Olha ali!', '@rafael *recua* Rafael olha para baixo antes de conseguir se controlar.'] },
 
     { id: 'capa', titulo: 'A capa',
@@ -108,12 +108,12 @@ window.CASE.acusacao = {
         dep_marina: ['> Alta, ombros quadrados. A Sra. Sales descreveu bem.', '@rafael Descreveu metade dos homens do estado.'],
       },
       erradas: {
-        lenda: ['> A lenda diz que a capa do Coronel...', '@rafael A lenda! O senhor começou dizendo que fantasma não existe.', '@tonico *nervoso*: Não existe, né? Raul? Né?'],
+        lenda: ['> A lenda diz que a capa do Coronel...', '@rafael A lenda! O senhor começou dizendo que fantasma não existe.', '@tonico *nervoso*: Não existe, né? Gaspar? Né?'],
         joelho: ['> Vicente não consegue...', '@rafael Isso livra o mordomo. Não me veste.', '@vicente *vira* Vicente disfarça o joelho.'],
         garrafas: ['> Vicente também saía pelo jardim...', '@rafael Ora! Então o mordomo passeia à noite, e o acusado sou eu?', '@vicente *nervoso*: Senhor, eu já expliquei...'],
       },
       iscas: ['lenda', 'garrafas', 'joelho', 'dep_vicente2', 'janelajardim', 'dep_otavio2'],
-      dica: 'Quem veste chapéu deixa um pouco de si dentro dele. Usa o nariz, Raul!',
+      dica: 'Quem veste chapéu deixa um pouco de si dentro dele. Usa o nariz, Gaspar!',
       socorro: ['@otavio *inclina* O Dr. Otávio franze o nariz.', 'Com licença. Eu entrei no vestíbulo atrás do senhor. Esse perfume estava no cabideiro inteiro.', 'Capa, chapéu, tudo.', '@rafael *recua* Rafael leva a mão ao pescoço.'] },
 
     { id: 'passagem', titulo: 'A passagem',
@@ -132,7 +132,7 @@ window.CASE.acusacao = {
         porta: ['> A porta estava trancada por dentro...', '@rafael Eu sei. O senhor já resolveu essa parte. Fale de mim.'],
       },
       iscas: ['enredo', 'chaveadega', 'porta', 'janela', 'dep_marina2', 'lenda'],
-      dica: 'Ninguém contou pra ele. Ele trouxe o caminho DESENHADO, Raul. Na bagagem!',
+      dica: 'Ninguém contou pra ele. Ele trouxe o caminho DESENHADO, Gaspar. Na bagagem!',
       socorro: ['@vicente *inclina*: Na primeira noite, senhor, o Sr. Torres me perguntou se a adega dava para dentro da casa.', 'Achei curioso, para um advogado.', '@clarice E eu vi você batendo nas paredes. Com um papel velho na mão.', '@rafael *vira* Rafael olha para a escada. Só por um segundo.'] },
   ],
 

@@ -1,5 +1,5 @@
 /* PROTOTYPE - NOT FOR PRODUCTION
-   Telas do jogo. Escuro sobre a cena, papel antigo para o que Raul escreve (caderno, planta, solução).
+   Telas do jogo. Escuro sobre a cena, papel antigo para o que Gaspar escreve (caderno, planta, solução).
    Âmbar só para o que é novo ou clicável. A tela inteira é desenhada em 1280x720 e escalada. */
 :root { --noite: #10141c; --papel: #d9c9a3; --tinta: #2a2320; --ambar: #e8a33d; --vinho: #8e2a2a; --creme: #ece0c4; --cinza: #9a927f; --txt: 20px; }
 html, body { margin: 0; height: 100%; background: #07080c; overflow: hidden; }
@@ -50,7 +50,7 @@ body { font-variant-numeric: tabular-nums; }
 /* conversa: a cor do fio é a da pessoa */
 #conversa { position: absolute; left: 190px; right: 190px; bottom: 22px; padding: 14px 24px 18px; }
 #cvQuem { color: var(--cor); font-family: 'Abril Fatface', Georgia, serif; font-size: 23px; } #cvQuem span { font-family: Spectral, serif; font-size: 16px; color: var(--cinza); }
-#cvQuem.raul { color: #a9bdd6; }
+#cvQuem.detetive { color: #a9bdd6; }
 #cvFala { font-size: calc(var(--txt) + 2px); line-height: 1.4; min-height: 62px; margin-top: 4px; }
 #cvFala.gesto { font-style: italic; color: #b3a98f; }
 #cvOpcoes { display: grid; grid-template-columns: 1fr 1fr; gap: 0 26px; margin-top: 8px; max-height: 200px; overflow: auto; }

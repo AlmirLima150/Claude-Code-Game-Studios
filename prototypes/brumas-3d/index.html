@@ -243,7 +243,7 @@ function afterFind() {
 function blackout() {
   state.act = 2; flash = 1.4; SFX.thunder(true);
   banner(C.blackoutText, 7);
-  say('A LUZ! Raul, ele chegou! Eu ouvi a capa dele arrastando no chão!');
+  say('A LUZ! Gaspar, ele chegou! Eu ouvi a capa dele arrastando no chão!');
   events.push({ type: 'blackout' });
   applyAct();
 }
@@ -622,7 +622,7 @@ const tonico = inter('Tonico', 7.55, 4.0, { ry: -Math.PI / 2, glint: false, data
 tonico.add(pessoa('tonico'));
 const tonicoGate = addCollider(7.7, 8.3, 3.4, 4.6, {
   on: () => !unlocked('vestibulo'),
-  msg: () => 'Tonico se planta na porta: "Calma, Raul! A gente nem olhou a biblioteca direito. Examina mais umas coisas aí primeiro."',
+  msg: () => 'Tonico se planta na porta: "Calma, Gaspar! A gente nem olhou a biblioteca direito. Examina mais umas coisas aí primeiro."',
 });
 
 // ---- o jogador, o lampião e a vela ----
@@ -683,7 +683,7 @@ function cellarGhost() {
   setTimeout(() => {
     if (scene !== 'play') return;
     state.candleOutT = 2.2; noiseHit(1.4, 900, 'bandpass', 0.35, 'pink'); SFX.thunder(false);
-    say('Raul... você ouviu? Uma capa. Arrastando. Na escada.');
+    say('Gaspar... você ouviu? Uma capa. Arrastando. Na escada.');
     events.push({ type: 'ghost', where: 'adega' });
   }, 1400);
 }
@@ -967,7 +967,7 @@ function update(dt) {
   // primeira aparição: na sala de jantar, depois do apagão, um relâmpago mostra a capa lá fora
   if (scene === 'play' && state.act === 2 && !state.ghost1 && r && r.id === 'jantar' && fadeT <= 0) {
     state.ghost1 = true; state.ghostT = 1.6; flash = 1; nextFlash = Math.max(nextFlash, 10);
-    setTimeout(() => { SFX.thunder(true); say('Raul... você viu? Na janela! Diz que você viu também.'); }, 500);
+    setTimeout(() => { SFX.thunder(true); say('Gaspar... você viu? Na janela! Diz que você viu também.'); }, 500);
     events.push({ type: 'ghost', where: 'jantar' });
   }
   if (state.ghostT > 0) state.ghostT -= dt;

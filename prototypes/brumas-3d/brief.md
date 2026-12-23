@@ -37,7 +37,7 @@ Biblioteca (início, com o corpo) · Vestíbulo · Sala de jantar · Escritório
 - Com 13 pistas a luz cai: velas nos cômodos, vela na mão, a estante "respira", Vicente esconde garrafas, Rafael some do vestíbulo e reaparece no corredor, a capa pinga de novo e há uma carta meio queimada na lareira dele
 - O "fantasma" aparece de relance: na janela da sala de jantar num relâmpago, e como uma capa que farfalha na adega enquanto a vela apaga
 - A adega abre pelo jardim (Vicente a deixa só no trinco) e a passagem liga a biblioteca à adega: o caminho do assassino se percorre a pé, nos dois sentidos
-- Montar a solução em lacunas; com os 4 blocos certos, todos se reúnem na biblioteca e Raul acusa em voz alta; Rafael contesta cinco vezes e o jogador escolhe a prova que responde. Prova certa: ele recua até a estante. Prova errada: ele avança e a sala duvida, e na segunda falha uma testemunha salva a acusação. No fim a luz some, ele tenta fugir pela passagem e Tonico fecha o caminho; a máscara cai e a noite é recontada
+- Montar a solução em lacunas; com os 4 blocos certos, todos se reúnem na biblioteca e Gaspar acusa em voz alta; Rafael contesta cinco vezes e o jogador escolhe a prova que responde. Prova certa: ele recua até a estante. Prova errada: ele avança e a sala duvida, e na segunda falha uma testemunha salva a acusação. No fim a luz some, ele tenta fugir pela passagem e Tonico fecha o caminho; a máscara cai e a noite é recontada
 
 ## Goal & fail state
 - Vitória: os 4 blocos da solução confirmados

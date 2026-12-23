@@ -7,15 +7,15 @@
 window.CASE = {
   id: 'pousada-das-brumas',
   title: 'O Caso da Pousada das Brumas',
-  detective: 'Detetive Raul Viana',
+  detective: 'Detetive Gaspar Nogueira',
   partner: 'Tonico',
   intro: [
     'Sexta-feira, 23h47. A tempestade derrubou a única ponte da serra: ninguém entra nem sai até o amanhecer.',
     'Na biblioteca da Pousada das Brumas, o dono, Sr. Augusto Brandão, foi encontrado morto na poltrona. A porta estava trancada por dentro.',
     'Os empregados juram que foi o Coronel de Capa, o fantasma da casa.',
   ],
-  partnerIntro: 'Foi o Coronel de Capa, eu te disse! Raul, vamos embora daqui antes que ele volte!',
-  partnerVolta: 'Achei que você tinha fugido, Raul. Eu não fugi. Eu só... esperei bem longe da estante. Onde a gente estava?',
+  partnerIntro: 'Foi o Coronel de Capa, eu te disse! Gaspar, vamos embora daqui antes que ele volte!',
+  partnerVolta: 'Achei que você tinha fugido, Gaspar. Eu não fugi. Eu só... esperei bem longe da estante. Onde a gente estava?',
 
   rooms: [
     { id: 'biblioteca', name: 'Biblioteca', unlock: 0 },
@@ -25,7 +25,7 @@ window.CASE = {
     { id: 'escritorio', name: 'Escritório', unlock: 3 },
     // a ala dos quartos abre por um motivo, não por contagem: o cheiro de colônia no chapéu do "fantasma"
     { id: 'quartos', name: 'Ala dos quartos', unlock: 3, unlockBy: 'chapeu',
-      unlockText: 'Raul cheira o chapéu de novo. "Vicente, preciso sentir o cheiro de cada quarto desta casa." Vicente suspira e destranca a ala dos hóspedes.' },
+      unlockText: 'Gaspar cheira o chapéu de novo. "Vicente, preciso sentir o cheiro de cada quarto desta casa." Vicente suspira e destranca a ala dos hóspedes.' },
     { id: 'adega', name: 'Adega', unlock: 3 },
   ],
   firstQuestion: 'Pergunta em aberto: porta e janela trancadas por dentro... então como alguém saiu? A casa inteira está aberta para você. Ouça cada suspeito.',
@@ -232,17 +232,17 @@ window.CASE = {
 
   // Comentários do parceiro ao achar uma pista (opcional)
   partner: {
-    relogio: '23h20! A hora do Coronel! Eu falei, Raul!',
+    relogio: '23h20! A hora do Coronel! Eu falei, Gaspar!',
     capa: 'A capa dele! Molhada! Ele saiu do quadro e foi passear!',
     lenda: 'Tá vendo? Até o jornal confirma. Morreu às 23h20, voltou às 23h20.',
-    vela: 'Raul... a vela tá respirando. Velas não respiram.',
+    vela: 'Gaspar... a vela tá respirando. Velas não respiram.',
     passagem: 'Uma escada pro porão escuro. Perfeito. Vai você na frente.',
     frasco: 'Fantasma não precisa de frasco... né?',
     barro: 'Pegada de fantasma é assim mesmo? Vermelhinha?',
     dep_marina: 'Ombros quadrados... o Coronel era bem fortão, dizem.',
     sapatos: 'Esses sapatos andaram no jardim. Com essa chuva.',
     escada_adega: 'Uma escada que sobe pra dentro da parede. Ótimo. Adorei. Vamos embora?',
-    capa2: 'Pingando de novo?! Ele saiu de novo, Raul! Agora, no escuro!',
+    capa2: 'Pingando de novo?! Ele saiu de novo, Gaspar! Agora, no escuro!',
     carta_queimada: 'Fantasma não precisa queimar papel... precisa?',
   },
 

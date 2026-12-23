@@ -1,9 +1,9 @@
 // PROTOTYPE - NOT FOR PRODUCTION
 // As conversas (ver conversa.js). Cada fala é uma linha:
 //   'texto'            quem está sendo ouvido fala
-//   '> texto'          Raul fala
+//   '> texto'          Gaspar fala
 //   '*pose* texto'     gesto; pose = calmo, recua, inclina, nervoso ou vira
-// falas[idDoDepoimento] = { p: pergunta de Raul, l: linhas } troca as linhas cruas do caso.
+// falas[idDoDepoimento] = { p: pergunta de Gaspar, l: linhas } troca as linhas cruas do caso.
 // papo = perguntas que não viram ficha; "depois" exige um id do caderno.
 // mostra[idDaPista] = reação ao ver aquela pista. nada = reação às outras.
 window.CASE.conversas = {
@@ -93,7 +93,7 @@ window.CASE.conversas = {
   },
   marina: {
     voz: 182,
-    oi: ['*inclina* Marina fecha o caderno assim que você chega.', 'Detetive Viana! Diga que posso usar o seu nome no livro.'],
+    oi: ['*inclina* Marina fecha o caderno assim que você chega.', 'Detetive Nogueira! Diga que posso usar o seu nome no livro.'],
     volta: ['Voltou! Nos meus livros, o detetive sempre volta.'],
     tchau: 'Boa sorte lá fora. E cuidado com o segundo ato, é sempre pior.',
     papo: [
@@ -148,15 +148,15 @@ window.CASE.conversas = {
   },
   tonico: {
     voz: 160,
-    oi: ['*nervoso* Tonico pula quando você chega perto.', 'AI! Raul! Avisa!'],
-    volta: ['Fala, Raul. Já podemos ir embora?'],
+    oi: ['*nervoso* Tonico pula quando você chega perto.', 'AI! Gaspar! Avisa!'],
+    volta: ['Fala, Gaspar. Já podemos ir embora?'],
     tchau: 'Tô aqui. Bem aqui. Não vou a lugar nenhum. Infelizmente.',
     papo: [
       { id: 't_quem', p: 'Quem você acha que foi?', l: ['O Coronel, ué. Capa, chapéu, 23h20. Tá na cara.', '> Que cara, Tonico?', '*nervoso* Ele pensa.', 'Boa pergunta.'] },
       { id: 't_medo', p: 'Está com medo?', l: ['Medo? Eu? Eu tô com frio. É um frio que dá tremedeira e vontade de chamar a minha mãe.'] },
-      { id: 't_escuro', depois: 'capa2', p: 'Você ouviu alguma coisa no escuro?', l: ['*inclina* Ele cochicha.', 'Passo. Porta. E a capa pingando: ploc, ploc.', 'Fantasma não pinga, né, Raul? Diz que não pinga.'] },
+      { id: 't_escuro', depois: 'capa2', p: 'Você ouviu alguma coisa no escuro?', l: ['*inclina* Ele cochicha.', 'Passo. Porta. E a capa pingando: ploc, ploc.', 'Fantasma não pinga, né, Gaspar? Diz que não pinga.'] },
     ],
     falas: {}, mostra: {},
-    nada: [['Isso aí tá com cara de coisa de fantasma.'], ['Bota isso pra lá, Raul!'], ['*calmo* Ele olha de perto, com um olho só.', 'Hmm. Não entendi nada. Mas achei importante.']],
+    nada: [['Isso aí tá com cara de coisa de fantasma.'], ['Bota isso pra lá, Gaspar!'], ['*calmo* Ele olha de perto, com um olho só.', 'Hmm. Não entendi nada. Mas achei importante.']],
   },
 };

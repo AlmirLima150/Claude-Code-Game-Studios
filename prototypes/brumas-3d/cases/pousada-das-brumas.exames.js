@@ -1,7 +1,7 @@
 // PROTOTYPE - NOT FOR PRODUCTION
 // O que se descobre ao mexer em cada pista com as mãos (ver exame.js).
 // Por pista: m = modelo (exame.js > MODELOS), intro = primeira impressão,
-// d = detalhes. Cada detalhe: s = ponto do modelo, t = o que Raul nota,
+// d = detalhes. Cada detalhe: s = ponto do modelo, t = o que Gaspar nota,
 // depois = índice do detalhe que precisa vir antes (opcional), fim = frase ao completar.
 // A pista só vai para o caderno quando todos os detalhes foram vistos.
 window.CASE.exames = {
