@@ -13,8 +13,8 @@ const raiz = path.join(__dirname, '..');
   const ids = await p.evaluate(() => CASE.clues.map(c => c.id)), fotos = {};
   for (const id of ids) fotos[id] = await p.evaluate((id) => {
     // quanto do detalhe já aparece mexido, só onde a pose inicial não conta a história
-    const POSE = { passagem: { ao: 1 } };
-    const def = CASE.exames[id], mod = MODELOS[def.m](), q = POSE[id] || {}, inc = mod.inc;
+    const POSE = { passagem: { ao: 1 }, sapatos: { inc: [-0.95, -0.55] } };
+    const def = CASE.exames[id], mod = MODELOS[def.m](), q = POSE[id] || {}, inc = q.inc || mod.inc;
     if (q.ao && mod.ao) for (const k in mod.ao) mod.ao[k](q.ao);
     exPivot.clear(); exPivot.add(mod.g); exPivot.rotation.set(inc[0], inc[1], 0, 'XYZ'); exPivot.updateMatrixWorld(true);
     const fundo = document.createElement('canvas'); fundo.width = 320; fundo.height = 240; const f = fundo.getContext('2d');

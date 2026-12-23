@@ -55,7 +55,7 @@
     <div id="exPainel" class="on"><div id="exTitulo"></div><div id="exConta"></div><div id="exTexto"></div><div id="exNota"></div><button class="btn big hidden" id="exLevar">Levar na mão (L)</button><button class="btn big" id="exSair"></button></div>
   </div>
   <div id="conversa" class="hidden on"><div id="cvQuem"></div><div id="cvFala"></div><div id="cvNota"></div><div id="cvMais"></div><div id="cvOpcoes"></div></div>
-  <div id="historia" class="hidden on"><div id="hQuem"></div><div id="hFala"></div><div id="hNota"></div><div id="hCartas"></div><div id="hBotoes"></div></div>
+  <div id="historia" class="hidden on"><div id="hMeta"></div><div id="hQuem"></div><div id="hFala"></div><div id="hNota"></div><div id="hCartas"></div><div id="hBotoes"></div></div>
   <button id="naMao" class="hidden on"><small>Na sua mão</small><b id="naMaoNome"></b><span id="naMaoAjuda"></span></button>
   <div id="liga" class="hidden on"><div id="ligaFotos"></div><p id="ligaVisao"></p><p id="ligaFrase"></p><p id="ligaAbre"></p><div id="ligaMais"></div></div>
   <div id="fade"></div>
@@ -682,7 +682,7 @@ const down = new Set(), andar = { f: 0, s: 0, corre: false }; // teclas e alavan
 let locked = false;
 addEventListener('keydown', e => {
   startAudio();
-  if ((e.code === 'Enter' || e.code === 'Space') && apertaFoco()) { e.preventDefault(); return; }
+  if ((e.code === 'Enter' || (e.code === 'Space' && scene !== 'historia')) && apertaFoco()) { e.preventDefault(); return; }
   if (!e.repeat || (e.code.startsWith('Arrow') && telaDeBotoes())) onKey(e.code);
   down.add(e.code);
   if (e.code === 'Space' || e.code.startsWith('Arrow') || (e.code === 'Tab' && scene === 'play')) e.preventDefault();
@@ -713,7 +713,7 @@ canvas.addEventListener('mousedown', () => {
 });
 function refreshLockTip() { show('lockTip', !TOQUE && scene === 'play' && !locked && !state.panel && !state.box && !state.mode); }
 function onKey(code) {
-  if (navega(code) || (code === 'KeyE' && apertaFoco())) return;
+  if (navega(code) || (code === 'KeyE' && scene !== 'historia' && apertaFoco())) return;
   if (code === 'KeyO' && (scene === 'title' || scene === 'play') && !state.mode) { openPanel('opcoes'); return; }
   if (state.panel === 'opcoes' && code === 'Escape') { closeAll(); return; }
   if (scene === 'title') { if (!state.panel && (code === 'Enter' || code === 'Space')) continuaCaso(); return; }

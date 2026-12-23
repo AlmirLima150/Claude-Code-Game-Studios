@@ -72,7 +72,7 @@ function navega(code) {
 function apertaFoco() {
   const el = telaDeBotoes(), b = document.activeElement; if (!el || !el.contains(b) || b.tagName !== 'BUTTON') return false;
   const i = botoesDe(el).indexOf(b); b.click();
-  if (telaDeBotoes() === el && !el.contains(document.activeElement)) { const n = botoesDe(el)[i]; if (n) n.focus(); }
+  if (telaDeBotoes() === el && !el.contains(document.activeElement)) { const n = (scene === 'historia' && el.querySelector('.segue:not([disabled])')) || botoesDe(el)[i]; if (n) n.focus(); }
   return true;
 }
 

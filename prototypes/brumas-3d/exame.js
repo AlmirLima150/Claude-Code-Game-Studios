@@ -90,7 +90,7 @@ function sapato(g, x) {
   const salto = em(s, gCyl(0.135, 0.165, 0.3, 24, true), X.preto, 0, 0.03, -0.3); salto.scale.set(1, 1, 1.5);
   for (let i = 0; i < 3; i++) em(s, gBox(0.13, 0.012, 0.02), X.preto, 0, 0.07 - i * 0.012, 0.02 + i * 0.075, 0.2);
   const barro = em(s, new THREE.PlaneGeometry(0.34, 1.1), decalque(manchaTex('rgba(110,60,36,0.92)', 80)), 0, -0.172, 0.06, Math.PI / 2); barro.castShadow = false;
-  for (let i = 0; i < 9; i++) em(s, gBall(0.035, 8), M.mudWet, -0.1 + (i * 0.083) % 0.22, -0.175, -0.42 + i * 0.11).scale.y = 0.45;
+  for (let i = 0; i < 9; i++) em(s, gBall(0.045, 10), M.mudWet, -0.1 + (i * 0.083) % 0.22, -0.172, -0.42 + i * 0.11).scale.set(1.1 + (i % 3) * 0.45, 0.3, 1.2 + (i * 7 % 4) * 0.3);
   return s;
 }
 function estanteModelo() {
