@@ -107,7 +107,7 @@ window.CASE.exames = {
   plantas: { m: 'plantas', intro: 'Plantas da casa, enroladas numa pasta de couro.', d: [
     { s: 'data', t: 'São de 1890. O que um advogado quer com a planta original?' },
     { s: 'lapis', t: 'Uma linha a lápis liga a biblioteca à adega, por dentro da parede. O traço é recente.' } ] },
-  colonia: { m: 'colonia', intro: 'Um frasco caro na pia de Rafael.', d: [
+  colonia: { m: 'colonia', intro: 'Um frasco caro no quarto de Rafael.', d: [
     { s: 'rotulo', t: '"Ébano, amadeirada intensa."' },
     { s: 'tampa', t: 'Você tira a tampa. Madeira, forte, cara. O cheiro toma o quarto.' } ] },
   carta_queimada: { m: 'carta_queimada', intro: 'Um papel que não queimou inteiro. A lareira ainda está morna.', d: [

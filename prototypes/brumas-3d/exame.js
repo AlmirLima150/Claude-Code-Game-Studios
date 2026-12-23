@@ -179,7 +179,7 @@ const MODELOS = {
   },
   tapete() {
     const g = new THREE.Group();
-    const tex = canvasTex(512, 512, (c) => { c.fillStyle = '#4a1a1c'; c.fillRect(0, 0, 512, 512); c.strokeStyle = '#b0873e'; c.lineWidth = 8; c.strokeRect(34, 34, 444, 444); c.lineWidth = 3; c.strokeRect(54, 54, 404, 404); for (let y = 0; y < 5; y++) for (let x = 0; x < 5; x++) { c.save(); c.translate(100 + x * 78, 100 + y * 78); c.rotate(Math.PI / 4); c.fillStyle = (x + y) % 2 ? '#24382c' : '#6a2a24'; c.fillRect(-20, -20, 40, 40); c.restore(); } });
+    const tex = canvasTex(512, 512, (c) => { c.fillStyle = '#44603a'; c.fillRect(0, 0, 512, 512); c.strokeStyle = '#c9a15a'; c.lineWidth = 8; c.strokeRect(34, 34, 444, 444); c.lineWidth = 3; c.strokeRect(54, 54, 404, 404); for (let y = 0; y < 5; y++) for (let x = 0; x < 5; x++) { c.save(); c.translate(100 + x * 78, 100 + y * 78); c.rotate(Math.PI / 4); c.fillStyle = (x + y) % 2 ? '#24382c' : '#6a2a24'; c.fillRect(-20, -20, 40, 40); c.restore(); } });
     em(g, gBox(1.7, 0.05, 1.4), std({ map: tex, roughness: 1 })); for (let i = 0; i < 28; i++) for (const s of [-1, 1]) em(g, gCyl(0.008, 0.005, 0.1, 5), X.linho, s * 0.89, 0, -0.66 + i * 0.049, 0, 0, Math.PI / 2);
     em(g, gBox(1.7, 0.3, 0.12), M.darkWood, 0, 0.12, -0.78);
     const p = decalque(pegadaTex(), { roughness: 0.3 }); for (const [x, z, r] of [[-0.12, -0.36, 0.1], [0.14, 0.02, -0.05]]) em(g, new THREE.PlaneGeometry(0.24, 0.5), p, x, 0.03, z, -Math.PI / 2, 0, r + Math.PI).castShadow = false;
@@ -435,6 +435,9 @@ function exameTick(dt) {
   });
   canvas.style.cursor = e.drag ? 'grabbing' : quente >= 0 ? 'pointer' : 'grab';
   if (e.dica > 0) { e.dica -= dt; if (e.dica <= 0) pintaExame(); }
+  e.semVista = exCompleto() || e.avisou || e.def.d.some((_, i) => exVisivel(i)) ? 0 : (e.semVista || 0) + dt;
+  if (e.semVista > tune.examBehind && !$('exNota').textContent) $('exNota').textContent = 'Nada deste lado. Gire para ver o resto.';
+  else if (e.semVista === 0 && /^Nada deste lado/.test($('exNota').textContent) && !(e.dica > 0)) $('exNota').textContent = '';
 }
 // ---- mouse e toque: arrastar gira, roda aproxima, clique curto examina ----
 canvas.style.touchAction = 'none'; const TREMOR = TOQUE ? 12 : 5; // px que ainda contam como clique parado

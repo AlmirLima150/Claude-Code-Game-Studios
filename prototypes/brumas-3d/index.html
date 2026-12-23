@@ -51,7 +51,7 @@
     <div class="pbody" id="opLista"></div>
   </div>
   <div id="exame" class="hidden">
-    <div id="exAjuda">Arraste para girar · roda do mouse para aproximar · clique nos pontos âmbar (ou E)</div>
+    <div id="exAjuda">Arraste (ou W A S D) para girar · roda do mouse para aproximar · clique nos pontos âmbar (ou E)</div>
     <div id="exPainel" class="on"><div id="exTitulo"></div><div id="exConta"></div><div id="exTexto"></div><div id="exNota"></div><button class="btn big hidden" id="exLevar">Levar na mão (L)</button><button class="btn big" id="exSair"></button></div>
   </div>
   <div id="conversa" class="hidden on"><div id="cvQuem"></div><div id="cvFala"></div><div id="cvNota"></div><div id="cvMais"></div><div id="cvOpcoes"></div></div>
@@ -335,7 +335,7 @@ function renderNotes() {
   if (tab === 'pistas') {
     let h = '';
     if (state.pins.length) h += '<div class="pins">' + state.pins.map(id => card(id, true)).join('') + '</div>';
-    h += state.found.length ? `<div class="dica">${TOQUE ? 'Toque' : 'Clique'} em Levar na mão e encoste a pista no que explica ela. A foto abre a pista de novo.</div><div class="grid">` +
+    h += state.found.length ? `<div class="dica">${TOQUE ? 'Toque' : 'Clique'} em Levar na mão e encoste a pista no que explica ela. A foto abre a pista de novo. Comparar só põe duas lado a lado: não responde.</div><div class="grid">` +
       state.found.slice().reverse().map(id => card(id, false)).join('') + '</div>' : '<p>Nada anotado ainda. Ande pela biblioteca com o lampião e examine o que brilhar.</p>';
     el.innerHTML = h;
     el.querySelectorAll('[data-abre]').forEach(f => f.onclick = () => reabre(f.dataset.abre));
@@ -878,7 +878,7 @@ function promptFor(o) {
   if (d.suspect) { const s = susById[d.suspect]; const news = C.talks.some(t => t.suspect === s.id && !isFound(t.id) && (!t.after || sabe(t.after))); return `${kE}Falar com ${esc(s.name)}${news ? '' : ' <span style="color:#8e8470">(nada novo)</span>'}`; }
   if (d.tonico) return `${kE}Falar com Tonico`;
   if (d.action) return `${kE}${esc(d.label)}`;
-  const done = d.clues.length && d.clues.map(id => clueById[id]).filter(available).every(c => isFound(c.id));
+  const vale = d.clues.map(id => clueById[id]).filter(available), done = vale.length > 0 && vale.every(c => isFound(c.id));
   return `${kE}Examinar: ${esc(d.label)}${done ? ' <span style="color:#8e8470">(anotado)</span>' : faltaVer(d)}`;
 }
 /** Pista largada no meio: a mira lembra quanto falta. */

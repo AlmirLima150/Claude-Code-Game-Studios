@@ -44,7 +44,7 @@ window.CASE = {
     // ---- Biblioteca (ato 1) ----
     { id: 'relogio', room: 'biblioteca', hs: 'hs_relogio', name: 'Relógio parado em 23h20',
       text: 'O relógio de parede está no chão, parado em 23h20. O vidro rachou, mas o pêndulo está inteiro, e os ponteiros se mexem fácil demais.',
-      card: 'relógio parado em 23h20', time: '23:20' },
+      card: 'no chão, ponteiros soltos demais', time: '23:20' },
     { id: 'taca', room: 'biblioteca', hs: 'hs_taca', name: 'Taça de conhaque',
       text: 'Uma taça de conhaque pela metade, ao lado da poltrona. Por baixo do cheiro de conhaque, um amargo estranho.',
       card: 'conhaque amargo' },
@@ -143,7 +143,7 @@ window.CASE = {
       text: 'Na pasta de couro, plantas antigas da casa, de 1890. Uma linha a lápis liga a biblioteca à adega, por dentro da parede.',
       card: 'plantas com a passagem marcada', suspects: ['rafael'] },
     { id: 'colonia', room: 'quartos', hs: 'hs_porta_rafael', door: 'Quarto de Rafael', name: 'Colônia amadeirada',
-      text: 'Um frasco de colônia na pia: "Ébano, amadeirada intensa".',
+      text: 'Um frasco de colônia no quarto: "Ébano, amadeirada intensa".',
       card: 'colônia de Rafael', suspects: ['rafael'] },
     { id: 'carta_queimada', room: 'quartos', hs: 'hs_lareira_rafael', act: 2, door: 'Quarto de Rafael', needs: ['l_barro'], name: 'Carta meio queimada',
       text: 'Na lareira do quarto de Rafael, ainda morna, um papel que não queimou inteiro. Na letra de Augusto: "...as escrituras são falsas... amanhã cedo levo tudo à polícia."',
@@ -283,7 +283,7 @@ window.CASE = {
       visao: 'Sapatos finos atravessam a biblioteca no escuro. Dois passos, e param ao lado da poltrona.',
       frase: 'O barro dos sapatos de Rafael é o mesmo da biblioteca. Naquela noite, ele não ficou só no quarto.',
       abre: 'Rafael esteve lá embaixo. Se ele tentar esconder alguma coisa no quarto, você já pode revirar tudo.' },
-    { id: 'l_veneno', parte: 'como', a: ['frasco'], b: ['decantador'], q: 'Onde o veneno foi posto?',
+    { id: 'l_veneno', parte: 'como', a: ['frasco'], b: ['decantador'], q: 'Antes de chegar à taça, onde entrou o veneno?',
       visao: 'Um frasquinho vira sobre o cristal. Três gotas, talvez quatro. A tampa volta para o lugar.',
       frase: 'O veneno saiu deste frasco e foi posto no decantador, antes de o conhaque chegar à biblioteca.',
       abre: 'Na copa, Vicente tira a mão de cima do caderno de pedidos. "Pode ler tudo, senhor."' },
@@ -300,7 +300,7 @@ window.CASE = {
   // o que Tonico diz quando as pistas não combinam
   juntar: {
     primeira: 'Gaspar, tem duas coisas nesse caderno falando da mesma hora... eu acho. Pega uma e encosta na outra!',
-    quase: ['Opa. Tem alguma coisa aí, Gaspar. Mas não é bem com isso.', 'Tá quente! Quer dizer, tá frio aqui, mas a ideia tá quente.'],
+    quase: ['Opa. “{pista}” tem a ver com isso, Gaspar. Mas o par é outro.', 'Tá quente! Fica com “{pista}” na mão e procura outra coisa.'],
     nada: ['Encostei uma na outra e não aconteceu nada. Nem fantasma apareceu.', 'Uma coisa não tem nada a ver com a outra. Eu acho. Quem sabe é você.', 'Hmm. Não. Isso aí não se conversa.', 'Bonito. Mas não explica nada, né?'],
     jaFoi: 'Isso você já juntou, Gaspar. Tá lá no quadro.',
     forcando: 'Você tá forçando, Gaspar. Guarda isso e olha a casa de novo.',

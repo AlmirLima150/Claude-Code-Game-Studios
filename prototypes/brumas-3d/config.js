@@ -16,6 +16,7 @@ window.CONFIG = {
   // ---- exame de perto ----
   examTurn: { value: 0.0085, min: 0.002, max: 0.02, step: 0.0005 }, // radianos por pixel ao arrastar a pista
   examRadius: { value: 48, min: 16, max: 100, step: 2 },            // quão perto do detalhe o clique precisa cair (px)
+  examBehind: { value: 3, min: 1, max: 10, step: 1 },                // segundos sem ponto à vista até pedir para girar
   examMark: { value: 0.9, min: 0, max: 1, step: 0.05 },             // força dos pontos âmbar (0 = achar sem ajuda)
   // ---- ligar pistas ----
   carrySize: { value: 0.27, min: 0.1, max: 0.5, step: 0.01 },       // tamanho da pista na mão (m)
