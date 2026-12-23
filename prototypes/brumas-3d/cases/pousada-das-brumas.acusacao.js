@@ -15,7 +15,7 @@ window.CASE.acusacao = {
   abertura: [
     { olha: 'O corpo de Augusto' },
     '> Reuni todos aqui porque o Coronel de Capa não existe. Quem matou o Sr. Augusto está nesta sala.',
-    '@clarice *recua* Clarice cruza os braços e olha para um rosto de cada vez.',
+    '@clarice *recua* Clarice aperta as mãos e olha para um rosto de cada vez.',
   ],
   // um momento para cada bloco da solução
   blocos: {
@@ -100,7 +100,7 @@ window.CASE.acusacao = {
       fala: ['@rafael *nervoso* A voz dele sobe meio tom.', 'Está bem. Saí. Fui fumar, tomei chuva. Desde quando isso é assassinato?', 'A capa fica no cabideiro, qualquer um veste. Prove que era eu debaixo daquele chapéu.'],
       certas: {
         chapeu: ['> O chapéu ficou úmido por dentro, e guardou o cheiro. Colônia amadeirada, forte e cara. Dr. Otávio, o senhor está ao lado dele.', '@otavio *inclina* O médico se aproxima do paletó de Rafael e respira fundo.', 'É a mesma. Santo Deus, é a mesma.', '@rafael *recua* Rafael leva a mão ao pescoço.'],
-        colonia: ['> "Ébano, amadeirada intensa." Está na pia do seu quarto. E está dentro do chapéu do Coronel.', '@marina Fantasma perfumado. Isso eu nunca teria coragem de escrever.', '@rafael *recua* Rafael leva a mão ao pescoço.'],
+        colonia: ['> "Ébano, amadeirada intensa." Está no seu quarto. E está dentro do chapéu do Coronel.', '@marina Fantasma perfumado. Isso eu nunca teria coragem de escrever.', '@rafael *recua* Rafael leva a mão ao pescoço.'],
       },
       quase: {
         capa: ['> A capa estava encharcada, pingando no vestíbulo.', '@rafael A capa da casa. De todos. Já disse.', '*nervoso*: Só não diga que ela tem o meu nome na gola.'],
@@ -119,7 +119,7 @@ window.CASE.acusacao = {
     { id: 'passagem', titulo: 'A passagem',
       fala: ['@rafael *nervoso* Ele já está quase encostado na estante.', 'Eu cheguei há dois dias! Nem o mordomo sabia dessa escada.', 'Como é que um estranho ia saber que existe um caminho dentro da parede?'],
       certas: {
-        plantas: ['> Porque o senhor trouxe o mapa. As plantas de 1890, na sua pasta de couro. A linha a lápis vai da adega até aqui.', '@clarice *inclina*: Era isso que você media nas paredes.', '@rafael *vira* Rafael olha para a escada. Só por um segundo.', 'Mas foi o segundo errado.'],
+        plantas: ['> Porque o senhor trouxe o mapa. As plantas de 1890, na sua pasta de couro. A linha a lápis vai da adega até aqui.', '@clarice *inclina*: Era isso que você media nas paredes.', '@rafael *vira* Rafael olha para a escada. Só por um segundo. Foi o segundo errado.'],
       },
       quase: {
         passagem: ['> A escada está aí, aberta, atrás do senhor.', '@rafael Foi o senhor que abriu! Hoje! Eu perguntei como EU saberia dela.'],
@@ -152,7 +152,7 @@ window.CASE.acusacao = {
     '@rafael *inclina*: Eram só papéis! Papéis! Ele ia acabar com a minha vida por causa de uma ruína cheia de goteiras...',
     '@clarice Era a nossa casa.',
     { apaga: true },
-    '@tonico *inclina* A vela volta. Rafael correu para a escada. E Tonico está na frente dela, de braços abertos, tremendo inteiro.',
+    '@tonico *inclina* A vela volta. Rafael correu para a escada. E Tonico está plantado na frente dela, tremendo inteiro.',
     'Não. Por aqui não. Fantasma nenhum passa por mim hoje.',
     '@rafael *recua* Rafael para. Não tem mais para onde recuar.',
     '@tonico Então... não era fantasma? Quer dizer... eu sabia. Eu sempre soube.',

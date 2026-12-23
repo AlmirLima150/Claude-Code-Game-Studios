@@ -66,7 +66,7 @@ function erra(id, ids) {
   if (C.ligacoes.some(l => ligou(l.id) && casa(l, id, ids))) { say(T.jaFoi); return; }
   if (n >= tune.joinMiss) { guarda1(); say(T.forcando); return; }
   const perto = C.blocks.some(b => { const t = daParte(b).filter(l => !ligou(l.id)).flatMap(lados); return t.includes(id) && ids.some(x => t.includes(x) || (T.perto[x] || []).includes(b.id)); });
-  say(perto ? T.quase[n % T.quase.length] : T.nada[state.nadas++ % T.nada.length]);
+  say(perto ? T.quase[n % T.quase.length].replace('{pista}', entry(id).name) : T.nada[state.nadas++ % T.nada.length]);
 }
 /** Ligação que esta pista faz com o que a pessoa contou. */
 function ligacaoCom(sid, id) { return C.ligacoes.find(l => !ligou(l.id) && l.pessoa && l.pessoa.quem === sid && l.a.includes(id) && isFound(l.pessoa.sabe)); }

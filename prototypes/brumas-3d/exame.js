@@ -90,7 +90,7 @@ function sapato(g, x) {
   const salto = em(s, gCyl(0.135, 0.165, 0.3, 24, true), X.preto, 0, 0.03, -0.3); salto.scale.set(1, 1, 1.5);
   for (let i = 0; i < 3; i++) em(s, gBox(0.13, 0.012, 0.02), X.preto, 0, 0.07 - i * 0.012, 0.02 + i * 0.075, 0.2);
   const barro = em(s, new THREE.PlaneGeometry(0.34, 1.1), decalque(manchaTex('rgba(110,60,36,0.92)', 80)), 0, -0.172, 0.06, Math.PI / 2); barro.castShadow = false;
-  for (let i = 0; i < 9; i++) em(s, gBall(0.035, 8), M.mudWet, -0.1 + (i * 0.083) % 0.22, -0.175, -0.42 + i * 0.11).scale.y = 0.45;
+  for (let i = 0; i < 9; i++) em(s, gBall(0.045, 10), M.mudWet, -0.1 + (i * 0.083) % 0.22, -0.172, -0.42 + i * 0.11).scale.set(1.1 + (i % 3) * 0.45, 0.3, 1.2 + (i * 7 % 4) * 0.3);
   return s;
 }
 function estanteModelo() {
@@ -179,7 +179,7 @@ const MODELOS = {
   },
   tapete() {
     const g = new THREE.Group();
-    const tex = canvasTex(512, 512, (c) => { c.fillStyle = '#4a1a1c'; c.fillRect(0, 0, 512, 512); c.strokeStyle = '#b0873e'; c.lineWidth = 8; c.strokeRect(34, 34, 444, 444); c.lineWidth = 3; c.strokeRect(54, 54, 404, 404); for (let y = 0; y < 5; y++) for (let x = 0; x < 5; x++) { c.save(); c.translate(100 + x * 78, 100 + y * 78); c.rotate(Math.PI / 4); c.fillStyle = (x + y) % 2 ? '#24382c' : '#6a2a24'; c.fillRect(-20, -20, 40, 40); c.restore(); } });
+    const tex = canvasTex(512, 512, (c) => { c.fillStyle = '#44603a'; c.fillRect(0, 0, 512, 512); c.strokeStyle = '#c9a15a'; c.lineWidth = 8; c.strokeRect(34, 34, 444, 444); c.lineWidth = 3; c.strokeRect(54, 54, 404, 404); for (let y = 0; y < 5; y++) for (let x = 0; x < 5; x++) { c.save(); c.translate(100 + x * 78, 100 + y * 78); c.rotate(Math.PI / 4); c.fillStyle = (x + y) % 2 ? '#24382c' : '#6a2a24'; c.fillRect(-20, -20, 40, 40); c.restore(); } });
     em(g, gBox(1.7, 0.05, 1.4), std({ map: tex, roughness: 1 })); for (let i = 0; i < 28; i++) for (const s of [-1, 1]) em(g, gCyl(0.008, 0.005, 0.1, 5), X.linho, s * 0.89, 0, -0.66 + i * 0.049, 0, 0, Math.PI / 2);
     em(g, gBox(1.7, 0.3, 0.12), M.darkWood, 0, 0.12, -0.78);
     const p = decalque(pegadaTex(), { roughness: 0.3 }); for (const [x, z, r] of [[-0.12, -0.36, 0.1], [0.14, 0.02, -0.05]]) em(g, new THREE.PlaneGeometry(0.24, 0.5), p, x, 0.03, z, -Math.PI / 2, 0, r + Math.PI).castShadow = false;
@@ -363,7 +363,7 @@ function pintaExame(ultimo = -1) {
   let h = `<p class="intro">${esc(e.def.intro)}</p>`;
   for (const i of e.vistos) h += `<p class="${i === ultimo ? 'agora' : ''}">${esc(e.def.d[i].t)}</p>`;
   if (ok && e.def.fim) h += `<p class="agora">${esc(e.def.fim)}</p>`;
-  $('exTexto').innerHTML = h; $('exTexto').scrollTop = 1e5;
+  $('exTexto').innerHTML = h; $('exTexto').onscroll = () => marcaCorte($('exTexto')); $('exTexto').scrollTop = 1e5; marcaCorte($('exTexto'));
   $('exNota').textContent = ok && e.novo ? 'Anotado no caderno: ' + clueById[e.id].name : '';
   $('exSair').textContent = semTeclas(e.volta ? 'Voltar ao caderno (E)' : ok ? 'Guardar (E)' : e.avisou ? 'Largar mesmo assim (Esc)' : 'Largar (Esc)'); $('exSair').classList.toggle('here', ok); show('exLevar', ok);
 }
@@ -435,6 +435,9 @@ function exameTick(dt) {
   });
   canvas.style.cursor = e.drag ? 'grabbing' : quente >= 0 ? 'pointer' : 'grab';
   if (e.dica > 0) { e.dica -= dt; if (e.dica <= 0) pintaExame(); }
+  e.semVista = exCompleto() || e.avisou || e.def.d.some((_, i) => exVisivel(i)) ? 0 : (e.semVista || 0) + dt;
+  if (e.semVista > tune.examBehind && !$('exNota').textContent) $('exNota').textContent = 'Nada deste lado. Gire para ver o resto.';
+  else if (e.semVista === 0 && /^Nada deste lado/.test($('exNota').textContent) && !(e.dica > 0)) $('exNota').textContent = '';
 }
 // ---- mouse e toque: arrastar gira, roda aproxima, clique curto examina ----
 canvas.style.touchAction = 'none'; const TREMOR = TOQUE ? 12 : 5; // px que ainda contam como clique parado

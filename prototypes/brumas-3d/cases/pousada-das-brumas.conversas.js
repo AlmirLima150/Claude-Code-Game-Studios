@@ -140,6 +140,8 @@ window.CASE.conversas = {
     mostra: {
       chaveadega: ['Só existe essa, senhor. Mas confesso que a porta nem sempre precisa dela.', '*nervoso* Ele se arrepende na hora.'],
       pedidos: ['Minha letra, senhor. Anoto até o gelo.'],
+      bandeja: ['É a minha bandeja, senhor. Sirvo nela há trinta anos.'],
+      relogio: ['O relógio da biblioteca, senhor. Dou corda nele todo domingo.'],
       capa: ['É a capa da casa, fica no cabideiro para quem precisar. Estava seca às nove, senhor. Eu mesmo pendurei.'],
       frasco: ['No meu vaso? Na minha samambaia?', '*nervoso* Ele parece mais ofendido do que assustado.'],
       decantador: ['Eu o enchi às dez e meia, senhor. Conhaque limpo. Eu juro.'],
@@ -147,7 +149,7 @@ window.CASE.conversas = {
       joelho: ['*vira* Ele fica sem graça.', 'Um mordomo que não sobe escadas, senhor. Por favor, não conte aos hóspedes.'],
       passagem: ['*recua* Vicente se apoia na bancada.', 'O meu avô falava dela. A escada do Coronel. Eu pensei que tivessem murado.'],
     },
-    nada: [['Não reconheço, senhor. E eu reconheço tudo nesta casa.'], ['*calmo* Ele examina com cuidado e devolve.', 'Lamento, senhor.'], ['Devo pôr de volta no lugar, senhor?']],
+    nada: [['*calmo* Vicente olha, sem pressa.', 'Sobre isso, senhor, não tenho nada a dizer.'], ['*calmo* Ele examina com cuidado e devolve.', 'Lamento, senhor.'], ['Devo pôr de volta no lugar, senhor?']],
   },
   tonico: {
     voz: 160,
