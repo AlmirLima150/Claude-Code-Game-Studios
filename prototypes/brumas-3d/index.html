@@ -59,6 +59,7 @@
     <div class="sub">O caso da Pousada das Brumas</div>
     <div class="btns"><button class="btn big" id="bStart">Começar (Enter)</button><button class="btn big" id="bCtl">Controles</button></div>
     <div class="ctl hidden" id="ctl"><b>WASD ou setas</b><span>andar (Shift corre)</span><b>Mouse</b><span>olhar em volta</span><b>E ou clique</b><span>examinar e falar</span><b>Arrastar</b><span>girar a pista na mão; clique nos detalhes</span><b>C, P e Tab</b><span>caderno, planta e solução</span><b>H</b><span>dica</span><b>M</b><span>som</span><b>Esc</b><span>soltar o mouse</span></div>
+    <div id="versao"></div>
   </div>
   <div id="intro" class="hidden on"><div id="introText"></div><button class="btn big" id="bEntrar">Entrar na biblioteca (Enter)</button></div>
   <div id="end" class="hidden on"><canvas id="endMask" width="840" height="1120"></canvas><div id="endText"></div></div>
@@ -68,6 +69,7 @@
 <script src="assets/retratos.js"></script>
 <script src="assets/cenario.js"></script>
 <script src="config.js"></script>
+<script src="versao.js"></script>
 <script src="cases/pousada-das-brumas.js"></script>
 <script src="cases/pousada-das-brumas.exames.js"></script>
 <script src="cases/pousada-das-brumas.conversas.js"></script>
@@ -766,6 +768,7 @@ $('bCtl').onclick = () => { $('ctl').classList.toggle('hidden'); $('bCtl').class
 let flashOn = true;
 $('bFlash').onclick = () => { flashOn = !flashOn; $('bFlash').textContent = 'Relâmpagos: ' + (flashOn ? 'sim' : 'não'); };
 $('bText').onclick = () => { const v = CONFIG.textSize; v.value = v.value >= v.max ? v.min : v.value + 2; document.documentElement.style.setProperty('--txt', v.value + 'px'); };
+$('versao').textContent = `Versão ${VERSAO.numero} · ${VERSAO.data}`;
 $('introText').innerHTML = C.intro.map(p => `<p>${esc(p)}</p>`).join('');
 
 function mostraIntro() { startAudio(); scene = 'intro'; show('title', false); show('intro'); }
