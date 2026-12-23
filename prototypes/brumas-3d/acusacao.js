@@ -1,5 +1,5 @@
 // PROTOTYPE - NOT FOR PRODUCTION
-// A acusação: todos na biblioteca. Raul conta a solução, Rafael contesta e o jogador
+// A acusação: todos na biblioteca. Gaspar conta a solução, Rafael contesta e o jogador
 // responde com a prova certa do caderno. Certo: ele recua até a estante. Errado: ele avança
 // e a sala duvida; depois de algumas falhas, uma testemunha salva a acusação (nunca há derrota).
 // Usa a caixa e a câmera de conversa.js. Os textos ficam em cases/*.acusacao.js.
@@ -10,7 +10,7 @@ const PASSO = 1 / A.rodadas.length; // quanto Rafael recua por contestação ven
 
 function corpoDe(id) { return id === 'tonico' ? tonico : people[id]; }
 function poeEm(id, [x, z]) { corpoDe(id).position.set(x, 0, z); if (id !== 'tonico') moveCollider(id, x, z); }
-/** Na acusação, quem fala encara Raul e todos os outros encaram Rafael. */
+/** Na acusação, quem fala encara Gaspar e todos os outros encaram Rafael. */
 function olhaNaAcusacao(id) {
   const p = corpoDe(id).position, alvo = id === A.acusado || (cv && cv.sid === id) ? player : people[A.acusado].position;
   return Math.atan2(alvo.x - p.x, alvo.z - p.z);
@@ -24,7 +24,7 @@ function startAccusation() {
   setTimeout(() => {
     fadeT = 0; fadeTo = null; // se a acusação veio no meio de uma troca de lugar
     for (const id in A.lugares) poeEm(id, A.lugares[id]);
-    Object.assign(player, A.raul, { pitch: -0.05 });
+    Object.assign(player, A.detetive, { pitch: -0.05 });
     state.mode = 'conversa'; state.tonicoMoved = true;
     cv = { sid: A.acusado, dados: C.conversas[A.acusado], fila: [], ops: [], pose: 'calmo', texto: '', letras: 0 }; trocaQuem(A.acusado);
     $('fade').style.opacity = 0; show('conversa');
@@ -96,9 +96,9 @@ function accuseTick(dt) {
     return;
   }
   if (a.fuga || a.rodada < 0) return;
-  // a posição de Rafael é o placar: 1 = encurralado na estante, -1 = cara a cara com Raul
+  // a posição de Rafael é o placar: 1 = encurralado na estante, -1 = cara a cara com Gaspar
   a.lado += (a.alvoLado - a.lado) * Math.min(1, dt * 1.6);
   const [x0, z0] = A.lugares[A.acusado], [x1, z1] = a.lado >= 0 ? A.recuo : A.avanco, k = Math.abs(a.lado);
   people[A.acusado].position.set(lerp(x0, x1, k), 0, lerp(z0, z1, k));
-  const perto = Math.max(0, a.lado); player.x = lerp(A.raul.x, A.raulPerto.x, perto); player.z = lerp(A.raul.z, A.raulPerto.z, perto);
+  const perto = Math.max(0, a.lado); player.x = lerp(A.detetive.x, A.detetivePerto.x, perto); player.z = lerp(A.detetive.z, A.detetivePerto.z, perto);
 }

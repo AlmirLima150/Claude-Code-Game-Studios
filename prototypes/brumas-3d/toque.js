@@ -69,7 +69,6 @@ function telaCheia() {
 /** Troca os textos fixos que falam de teclas e mouse. */
 function rotulosDeToque() {
   for (const b of document.querySelectorAll('#ui button')) for (const n of b.childNodes) if (n.nodeType === 3) n.data = semTeclas(n.data).replace(/ \($/, '');
-  document.querySelector('#solve .nota').textContent = 'Toque numa lacuna e escolha uma ficha do caderno. Cada bloco certo arranca um pedaço da máscara.';
   $('exAjuda').textContent = 'Arraste para girar · dois dedos aproximam · toque nos pontos âmbar';
   $('ctl').innerHTML = [['Lado esquerdo', 'arraste para andar; bem longe, corre'], ['Lado direito', 'arraste para olhar em volta'], ['Toque curto', 'examinar e falar'], ['Na pista', 'um dedo gira, dois aproximam']].map(([a, b]) => `<b>${a}</b><span>${b}</span>`).join('');
 }

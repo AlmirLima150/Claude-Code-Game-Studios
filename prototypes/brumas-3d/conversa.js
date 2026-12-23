@@ -46,10 +46,10 @@ function proxLinha() {
   }
   const troca = /^@(\w+) (.*)$/.exec(l); if (troca) { trocaQuem(troca[1]); l = troca[2]; }
   let texto = l, tipo = 'fala'; const g = /^\*(\w+)\*(:?)\s*(.*)$/.exec(l); // "*pose* gesto narrado" ou "*pose*: fala dita com a pose"
-  if (g) { cv.pose = g[1]; texto = g[3]; if (!g[2]) tipo = 'gesto'; } else if (l.startsWith('> ')) { tipo = 'raul'; texto = l.slice(2); }
+  if (g) { cv.pose = g[1]; texto = g[3]; if (!g[2]) tipo = 'gesto'; } else if (l.startsWith('> ')) { tipo = 'detetive'; texto = l.slice(2); }
   cv.tipo = tipo; cv.texto = tipo === 'gesto' ? texto : `"${texto.replace(/"([^"]*)"/g, '‘$1’')}"`; cv.letras = 0;
-  $('cvQuem').className = tipo === 'raul' ? 'raul' : '';
-  $('cvQuem').innerHTML = tipo === 'raul' ? 'Raul Viana' : `${esc(cv.quem)} <span>· ${esc(cv.papel)}</span>`;
+  $('cvQuem').className = tipo === 'detetive' ? 'detetive' : '';
+  $('cvQuem').innerHTML = tipo === 'detetive' ? 'Gaspar Nogueira' : `${esc(cv.quem)} <span>· ${esc(cv.papel)}</span>`;
   $('cvFala').className = tipo === 'gesto' ? 'gesto' : ''; $('cvFala').textContent = '';
   if (!cv.fila.length && cv.notaFinal) { $('cvNota').textContent = cv.notaFinal; cv.notaFinal = ''; }
   $('cvMais').textContent = TOQUE ? 'Toque para continuar' : 'E, Enter ou clique para continuar';
@@ -97,6 +97,12 @@ function mostraPista(id) {
   cv.nada = ((cvVisto[sid + ':nada'] || 0) + 1); cvVisto[sid + ':nada'] = cv.nada;
   fala([abre, ...dados.nada[(cv.nada - 1) % dados.nada.length]], menuPrincipal);
 }
+/** Um depoimento do caderno, ouvido outra vez sem ir até a pessoa. */
+function reouve(id) {
+  const t = talkById[id], s = susById[t.suspect];
+  openBox(s.name, t.lines.map(l => `<p>${esc(l)}</p>`).join(''), []); state.box = { volta: true };
+  $('boxMore').textContent = TOQUE ? 'Toque para voltar ao caderno' : 'E, Enter ou clique para voltar ao caderno';
+}
 function despede() { fala([cv.dados.tchau], fechaConversa); }
 function fechaConversa() {
   if (!cv) return; const pend = cv.pendente; cv = null; state.mode = null;
@@ -126,6 +132,6 @@ function conversaTick(dt) {
   player.yaw += d * Math.min(1, dt * 5); player.pitch += (Math.atan2(alt - EYE, dist) - (TOQUE ? 0.07 : 0) - player.pitch) * Math.min(1, dt * 5); // no celular a caixa ocupa mais: o rosto sobe
   if (!cv.ops.length && cv.letras < cv.texto.length) {
     const antes = Math.floor(cv.letras); cv.letras = Math.min(cv.texto.length, cv.letras + dt * tune.talkSpeed); const agora = Math.floor(cv.letras);
-    if (agora > antes) { $('cvFala').textContent = cv.texto.slice(0, agora); if (cv.tipo !== 'gesto' && Math.floor(agora / 3) > Math.floor(antes / 3)) SFX.voz(cv.tipo === 'raul' ? 108 : cv.dados.voz); }
+    if (agora > antes) { $('cvFala').textContent = cv.texto.slice(0, agora); if (cv.tipo !== 'gesto' && Math.floor(agora / 3) > Math.floor(antes / 3)) SFX.voz(cv.tipo === 'detetive' ? 108 : cv.dados.voz); }
   }
 }
