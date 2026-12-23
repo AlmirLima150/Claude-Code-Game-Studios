@@ -97,6 +97,12 @@ function mostraPista(id) {
   cv.nada = ((cvVisto[sid + ':nada'] || 0) + 1); cvVisto[sid + ':nada'] = cv.nada;
   fala([abre, ...dados.nada[(cv.nada - 1) % dados.nada.length]], menuPrincipal);
 }
+/** Um depoimento do caderno, ouvido outra vez sem ir até a pessoa. */
+function reouve(id) {
+  const t = talkById[id], s = susById[t.suspect];
+  openBox(s.name, t.lines.map(l => `<p>${esc(l)}</p>`).join(''), []); state.box = { volta: true };
+  $('boxMore').textContent = TOQUE ? 'Toque para voltar ao caderno' : 'E, Enter ou clique para voltar ao caderno';
+}
 function despede() { fala([cv.dados.tchau], fechaConversa); }
 function fechaConversa() {
   if (!cv) return; const pend = cv.pendente; cv = null; state.mode = null;

@@ -37,10 +37,10 @@ Biblioteca (início, com o corpo) · Vestíbulo · Sala de jantar · Escritório
 - Com 13 pistas a luz cai: velas nos cômodos, vela na mão, a estante "respira", Vicente esconde garrafas, Rafael some do vestíbulo e reaparece no corredor, a capa pinga de novo e há uma carta meio queimada na lareira dele
 - O "fantasma" aparece de relance: na janela da sala de jantar num relâmpago, e como uma capa que farfalha na adega enquanto a vela apaga
 - A adega abre pelo jardim (Vicente a deixa só no trinco) e a passagem liga a biblioteca à adega: o caminho do assassino se percorre a pé, nos dois sentidos
-- Montar a solução em lacunas; com os 4 blocos certos, todos se reúnem na biblioteca e Gaspar acusa em voz alta; Rafael contesta cinco vezes e o jogador escolhe a prova que responde. Prova certa: ele recua até a estante. Prova errada: ele avança e a sala duvida, e na segunda falha uma testemunha salva a acusação. No fim a luz some, ele tenta fugir pela passagem e Tonico fecha o caminho; a máscara cai e a noite é recontada
+- Resolver o caso (`solucao.js`): quatro partes com duas perguntas cada, abertas conforme as pistas do caderno. Provisório: o Almir pediu outra mecânica ("a questão não é deixar a parte de completar as frases mais facil e sim um mecanica que funcione!", 2026-12-23) e está escolhendo entre três. Com as 4 partes prontas, todos se reúnem na biblioteca e Gaspar acusa em voz alta; Rafael contesta cinco vezes e o jogador escolhe a prova que responde. Prova certa: ele recua até a estante. Prova errada: ele avança e a sala duvida, e na segunda falha uma testemunha salva a acusação. No fim a luz some, ele tenta fugir pela passagem e Tonico fecha o caminho; a máscara cai e a noite é recontada
 
 ## Goal & fail state
-- Vitória: os 4 blocos da solução confirmados
+- Vitória: as 4 partes do caso resolvidas e a acusação feita
 - Sem derrota; dicas em 3 níveis; na acusação, Tonico dá uma dica por contestação
 
 ## Features
@@ -60,6 +60,8 @@ Biblioteca (início, com o corpo) · Vestíbulo · Sala de jantar · Escritório
 - [x] Acusação com cinco contestações de Rafael, textos em cases/pousada-das-brumas.acusacao.js
 - [x] Celular e tablet: andar com o polegar esquerdo, olhar com o direito, toque curto examina, dois dedos aproximam a pista; em pé, o jogo se desenha deitado
 - [x] A imagem perde pontos sozinha quando o aparelho engasga (minFps em config.js)
+- [x] Caderno com foto de cada pista; clicar abre a pista de novo na mão ou repete o depoimento (Almir, 2026-12-23). Fotos em `assets/fotos.js`, geradas por `blender/fotos_das_pistas.js`
+- [ ] Mecânica nova para montar a solução
 - [ ] Suspeitos que andam pela casa
 
 ## Out of scope

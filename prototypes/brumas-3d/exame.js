@@ -365,7 +365,7 @@ function pintaExame(ultimo = -1) {
   if (ok && e.def.fim) h += `<p class="agora">${esc(e.def.fim)}</p>`;
   $('exTexto').innerHTML = h; $('exTexto').scrollTop = 1e5;
   $('exNota').textContent = ok && e.novo ? 'Anotado no caderno: ' + clueById[e.id].name : '';
-  $('exSair').textContent = semTeclas(ok ? 'Guardar (E)' : 'Largar (Esc)'); $('exSair').classList.toggle('here', ok);
+  $('exSair').textContent = semTeclas(e.volta ? 'Voltar ao caderno (E)' : ok ? 'Guardar (E)' : 'Largar (Esc)'); $('exSair').classList.toggle('here', ok);
 }
 /** O detalhe i está virado para a câmera, liberado e ainda não visto? */
 function exVisivel(i) {
@@ -398,6 +398,7 @@ function fechaExame() {
   }); exPivot.clear();
   show('exame', false); show('bottom'); show('cross'); if (state.partnerT > 0) show('partner'); canvas.style.cursor = ''; SFX.page();
   if (e.pendente) { if (e.id === 'passagem') { state.passageOpen = 0.001; SFX.creak(); } afterFind(); }
+  if (e.volta) { voltaAoCaderno(); return; }
   if (scene === 'play') lockMouse(); refreshLockTip();
 }
 function exameTick(dt) {

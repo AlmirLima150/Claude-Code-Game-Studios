@@ -7,7 +7,7 @@ const SALVO = `brumas3d:${C.id}`, AJUSTES = 'brumas3d:ajustes', SALVO_VERSAO = 1
 const podeSalvar = params.get('scene') !== 'play'; // o atalho de teste não mexe no caso de ninguém
 let salvoEm = 0, salvoMarca = '', salvoMiudezas = 0, salvaFalhou = false;
 const marcaDoCaso = () => `${state.found.length}/${state.act}/${state.solved.size}`; // mudou: salva e avisa
-const miudezas = () => cvFeitas.size + cvMostradas.size + state.visited.size;         // mudou: salva calado
+const miudezas = () => cvFeitas.size + cvMostradas.size + state.visited.size + Object.keys(state.slots).length + Object.values(state.erradas).flat().length;         // mudou: salva calado
 
 function guarda(chave, valor) { try { localStorage.setItem(chave, JSON.stringify(valor)); return true; } catch (e) { return false; } }
 /** Lê uma chave; navegador sem armazenamento ou dado estragado contam como "nada salvo". */
@@ -17,9 +17,9 @@ function leSalvo() { const s = podeSalvar && leGuardado(SALVO); return s && s.v 
 
 /** Um retrato do caso só com dados simples. */
 function retratoDoCaso() {
-  const { t, found, act, slots, status, pins, lastFind, hintLevel, hintKey, tab, blocksMsg, tonicoBrave, ghost1, ghost2 } = state;
+  const { t, found, act, slots, status, pins, lastFind, hintLevel, hintKey, tab, erradas, viuPerguntas, avisadas, acusou, tonicoBrave, ghost1, ghost2 } = state;
   return {
-    v: SALVO_VERSAO, quando: Date.now(), seed, t, found, act, slots, status, pins, lastFind, hintLevel, hintKey, tab, blocksMsg, tonicoBrave, ghost1, ghost2,
+    v: SALVO_VERSAO, quando: Date.now(), seed, t, found, act, slots, status, pins, lastFind, hintLevel, hintKey, tab, erradas, viuPerguntas, avisadas, acusou, tonicoBrave, ghost1, ghost2,
     solved: [...state.solved], seenRooms: [...state.seenRooms], visited: [...state.visited],
     exVistos: Object.fromEntries(Object.entries(exVistos).map(([id, s]) => [id, [...s]])),
     cvFeitas: [...cvFeitas], cvMostradas: [...cvMostradas], cvVisto: { ...cvVisto },
@@ -46,9 +46,10 @@ function salvaTick() {
 function restaura(s) {
   reset(); zeraExames(); cvFeitas.clear(); cvMostradas.clear(); for (const k in cvVisto) delete cvVisto[k];
   const conhece = id => !!(clueById[id] || talkById[id]);
-  for (const k of ['t', 'act', 'slots', 'status', 'lastFind', 'hintLevel', 'hintKey', 'tab', 'blocksMsg', 'tonicoBrave', 'ghost1', 'ghost2']) if (s[k] !== undefined) state[k] = s[k];
+  for (const k of ['t', 'act', 'slots', 'status', 'lastFind', 'hintLevel', 'hintKey', 'tab', 'erradas', 'viuPerguntas', 'avisadas', 'acusou', 'tonicoBrave', 'ghost1', 'ghost2']) if (s[k] !== undefined) state[k] = s[k];
   state.found = s.found.filter(conhece); state.pins = (s.pins || []).filter(conhece);
   state.solved = new Set(s.solved); state.seenRooms = new Set(s.seenRooms); state.visited = new Set(s.visited);
+  arrumaRespostas(); // casos salvos antes da versão 0.6 guardavam lacunas
   if (s.seed) seed = s.seed;
   for (const id in s.exVistos) if (clueById[id]) exVistos[id] = new Set(s.exVistos[id]);
   s.cvFeitas.forEach(id => cvFeitas.add(id)); s.cvMostradas.forEach(id => cvMostradas.add(id)); Object.assign(cvVisto, s.cvVisto);
@@ -60,7 +61,7 @@ function restaura(s) {
 function continuaCaso() {
   const s = leSalvo(); if (!s) { mostraIntro(); return; }
   restaura(s); startGame(C.partnerVolta); events.push({ type: 'continue' });
-  if (state.solved.size === C.blocks.length) { finish(); return; } // fechou a página durante a acusação
+  if (state.acusou) { finish(); return; } // fechou a página durante a acusação
   if (state.act === 1 && state.found.length >= C.blackoutAt) blackout(); // fechou entre a pista e o apagão
 }
 

@@ -246,16 +246,60 @@ window.CASE = {
     carta_queimada: 'Fantasma não precisa queimar papel... precisa?',
   },
 
-  // A solução: blocos de lacunas. Um bloco só confirma com todas as lacunas certas.
+  // As perguntas do caso (solucao.js). Cada bloco tem duas, uma depois da outra, e vira uma frase pronta.
+  // Uma opção só aparece com uma pista de "de" no caderno; "certa" responde; "n" é o que Tonico diz
+  // quando a escolha não serve (cutuca, nunca entrega). "por" ordena a tela: quem matou fica por último.
   blocks: [
-    { id: 'quem', title: 'Quem e por quê',
-      parts: ['', { slot: 'q1', answer: ['suspect:rafael'] }, ' matou Augusto porque ', { slot: 'q2', answer: ['card:mataborrao', 'card:carta_queimada'] }, '.'] },
-    { id: 'como', title: 'Como',
-      parts: ['O veneno foi posto no ', { slot: 'c1', answer: ['card:decantador'] }, ', e a chance veio com: ', { slot: 'c2', answer: ['card:bandeja', 'card:pedidos'] }, '.'] },
-    { id: 'quarto', title: 'O quarto trancado',
-      parts: ['Depois da morte, o assassino entrou pela ', { slot: 't1', answer: ['card:passagem'] }, ' e parou o relógio em 23h20 para imitar a ', { slot: 't2', answer: ['card:lenda'] }, '.'] },
-    { id: 'fantasma', title: 'O fantasma',
-      parts: ['O "Coronel de Capa" visto às 23h15 era ', { slot: 'f1', answer: ['suspect:rafael'] }, ' usando a ', { slot: 'f2', answer: ['card:capa', 'card:chapeu', 'card:capa2'] }, '.'] },
+    { id: 'quem', por: 4, title: 'Quem matou, e por quê?', verdade: 'Rafael Torres matou Augusto para esconder que as escrituras eram falsas.', depoisDosOutros: true, precisa: 'passagem',
+      perguntas: [
+        { slot: 'q2', p: 'Por que Augusto tinha de morrer nesta noite?', ops: [
+          { t: 'Para esconder que as escrituras eram falsas', de: ['mataborrao', 'carta_queimada'], certa: true },
+          { t: 'Pela herança da pousada', de: ['testamento'], n: 'Herança demora anos no papel, Gaspar. Por que a pressa? Por que HOJE?' },
+          { t: 'Para não pagar uma dívida a ele', de: ['promissoria'], n: 'Essa dívida já venceu faz três meses. O que é que ia acontecer amanhã cedo?' },
+          { t: 'Para conseguir pagar um agiota', de: ['cobrancas'], n: 'Matar o tio não paga conta até amanhã. O que Augusto ia fazer amanhã cedo?' },
+          { t: 'Para testar a ideia de um livro', de: ['enredo'], n: 'Escritora mata no papel, Gaspar. No papel!' } ] },
+        { slot: 'q1', p: 'Quem matou Augusto?', ops: [
+          { t: 'Clarice Brandão', quem: 'clarice', n: 'Não fecha. Onde ela estava às 23h15, quando o Coronel cruzou o jardim?' },
+          { t: 'Dr. Otávio Leme', quem: 'otavio', n: 'Não fecha. Às 23h15 o Coronel estava no jardim. E o doutor, estava onde?' },
+          { t: 'Vicente', quem: 'vicente', n: 'O Vicente? Descendo escada em caracol, com aquele joelho?' },
+          { t: 'Marina Sales', quem: 'marina', n: 'Mas foi ela que VIU o Coronel lá fora, Gaspar. Não dá pra estar nos dois lugares.' },
+          { t: 'Rafael Torres', quem: 'rafael', certa: true } ] } ] },
+    { id: 'como', por: 3, title: 'Como Augusto foi envenenado?', verdade: 'O veneno foi posto no decantador de conhaque, enquanto a bandeja esperava sozinha na copa.',
+      perguntas: [
+        { slot: 'c1', p: 'Onde o assassino pôs o veneno?', ops: [
+          { t: 'No decantador, a garrafa do conhaque', de: ['decantador'], certa: true },
+          { t: 'Direto na taça', de: ['taca'], n: 'Se fosse só na taça, a garrafa estava limpa. Ela estava limpa?' },
+          { t: 'No sedativo do médico', de: ['sedativo'], n: 'O rótulo diz dose leve. E o amargo estava em outro lugar, não estava?' },
+          { t: 'No vinho do jantar', de: ['toalha'], n: 'Esse vinho foi parar na toalha, Gaspar. Ninguém bebeu.' } ] },
+        { slot: 'c2', p: 'Quando ele teve a chance de fazer isso?', ops: [
+          { t: 'Enquanto a bandeja esperava sozinha na copa', de: ['bandeja', 'pedidos', 'dep_clarice2'], certa: true },
+          { t: 'Durante a briga no jantar', de: ['toalha'], n: 'No jantar era vinho. O veneno estava no conhaque!' },
+          { t: 'Às 22h, junto com o sedativo', de: ['sedativo', 'dep_otavio'], n: 'Às dez o conhaque ainda nem tinha chegado na biblioteca. Por onde ele passou antes?' },
+          { t: 'Depois das 23h, durante o jogo de cartas', de: ['cartas'], n: 'Às 23h05 já teve o baque, Gaspar. Tem que ser antes!' } ] } ] },
+    { id: 'quarto', por: 2, title: 'Como entraram no quarto trancado?', verdade: 'Entraram por uma escada escondida que vem da adega e pararam o relógio em 23h20, para a culpa cair na lenda.',
+      perguntas: [
+        { slot: 't1', p: 'Por onde entraram na biblioteca depois da morte?', ops: [
+          { t: 'Por uma escada escondida que vem da adega', de: ['passagem', 'escada_adega'], certa: true },
+          { t: 'Pela porta', de: ['porta'], n: 'A chave estava do lado de dentro. Por ali ninguém entrou antes do Vicente.' },
+          { t: 'Pela janela', de: ['janela'], n: 'Trancada e sequinha. Com essa chuva, ia molhar tudo.' },
+          { t: 'Atravessando a parede, como fantasma', de: ['lenda'], n: 'É o que eu digo desde o começo! Não? Tá bom. Não.' } ] },
+        { slot: 't2', p: 'Por que o relógio está parado em 23h20?', ops: [
+          { t: 'Alguém parou os ponteiros para imitar a lenda', de: ['lenda'], certa: true },
+          { t: 'Foi a hora em que Augusto morreu', de: ['relogio'], n: 'Você girou esse ponteiro com um dedo. Isso aí não prova hora nenhuma.' },
+          { t: 'O relógio caiu junto com o baque', de: ['dep_vicente'], n: 'O baque foi às 23h05. O relógio diz 23h20. Ele caiu atrasado?' },
+          { t: 'Para culpar quem estava jogando cartas', de: ['cartas'], n: 'Das 23h às 23h40 um vigiava o outro. Isso é álibi, não é culpa.' } ] } ] },
+    { id: 'fantasma', por: 1, title: 'Quem era o Coronel de Capa?', verdade: 'O Coronel era gente de verdade: saiu na chuva com a capa e deixou cheiro de colônia no chapéu.',
+      perguntas: [
+        { slot: 'f1', p: 'O que mostra que o Coronel era gente, e não fantasma?', ops: [
+          { t: 'A capa dele está encharcada de chuva', de: ['capa', 'capa2'], certa: true },
+          { t: 'O jornal conta a história dele', de: ['lenda'], n: 'Isso me dá MAIS medo, Gaspar! Me mostra uma coisa que fantasma não faz!' },
+          { t: 'O relógio parou bem na hora dele', de: ['relogio'], n: 'Isso é coisa de fantasma! Eu quero uma coisa que só gente faz.' },
+          { t: 'A porta estava trancada por dentro', de: ['porta'], n: 'Porta trancada é o que fantasma mais gosta! Me mostra uma coisa de gente.' } ] },
+        { slot: 'f2', p: 'Que marca pode dizer quem usou a roupa do Coronel?', ops: [
+          { t: 'O cheiro de colônia no chapéu', de: ['chapeu', 'colonia'], certa: true },
+          { t: 'A água pingando da capa', de: ['capa', 'capa2'], n: 'Chuva molha todo mundo igual. O que só UMA pessoa deixaria ali?' },
+          { t: 'As pegadas borradas na porta do jardim', de: ['portajardim'], n: 'Estão borradas, já passou todo mundo por cima. O que ficou na ROUPA?' },
+          { t: 'O retrato dele no jornal', de: ['lenda'], n: 'Esse aí morreu em 1890, Gaspar. Quem usou a roupa HOJE?' } ] } ] },
   ],
 
   // O reconto final: cada passo com as pistas que o provam.
