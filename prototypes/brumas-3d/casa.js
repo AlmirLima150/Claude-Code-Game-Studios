@@ -64,8 +64,13 @@ const reflexo = (() => {
 // ---- luz ambiente medida no Blender, para pessoas, portas e pistas ----------------------------
 // Uma grade de pontos a cada meio metro guarda a luz que chega dos seis lados; o shader lê a do
 // lugar onde a peça está. O cenário fixo não usa isto: tem a própria luz assada (lightMap).
+/** No celular a luz assada grande é reduzida a 1024: cabe na memória e quase não se nota. */
+function menor(im) {
+  if (im.width <= 1024) return im;
+  const c = document.createElement('canvas'); c.width = c.height = 1024; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, 1024, 1024); return c;
+}
 const bytes = (b64) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
-function texDados(mime, b64, o) { const t = new THREE.Texture(); const im = new Image(); im.onload = () => { t.image = im; t.needsUpdate = true; prontas++; }; esperadas++; im.src = `data:${mime};base64,${b64}`; return Object.assign(t, { colorSpace: THREE.SRGBColorSpace, generateMipmaps: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }, o); }
+function texDados(mime, b64, o) { const t = new THREE.Texture(); const im = new Image(); im.onload = () => { t.image = TOQUE ? menor(im) : im; t.needsUpdate = true; prontas++; }; esperadas++; im.src = `data:${mime};base64,${b64}`; return Object.assign(t, { colorSpace: THREE.SRGBColorSpace, generateMipmaps: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }, o); }
 let esperadas = 0, prontas = 0;
 const sondas = { 1: null, 2: null };
 for (const a in CENARIO.sondas) sondas[a] = { t: texDados('image/png', CENARIO.sondas[a][1], { flipY: false }), faixa: CENARIO.sondas[a][0] };

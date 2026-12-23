@@ -37,11 +37,11 @@ Biblioteca (início, com o corpo) · Vestíbulo · Sala de jantar · Escritório
 - Com 13 pistas a luz cai: velas nos cômodos, vela na mão, a estante "respira", Vicente esconde garrafas, Rafael some do vestíbulo e reaparece no corredor, a capa pinga de novo e há uma carta meio queimada na lareira dele
 - O "fantasma" aparece de relance: na janela da sala de jantar num relâmpago, e como uma capa que farfalha na adega enquanto a vela apaga
 - A adega abre pelo jardim (Vicente a deixa só no trinco) e a passagem liga a biblioteca à adega: o caminho do assassino se percorre a pé, nos dois sentidos
-- Montar a solução em lacunas; com os 4 blocos certos, todos se reúnem na biblioteca e Raul acusa em voz alta, Rafael recua até a estante; depois a máscara cai e a noite é recontada
+- Montar a solução em lacunas; com os 4 blocos certos, todos se reúnem na biblioteca e Raul acusa em voz alta; Rafael contesta cinco vezes e o jogador escolhe a prova que responde. Prova certa: ele recua até a estante. Prova errada: ele avança e a sala duvida, e na segunda falha uma testemunha salva a acusação. No fim a luz some, ele tenta fugir pela passagem e Tonico fecha o caminho; a máscara cai e a noite é recontada
 
 ## Goal & fail state
 - Vitória: os 4 blocos da solução confirmados
-- Sem derrota; dicas em 3 níveis
+- Sem derrota; dicas em 3 níveis; na acusação, Tonico dá uma dica por contestação
 
 ## Features
 - [x] Casa 3D andável com colisão, portas e cômodos trancados por progresso
@@ -56,6 +56,10 @@ Biblioteca (início, com o corpo) · Vestíbulo · Sala de jantar · Escritório
 - [x] Conversas com escolha, reação a pistas mostradas e meia-luz no rosto (Almir, 2026-12-22)
 - [x] Casa, jardim, adega e pessoas refeitos no Blender com luz assada nos dois atos (Almir, 2026-12-22: "chama o time de design e melhore o visual todo do jogo")
 - [x] Abertura com a fachada em 3D, diálogo, caderno, planta, solução e cartaz final redesenhados
+- [x] Caso salvo sozinho no navegador, com "Continuar" na abertura (Almir, 2026-12-23: "então quero o save, vamos trabalhar na acusação e depois fazer rodar no celular")
+- [x] Acusação com cinco contestações de Rafael, textos em cases/pousada-das-brumas.acusacao.js
+- [x] Celular e tablet: andar com o polegar esquerdo, olhar com o direito, toque curto examina, dois dedos aproximam a pista; em pé, o jogo se desenha deitado
+- [x] A imagem perde pontos sozinha quando o aparelho engasga (minFps em config.js)
 - [ ] Suspeitos que andam pela casa
 
 ## Out of scope

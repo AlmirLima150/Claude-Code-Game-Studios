@@ -15,6 +15,7 @@ window.CASE = {
     'Os empregados juram que foi o Coronel de Capa, o fantasma da casa.',
   ],
   partnerIntro: 'Foi o Coronel de Capa, eu te disse! Raul, vamos embora daqui antes que ele volte!',
+  partnerVolta: 'Achei que você tinha fugido, Raul. Eu não fugi. Eu só... esperei bem longe da estante. Onde a gente estava?',
 
   rooms: [
     { id: 'biblioteca', name: 'Biblioteca', unlock: 0 },

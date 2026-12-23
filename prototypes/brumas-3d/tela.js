@@ -3,7 +3,7 @@
 // um halo e a cor final é puxada para azul nas sombras e âmbar nas luzes, com vinheta e grão.
 'use strict';
 const tela = (() => {
-  const meio = { type: THREE.HalfFloatType }, cena = new THREE.WebGLRenderTarget(4, 4, { ...meio, samples: CHEAP ? 0 : 4 });
+  const meio = { type: THREE.HalfFloatType }, cena = new THREE.WebGLRenderTarget(4, 4, { ...meio, samples: CHEAP ? 0 : TOQUE ? 2 : 4 });
   const a = new THREE.WebGLRenderTarget(4, 4, { ...meio, depthBuffer: false }), b = a.clone(), c = a.clone(), d = a.clone();
   const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)), s = new THREE.Scene(); q.frustumCulled = false; s.add(q);
   const vs = 'varying vec2 v; void main(){ v = uv; gl_Position = vec4(position.xy, 0., 1.); }';
