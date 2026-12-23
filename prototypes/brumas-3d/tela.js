@@ -35,3 +35,9 @@ const tela = (() => {
     },
   };
 })();
+
+/** Marca de que lado um texto com rolagem está cortado, para o CSS esmaecer a borda. */
+function marcaCorte(el) {
+  requestAnimationFrame(() => aplicaCorte(el)); aplicaCorte(el);
+}
+function aplicaCorte(el) { el.classList.toggle('acima', el.scrollTop > 4); el.classList.toggle('abaixo', el.scrollHeight - el.scrollTop - el.clientHeight > 4); }

@@ -75,7 +75,7 @@ function menuPrincipal() {
   if (state.found.some(id => clueById[id])) ops.push({ rotulo: 'Mostrar uma pista...', faz: () => menuPistas() });
   const ouvidas = C.talks.filter(t => t.suspect === sid && isFound(t.id)).map(t => ({ p: dados.falas[t.id].p, l: dados.falas[t.id].l })).concat(papo.filter(p => cvFeitas.has(p.id)));
   if (ouvidas.length) ops.push({ rotulo: 'Voltar a um assunto...', cls: 'feita', faz: () => menuRepete(ouvidas) });
-  ops.push({ rotulo: semTeclas('Encerrar a conversa (Esc)'), cls: 'feita', faz: despede });
+  ops.push({ rotulo: semTeclas('Encerrar a conversa (Esc)'), cls: 'feita fim', faz: despede });
   opcoes(ops);
 }
 function menuRepete(lista) { opcoes(lista.map(q => ({ rotulo: q.p, faz: () => fala(['> ' + q.p, ...q.l], menuPrincipal) })).concat({ rotulo: 'Voltar', cls: 'feita', faz: menuPrincipal })); }

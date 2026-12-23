@@ -363,7 +363,7 @@ function pintaExame(ultimo = -1) {
   let h = `<p class="intro">${esc(e.def.intro)}</p>`;
   for (const i of e.vistos) h += `<p class="${i === ultimo ? 'agora' : ''}">${esc(e.def.d[i].t)}</p>`;
   if (ok && e.def.fim) h += `<p class="agora">${esc(e.def.fim)}</p>`;
-  $('exTexto').innerHTML = h; $('exTexto').scrollTop = 1e5;
+  $('exTexto').innerHTML = h; $('exTexto').onscroll = () => marcaCorte($('exTexto')); $('exTexto').scrollTop = 1e5; marcaCorte($('exTexto'));
   $('exNota').textContent = ok && e.novo ? 'Anotado no caderno: ' + clueById[e.id].name : '';
   $('exSair').textContent = semTeclas(e.volta ? 'Voltar ao caderno (E)' : ok ? 'Guardar (E)' : e.avisou ? 'Largar mesmo assim (Esc)' : 'Largar (Esc)'); $('exSair').classList.toggle('here', ok); show('exLevar', ok);
 }

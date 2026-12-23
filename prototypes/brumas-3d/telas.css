@@ -67,6 +67,7 @@ body { font-variant-numeric: tabular-nums; }
 #cvFala.gesto { font-style: italic; color: #b3a98f; }
 #cvOpcoes { display: grid; grid-template-columns: 1fr 1fr; gap: 0 26px; margin-top: 8px; max-height: 200px; overflow: auto; }
 .op { font-family: inherit; font-size: 18px; line-height: 1.3; text-align: left; color: #ddd0b2; background: none; border: 0; border-bottom: 1px solid #ece0c41f; padding: 8px 4px 9px; cursor: pointer; }
+.op.fim { position: sticky; bottom: 0; grid-column: 1 / -1; background: #10141c; }
 .op:hover, .op:focus-visible { background: #ece0c412; color: #fff1d6; outline: none; }
 .op i { font-style: normal; color: var(--cinza); margin-right: 10px; } .op.nova, .op.nova i { color: var(--ambar); } .op.feita { color: #9a927f; }
 
@@ -77,6 +78,9 @@ body { font-variant-numeric: tabular-nums; }
 #exConta { font-size: 15px; color: var(--cinza); margin: 6px 0 4px; }
 #exTexto { flex: 1; min-height: 0; overflow: auto; font-size: var(--txt); line-height: 1.42; }
 #exTexto p { margin: 12px 0 0; }
+#exTexto.acima { -webkit-mask-image: linear-gradient(transparent, #000 34px); mask-image: linear-gradient(transparent, #000 34px); }
+#exTexto.abaixo { -webkit-mask-image: linear-gradient(#000 calc(100% - 34px), transparent); mask-image: linear-gradient(#000 calc(100% - 34px), transparent); }
+#exTexto.acima.abaixo { -webkit-mask-image: linear-gradient(transparent, #000 34px, #000 calc(100% - 34px), transparent); mask-image: linear-gradient(transparent, #000 34px, #000 calc(100% - 34px), transparent); }
 #exTexto p.intro { color: #b3a98f; font-style: italic; }
 #exTexto p.agora { color: #fff1d6; animation: surge .5s ease-out; }
 @keyframes surge { from { opacity: 0; transform: translateY(6px); } }

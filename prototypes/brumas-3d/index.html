@@ -259,6 +259,36 @@ function blackout() {
 }
 
 // ---- Dicas em 3 níveis -----------------------------------------------------------------------
+/** O que dizer quando a porta de um cômodo está fechada: o que a abre, e onde está. */
+function comoAbrir(sala) {
+  const r = roomById[sala], c = r.unlockBy && !isFound(r.unlockBy) && clueById[r.unlockBy];
+  return c ? `A ${r.name.toLowerCase()} está trancada e Vicente só abre com um bom motivo. Examine “${c.name}”, em ${roomById[c.room].name}.` : null;
+}
+/** Como chegar a uma anotação que falta (pista ou depoimento), começando pelo que ela exige. */
+function caminhoAte(id, vistos = new Set()) {
+  if (isFound(id) || vistos.has(id)) return null;
+  vistos.add(id);
+  const c = clueById[id], t = talkById[id];
+  if (t) {
+    if (t.after && !sabe(t.after)) return caminhoAte(t.after, vistos);
+    const s = susById[t.suspect], sala = salaDe(s);
+    return (!unlocked(sala) && comoAbrir(sala)) || `Há mais para ouvir. Fale com ${s.name}, em ${roomById[sala].name}.`;
+  }
+  if (!c || (c.act || 1) > state.act) return null;
+  for (const n of c.needs || []) if (!sabe(n)) return caminhoAte(n, vistos);
+  return (!unlocked(c.room) && comoAbrir(c.room)) || `Falta “${c.name}”. Procure ${c.onde || 'em ' + (c.door || roomById[c.room].name)}.`;
+}
+/** O primeiro passo que dá para dar agora rumo às ligações que faltam (e à passagem). */
+function proximoPasso() {
+  for (const l of C.ligacoes.filter(x => !ligou(x.id))) {
+    const lados = [l.a, l.b].filter(ids => !ids.some(isFound) && !(ids === l.b && l.pessoa && isFound(l.pessoa.sabe)));
+    if (l.pessoa && lados.includes(l.b)) lados.push([l.pessoa.sabe]); // o outro lado também pode vir da boca de alguém
+    for (const id of [...(l.pede || []), ...lados.flat()]) { const p = caminhoAte(id); if (p) return p; }
+  }
+  return caminhoAte('passagem');
+}
+/** Onde a pessoa está agora (no apagão, Rafael troca de lugar). */
+function salaDe(s) { const p = people[s.id].position, r = roomAt(p.x, p.z); return r && roomById[r.caseRoom] ? r.caseRoom : s.room; }
 function hint() {
   const pend = [];
   for (const r of C.rooms) {
@@ -275,7 +305,8 @@ function hint() {
   const n = state.hintLevel, title = `Dica ${n} de 3`; let body;
   if (podeAcusar()) body = 'Você já entendeu tudo. Abra O caso (Tab) e reúna todos.';
   else if (l) body = dicaDeLigacao(l, n);
-  else if (n > 1 && falta) { const c = [...falta.a, ...falta.b].map(id => clueById[id]).find(c => available(c) && !isFound(c.id)); body = n === 2 ? `Falta uma pista para esta dúvida: ${falta.q}` : `Falta “${c.name}”. Procure ${c.onde || 'em ' + (c.door || roomById[c.room].name)}.`; }
+  else if (n === 2 && falta) body = `Falta uma pista para esta dúvida: ${falta.q}`;
+  else if (n > 1 && proximoPasso()) body = proximoPasso();
   else body = pend.length ? 'Ainda há o que ver em: ' + pend.join(', ') + '. Procure o brilho âmbar.' : 'Você já viu tudo por enquanto. Algo vai mudar quando seu caderno estiver mais cheio.';
   $('hintTitle').textContent = title; $('hintText').textContent = semTeclas(body); show('hint');
   state.hintT = duracao(14); state.lastFind = state.t; events.push({ type: 'hint', level: state.hintLevel });
@@ -327,7 +358,7 @@ function renderNotes() {
       const heard = C.talks.some(t => t.suspect === s.id && isFound(t.id));
       const linked = state.found.filter(id => (entry(id).suspects || []).includes(s.id) || (talkById[id] && talkById[id].suspect === s.id));
       const st = state.status[s.id] || 'n', lbl = { n: 'Sem opinião', s: 'Suspeito', d: 'Descartado' }[st];
-      return `<div><img src="${RETRATOS[s.id]}" alt=""><div class="n">${esc(s.name)}</div><div class="ro">${esc(s.role)}. Fica em: ${esc(roomById[s.room].name)}.${heard ? '' : ' Ainda não ouvido.'}</div>
+      return `<div><img src="${RETRATOS[s.id]}" alt=""><div class="n">${esc(s.name)}</div><div class="ro">${esc(s.role)}. Fica em: ${esc(roomById[salaDe(s)].name)}${unlocked(salaDe(s)) ? '' : ' (trancada)'}.${heard ? '' : ' Ainda não ouvido.'}</div>
         <button class="tag ${st}" data-st="${s.id}">${lbl}</button>${linked.length ? `<ul>${linked.map(id => `<li>${esc(entry(id).name)}</li>`).join('')}</ul>` : '<p class="nada">Nada ligado a esta pessoa ainda.</p>'}</div>`;
     }).join('') + '</div>';
     el.querySelectorAll('[data-st]').forEach(t => t.onclick = () => {
@@ -392,7 +423,7 @@ function renderEnd() {
     h += `<div class="step">${esc(s.text)}<div class="pr">Provas: ${s.proof.map(id => isFound(id) ? `<span>${esc(entry(id).name)}</span>` : `<i>${esc(entry(id).name)} (você não chegou a ver)</i>`).join(' · ')}</div></div>`;
   });
   h += n < C.retell.length ? '<button class="btn big" id="nextStep">Continuar o reconto (Enter)</button>'
-    : `<p style="color:#a9b8ca">${esc(resumoDaAcusacao())} Caso encerrado em ${Math.round(state.t / 60)} minutos, com ${state.found.length} anotações no caderno.</p><button class="btn big" id="again">Jogar de novo (Enter)</button>`;
+    : `<p style="color:#a9b8ca">${esc(resumoDaAcusacao())} Caso encerrado em ${Math.round(state.t / 60)} minutos, com ${state.found.length} anotações no caderno.</p><button class="btn big" id="again">Jogar de novo</button>`;
   $('endText').innerHTML = semTeclas(h);
   const nb = $('nextStep'); if (nb) nb.onclick = () => { state.retellN++; SFX.page(); renderEnd(); };
   const ag = $('again'); if (ag) ag.onclick = () => location.reload();
@@ -724,10 +755,8 @@ function onKey(code) {
   if (scene === 'historia') { teclaHistoria(code); return; }
   if (scene === 'accuse') { if (code !== 'Escape') teclaConversa(code); return; }
   if (scene === 'results') {
-    const ag = $('again');
-    // recomeçar apaga o caso: o primeiro Enter só avisa
-    if (code === 'Enter' && ag && !ag.dataset.certeza) { ag.dataset.certeza = '1'; ag.textContent = 'Recomeçar do zero? Aperte Enter de novo'; mostraFim(); }
-    else if (code === 'Enter') { const b = $('nextStep') || ag; if (b) b.click(); }
+    // recomeçar apaga o caso: Enter só passa o reconto; o botão final pede clique ou toque
+    if (code === 'Enter') { const b = $('nextStep'); if (b) b.click(); else mostraFim(); }
     return;
   }
   if (code === 'KeyM') { setMuted(!muted); guardaAjustes(); if (state.panel === 'opcoes') renderOpcoes(); return; }
