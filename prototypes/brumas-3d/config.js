@@ -24,6 +24,7 @@ window.CONFIG = {
   talkSpeed: { value: 46, min: 10, max: 200, step: 2 },             // letras por segundo
   talkFov: { value: 44, min: 30, max: 70, step: 1 },                // aproximação da câmera ao conversar
   talkLight: { value: 0.16, min: 0.03, max: 1, step: 0.01 },        // quanto da luz sobra na conversa (rosto na meia-luz)
+  storyFov: { value: 58, min: 40, max: 75, step: 1 },               // aproximação da câmera na história do Tonico
   // ---- luz ----
   lanternIntensity: { value: 14, min: 0, max: 80, step: 1 },       // o lampião na mão, ato 1
   lanternAngle: { value: 0.75, min: 0.2, max: 1.2, step: 0.02 },   // abertura do facho (rad)

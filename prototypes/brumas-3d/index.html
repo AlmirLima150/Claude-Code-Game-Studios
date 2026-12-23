@@ -55,6 +55,7 @@
     <div id="exPainel" class="on"><div id="exTitulo"></div><div id="exConta"></div><div id="exTexto"></div><div id="exNota"></div><button class="btn big hidden" id="exLevar">Levar na mão (L)</button><button class="btn big" id="exSair"></button></div>
   </div>
   <div id="conversa" class="hidden on"><div id="cvQuem"></div><div id="cvFala"></div><div id="cvNota"></div><div id="cvMais"></div><div id="cvOpcoes"></div></div>
+  <div id="historia" class="hidden on"><div id="hQuem"></div><div id="hFala"></div><div id="hNota"></div><div id="hCartas"></div><div id="hBotoes"></div></div>
   <button id="naMao" class="hidden on"><small>Na sua mão</small><b id="naMaoNome"></b><span id="naMaoAjuda"></span></button>
   <div id="liga" class="hidden on"><div id="ligaFotos"></div><p id="ligaVisao"></p><p id="ligaFrase"></p><p id="ligaAbre"></p><div id="ligaMais"></div></div>
   <div id="fade"></div>
@@ -80,6 +81,7 @@
 <script src="cases/pousada-das-brumas.exames.js"></script>
 <script src="cases/pousada-das-brumas.conversas.js"></script>
 <script src="cases/pousada-das-brumas.acusacao.js"></script>
+<script src="cases/pousada-das-brumas.historia.js"></script>
 <script>
 'use strict';
 // ---- Base ------------------------------------------------------------------------------------
@@ -87,7 +89,7 @@ const params = new URLSearchParams(location.search);
 const tune = new Proxy({}, { get: (_, k) => CONFIG[k].value });
 const CHEAP = params.get('render') === 'cheap';
 const TOQUE = params.has('toque') ? params.get('toque') === '1' : matchMedia('(hover: none) and (pointer: coarse)').matches; // celular ou tablet
-const semTeclas = s => TOQUE ? s.replace(/ \((?:Enter|Esc|Tab|[A-Z])\)/g, '') : s; // tira "(E)", "(Enter)" dos rótulos
+const semTeclas = s => TOQUE ? s.replace(/ \((?:Enter|Esc|Tab|Espaço|[A-Z])\)/g, '') : s; // tira "(E)", "(Enter)" dos rótulos
 const FONT = "Spectral, Georgia, serif", CARTAZ = "'Abril Fatface', Georgia, serif";
 const clock = window.GAME_CLOCK || { now: () => performance.now() / 1000 };
 let seed;
@@ -716,6 +718,7 @@ function onKey(code) {
   if (state.panel === 'opcoes' && code === 'Escape') { closeAll(); return; }
   if (scene === 'title') { if (!state.panel && (code === 'Enter' || code === 'Space')) continuaCaso(); return; }
   if (scene === 'intro') { if (code === 'Enter' || code === 'Space') startGame(); return; }
+  if (scene === 'historia') { teclaHistoria(code); return; }
   if (scene === 'accuse') { if (code !== 'Escape') teclaConversa(code); return; }
   if (scene === 'results') {
     if (code === 'Enter') { const b = $('nextStep') || $('again'); if (b) b.click(); }
@@ -997,7 +1000,7 @@ function update(dt) {
     if (d.suspect) live = C.talks.some(t => t.suspect === d.suspect && !isFound(t.id) && (!t.after || sabe(t.after)));
     else live = d.clues.some(id => available(clueById[id]) && !isFound(id));
     g.owner.getWorldPosition(tmpV); const dist = Math.hypot(tmpV.x - player.x, tmpV.z - player.z);
-    const vis = live && scene !== 'accuse' && g.owner.visible && dist < 6.5 ? tune.glint : 0;
+    const vis = live && scene !== 'accuse' && scene !== 'historia' && g.owner.visible && dist < 6.5 ? tune.glint : 0;
     g.sprite.material.opacity = vis * (0.55 + Math.sin(state.t * 3 + g.ph) * 0.35) * Math.min(1, (6.5 - dist) / 2);
     g.sprite.position.y += 0;
   }
@@ -1057,6 +1060,7 @@ function ritmo(d) {
 function frame() {
   const now = clock.now(); const dt = Math.min(0.05, now - last); ritmo(now - last); last = now;
   if (scene === 'play') update(dt);
+  else if (scene === 'historia') { historiaTick(dt); update(dt); }
   else if (scene === 'accuse') { accuseTick(dt); update(dt); }
   else tituloTick(dt);
   render();
@@ -1080,7 +1084,7 @@ window.game = {
   get conversa() { return cv && { quem: cv.sid, fila: cv.fila.length, opcoes: cv.ops.map(o => o.rotulo) }; },
   escolhe(rotulo) { const o = cv.ops.find(o => o.rotulo === rotulo); if (o) o.faz(); return !!o; }, pulaFalas() { while (cv && !cv.ops.length && !(state.accuse && state.accuse.escuro > 0)) avancaFala(); },
   falasAteFim() { for (let i = 0; cv && i < 400; i++) { game.pulaFalas(); game.step(2, 0.05); } },
-  step(n = 1, dt = 1 / 60) { for (let i = 0; i < n; i++) { if (scene === 'accuse') accuseTick(dt); update(dt); } render(); },
+  step(n = 1, dt = 1 / 60) { for (let i = 0; i < n; i++) { if (scene === 'accuse') accuseTick(dt); if (scene === 'historia') historiaTick(dt); update(dt); } render(); },
 };
 
 </script>
@@ -1092,6 +1096,7 @@ window.game = {
 <script src="aprender.js"></script>
 <script src="opcoes.js"></script>
 <script src="acusacao.js"></script>
+<script src="historia.js"></script>
 <script src="toque.js"></script>
 <script src="salvar.js"></script>
 <script>

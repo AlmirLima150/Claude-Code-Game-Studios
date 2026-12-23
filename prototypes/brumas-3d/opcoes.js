@@ -48,6 +48,7 @@ function fechaAvisos() { fechaPartner(); fechaDica(); fechaBanner(); }
 /** A tela com botões que está na frente agora. */
 function telaDeBotoes() {
   if (state.panel) return $(state.panel); if (cv && cv.ops.length) return $('cvOpcoes');
+  if (scene === 'historia') return $('historia');
   return scene === 'title' ? $('title') : scene === 'intro' ? $('intro') : scene === 'results' ? $('end') : null;
 }
 const botoesDe = el => [...el.querySelectorAll('button:not([disabled])')].filter(b => b.offsetParent);
