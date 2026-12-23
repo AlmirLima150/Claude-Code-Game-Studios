@@ -56,7 +56,7 @@
   <div id="title" class="on">
     <h1>Brumas<br>com Máscara</h1>
     <div class="sub">O caso da Pousada das Brumas</div>
-    <div class="btns"><button class="btn big" id="bStart">Começar (Enter)</button><button class="btn big" id="bCtl">Controles</button></div>
+    <div class="btns"><button class="btn big" id="bStart" disabled>Carregando a casa…</button><button class="btn big" id="bCtl">Controles</button></div>
     <div class="ctl hidden" id="ctl"><b>WASD ou setas</b><span>andar (Shift corre)</span><b>Mouse</b><span>olhar em volta</span><b>E ou clique</b><span>examinar e falar</span><b>Arrastar</b><span>girar a pista na mão; clique nos detalhes</span><b>C, P e Tab</b><span>caderno, planta e solução</span><b>H</b><span>dica</span><b>M</b><span>som</span><b>Esc</b><span>soltar o mouse</span></div>
   </div>
   <div id="intro" class="hidden on"><div id="introText"></div><button class="btn big" id="bEntrar">Entrar na biblioteca (Enter)</button></div>
@@ -1106,6 +1106,8 @@ reset(); applyAct(); refreshHud();
 // ?scene=play pula o título (para testes)
 if (params.get('scene') === 'play') startGame();
 requestAnimationFrame(frame);
+// na internet o cenário leva alguns segundos para chegar: o botão só abre quando tudo carregou
+$('bStart').disabled = false; $('bStart').textContent = 'Começar (Enter)';
 </script>
 </body>
 </html>
