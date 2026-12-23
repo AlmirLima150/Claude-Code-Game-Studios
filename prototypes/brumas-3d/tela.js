@@ -31,7 +31,7 @@ const tela = (() => {
         const f = (de, para, x, y) => { borra.uniforms.t.value = de.texture; borra.uniforms.px.value.set(x, y); passa(borra, para); };
         const w4 = 1 / (W >> 2), h4 = 1 / (H >> 2), w8 = 1 / (W >> 3), h8 = 1 / (H >> 3); f(a, b, w4, 0); f(b, a, 0, h4); f(a, b, 0, 0); f(a, c, w8, 0); f(c, d, 0, h8); f(d, c, w8 * 2.2, 0); f(c, d, 0, h8 * 2.2);
       }
-      const u = fim.uniforms; u.halo.value = CHEAP ? 0 : tune.bloom * brilho ** 3; u.grao.value = tune.grain; u.vinheta.value = tune.vignette; u.tempo.value = state.t; renderer.toneMappingExposure = tune.exposure * brilho; passa(fim, null);
+      const u = fim.uniforms; u.halo.value = CHEAP ? 0 : tune.bloom * brilho ** 3; u.grao.value = tune.grain; u.vinheta.value = tune.vignette; u.tempo.value = state.t; renderer.toneMappingExposure = tune.exposure * opc.brilho * brilho; passa(fim, null);
     },
   };
 })();

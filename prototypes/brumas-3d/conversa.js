@@ -18,15 +18,16 @@ function poseTick(id, fig, dt) {
   fig.rotation.x += (p[0] - fig.rotation.x) * k; fig.rotation.y += (p[1] - fig.rotation.y) * k; fig.position.z += (p[2] - fig.position.z) * k;
   fig.rotation.z = nome === 'nervoso' ? Math.sin(state.t * 23) * 0.006 : fig.rotation.z * (1 - k);
 }
-function depoimentos(sid) { return C.talks.filter(t => t.suspect === sid && !isFound(t.id) && (!t.after || isFound(t.after))); }
+function depoimentos(sid) { return C.talks.filter(t => t.suspect === sid && !isFound(t.id) && (!t.after || sabe(t.after))); }
 
-function abreConversa(sid) {
+function abreConversa(sid, comPista) {
   const dados = C.conversas[sid];
   cv = { sid, dados, fila: [], ops: [], pose: 'calmo', texto: '', letras: 0, nota: '', depois: null, pendente: false };
   state.mode = 'conversa'; closeBox(); unlockMouse(); down.clear();
   trocaQuem(sid); show('conversa'); show('bottom', false); show('cross', false); show('partner', false); show('hint', false); refreshLockTip();
   const oi = cvVisto[sid] ? dados.volta : dados.oi; cvVisto[sid] = (cvVisto[sid] || 0) + 1;
   events.push({ type: 'conversa', id: sid });
+  if (comPista) { guarda1(); mostraPista(comPista); return; }
   fala(oi, menuPrincipal);
 }
 /** Quem está falando: nome, voz, cor do fio e para onde a câmera olha. */
@@ -90,6 +91,7 @@ function depoe(t) {
 /** Mostrar a pista certa abre o depoimento ligado a ela; senão, a pessoa só reage. */
 function mostraPista(id) {
   const { sid, dados } = cv; cvMostradas.add(sid + ':' + id); events.push({ type: 'mostra', sid, id });
+  const lig = ligacaoCom(sid, id); if (lig) { fala(dados.liga[lig.id], () => { fechaConversa(); liga(lig, id, lig.pessoa.sabe); }); return; }
   const t = depoimentos(sid).find(t => t.after === id); if (t) { depoe(t); return; }
   SFX.toque(); const abre = '*calmo* Você mostra: ' + clueById[id].name + '.';
   const r = dados.mostra[id] || (sid === 'tonico' && C.partner[id] && [C.partner[id]]);
@@ -118,7 +120,8 @@ function teclaConversa(code) {
 }
 function conversaTick(dt) {
   const fov = cv ? tune.talkFov : FOV;
-  if (Math.abs(camera.fov - fov) > 0.02) { camera.fov += (fov - camera.fov) * Math.min(1, dt * 5); camera.updateProjectionMatrix(); }
+  const suave = opc.menosMov ? 1 : Math.min(1, dt * 5); // com menos movimento, a câmera corta em vez de deslizar
+  if (Math.abs(camera.fov - fov) > 0.02) { camera.fov += (fov - camera.fov) * suave; camera.updateProjectionMatrix(); }
   hand.visible = !cv;
   // meia-luz: o lampião vai para o lado e metade do rosto fica na sombra (rostos só em silhueta)
   luzLado += ((cv ? 1 : 0) - luzLado) * Math.min(1, dt * 5);
@@ -129,7 +132,7 @@ function conversaTick(dt) {
   // olhar para o rosto; o rosto fica acima da caixa de texto
   const a = cv.ponto || cv.alvo.position, dx = a.x - player.x, dz = a.z - player.z, dist = Math.hypot(dx, dz) || 1, alt = cv.ponto ? cv.ponto.y : cv.sid === 'tonico' ? 0.95 : 1.33;
   let d = Math.atan2(-dx, -dz) - player.yaw; d = Math.atan2(Math.sin(d), Math.cos(d));
-  player.yaw += d * Math.min(1, dt * 5); player.pitch += (Math.atan2(alt - EYE, dist) - (TOQUE ? 0.07 : 0) - player.pitch) * Math.min(1, dt * 5); // no celular a caixa ocupa mais: o rosto sobe
+  player.yaw += d * suave; player.pitch += (Math.atan2(alt - EYE, dist) - (TOQUE ? 0.07 : 0) - player.pitch) * suave; // no celular a caixa ocupa mais: o rosto sobe
   if (!cv.ops.length && cv.letras < cv.texto.length) {
     const antes = Math.floor(cv.letras); cv.letras = Math.min(cv.texto.length, cv.letras + dt * tune.talkSpeed); const agora = Math.floor(cv.letras);
     if (agora > antes) { $('cvFala').textContent = cv.texto.slice(0, agora); if (cv.tipo !== 'gesto' && Math.floor(agora / 3) > Math.floor(antes / 3)) SFX.voz(cv.tipo === 'detetive' ? 108 : cv.dados.voz); }

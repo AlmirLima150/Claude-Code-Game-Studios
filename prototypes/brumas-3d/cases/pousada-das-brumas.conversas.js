@@ -5,6 +5,7 @@
 //   '*pose* texto'     gesto; pose = calmo, recua, inclina, nervoso ou vira
 // falas[idDoDepoimento] = { p: pergunta de Gaspar, l: linhas } troca as linhas cruas do caso.
 // papo = perguntas que não viram ficha; "depois" exige um id do caderno.
+// liga[idDaLigacao] = o que se diz quando a pista na mão explica o que a pessoa contou.
 // mostra[idDaPista] = reação ao ver aquela pista. nada = reação às outras.
 window.CASE.conversas = {
   rafael: {
@@ -51,7 +52,8 @@ window.CASE.conversas = {
     ],
     falas: {
       dep_clarice: { p: 'Soube que você discutiu com Augusto.', l: ['Discuti com ele, sim. Nesta família a gente discute. É tradição, não crime.', '> E depois?', 'Fui deitar cedo, lá pelas onze.', '*vira* Ela diz isso olhando para o telefone.'] },
-      dep_clarice2: { p: 'O telefone foi usado das 23h12 às 23h44.', l: ['*nervoso* Ela morde o lábio.', 'Tá bom. Eu estava aqui, no telefone, das onze e pouco até quase meia-noite.', 'Daqui eu ouvia o Vicente assobiando na copa o tempo todo. Insuportável.', '> Viu mais alguém esta noite?', 'Mais cedo, quando passei na copa para pegar água, o Rafael estava lá. Mexendo na bandeja.'] },
+      dep_clarice2: { p: 'O telefone foi usado das 23h12 às 23h44.', l: ['*nervoso* Ela morde o lábio.', 'Tá bom. Eu estava aqui, no telefone, das onze e pouco até quase meia-noite.', 'Daqui eu ouvia o Vicente assobiando na copa o tempo todo. Insuportável.'] },
+      dep_clarice4: { p: 'O caderno diz que você e Rafael passaram pela copa.', l: ['*inclina* Ela fecha a porta com o pé.', 'Eu fui buscar água às 22h38. E o Rafael estava lá, com a mão na bandeja.', '> Fazendo o quê?', 'Disse que procurava o gelo. O gelo fica do outro lado.', '*nervoso* Só agora ela entende o que viu.'] },
       dep_clarice3: { p: 'Para quem você ligou, Clarice?', l: ['*recua* Ela descruza os braços.', 'Um agiota. Satisfeito, detetive? Liguei para pedir mais prazo.', 'Matar meu tio não paga dívida nenhuma antes de um inventário de dois anos.'] },
     },
     mostra: {
@@ -59,7 +61,7 @@ window.CASE.conversas = {
       contrato: ['Ele nunca ia assinar isso. Meu tio desconfiava até do carteiro.'],
       mataborrao: ['*inclina* Ela lê duas vezes.', 'Falsas... Ele sabia. Ele sabia e não me contou.', '*nervoso* Os olhos dela ficam molhados. Ela disfarça.'],
       pedidos: ['Água, sim. Eu tomo água. E olha quem está na linha de cima.'],
-      bandeja: ['Estava na copa quando fui buscar água. Com o decantador em cima e o Rafael do lado.'],
+      bandeja: ['Estava na copa quando fui buscar água.', '*vira* Ela para no meio da frase.', 'Pergunte ao Vicente quem mais passou por lá. Ele anota tudo.'],
       passagem: ['*recua* Ela põe a mão na boca.', 'Os passos atrás dos livros. Não eram ratos.'],
       lenda: ['Esse recorte me dava pesadelos. Meu tio mostrava para todo hóspede, no primeiro dia.'],
     },
@@ -103,12 +105,12 @@ window.CASE.conversas = {
       { id: 'm_medo', depois: 'capa2', p: 'Está com medo?', l: ['*recua* Ela olha para a janela escura.', 'Estou tomando nota. É o que eu faço quando estou com medo.'] },
     ],
     falas: {
-      dep_marina: { p: 'O que a senhora viu esta noite?', l: ['Eu sei descrever um fantasma, detetive. E aquele estava lá fora.', '> Lá fora?', 'Às 23h15, pela janela, vi uma figura de capa e chapéu cruzando o jardim rumo à adega.', '*inclina* Ela desenha os ombros no ar.', 'Alta, ombros quadrados... e com pressa. Fantasma não tem pressa.'] },
+      dep_marina: { p: 'Alguém parou aquele relógio de propósito. O que a senhora viu?', l: ['Eu sei descrever um fantasma, detetive. E aquele estava lá fora.', '> Lá fora?', 'Às 23h15, pela janela, vi uma figura de capa e chapéu cruzando o jardim rumo à adega.', '*inclina* Ela desenha os ombros no ar.', 'Alta, ombros quadrados... e com pressa. Fantasma não tem pressa.'] },
       dep_marina2: { p: 'Seu livro novo se passa aqui. Com veneno.', l: ['*recua* Ela abraça o caderno.', 'Sim, vim escrever sobre esta casa.', 'Mas no meu livro eu ainda não sei como o assassino sai do quarto. Se soubesse, já tinha terminado.'] },
       dep_marina3: { p: 'Quem mais leu "O Veneno da Serra"?', l: ['Emprestei esse livro ontem no café a um hóspede de terno que queria "algo para ler".', 'Devolveu hoje à tarde.', '> Leu em um dia?', 'Fiquei lisonjeada. Agora fiquei com frio.'] },
     },
     mostra: {
-      capa: ['*recua* Ela dá um passo para trás.', 'É ela. É a capa que eu vi. Está pingando.'],
+      capa: ['*recua* Ela dá um passo para trás.', 'Onde o senhor achou isso?', '*vira* Ela olha para a janela, e muda de assunto.', 'Primeiro me explique aquele relógio parado, detetive. Depois eu conto uma coisa.'],
       chapeu: ['A aba era larga assim. Posso cheirar?', '*calmo* Ela fecha os olhos.', 'Madeira. Caro. Já senti isso hoje, no jantar.'],
       lenda: ['Li isso no primeiro dia. É por causa desse recorte que eu vim.', 'E não fui a única que leu com atenção.'],
       passagem: ['*inclina* Os olhos dela brilham.', 'Uma passagem! Claro! Detetive, o senhor acaba de terminar o meu livro.'],
@@ -116,6 +118,7 @@ window.CASE.conversas = {
       cartas: ['Ganhei. Trapaceei um pouco, mas ganhei.'],
       sapatos: ['Barro vermelho. Então o meu fantasma calça sapato social.'],
     },
+    liga: { l_capa: ['> A senhora viu isto?', '*recua* Ela dá um passo para trás.', 'É o que eu vi. Está pingando.', '> Fica no cabideiro da casa. Qualquer um pode vestir.', '*inclina* Ela solta o ar.', 'Então ele tinha pés. Fantasma de cabideiro. Que alívio horrível.'] },
     nada: [['Interessante. Não sei o que é, mas vou anotar.'], ['*calmo* Ela gira o lápis entre os dedos.', 'Isso não estava no meu enredo.'], ['Pergunte ao doutor. Eu só invento, ele examina.']],
   },
   vicente: {
@@ -126,7 +129,7 @@ window.CASE.conversas = {
     papo: [
       { id: 'v_augusto', p: 'Trinta anos nesta casa.', l: ['Trinta e um em março, senhor.', '*vira* Ele olha para a bandeja vazia.', 'Ainda pus o chá dele hoje. Só percebi quando a água ferveu.'] },
       { id: 'v_coronel', p: 'Acredita no Coronel?', l: ['Eu varro esta casa toda manhã, senhor. Nunca varri pegada de fantasma.', 'Mas depois das onze eu não entro na biblioteca. Isso, não.'] },
-      { id: 'v_bandeja', depois: 'dep_vicente', p: 'Quem passou pela copa enquanto a bandeja estava aqui?', l: ['Eu fechava as janelas, senhor. Mas anoto tudo no caderno de pedidos.', '*inclina* Ele aponta para a bancada.', 'O caderno não mente. Às vezes eu queria que mentisse.'] },
+      { id: 'v_bandeja', depois: 'dep_vicente', p: 'Quem passou pela copa enquanto a bandeja estava aqui?', l: ['Eu fechava as janelas, senhor. Pediam da porta, eu respondia do corredor e anotava depois, no caderno de pedidos.', '*inclina* Ele aponta para a bancada.', 'O caderno não mente. Às vezes eu queria que mentisse.'] },
       { id: 'v_rafael', p: 'O que acha do Sr. Torres?', l: ['Não me cabe achar, senhor.', '> Ache assim mesmo.', '*inclina* Ele baixa a voz.', 'Na primeira noite perguntou se a adega dava para a casa. Achei curioso, para um advogado.'] },
     ],
     falas: {

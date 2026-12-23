@@ -322,7 +322,7 @@ const telefone = inter('Telefone e registro de chamadas', 19.3, 5.2, { y: 0.8, d
 const cofre = inter('Cofre aberto', 13.2, 0.5, { data: { clues: ['testamento'] }, glintY: 0.95 }); vulto(cofre, 0.7, 0.85, 0.62);
 // copa
 const bandeja = inter('Bandeja de prata', 15.6, 11.3, { y: 0.9, data: { clues: ['bandeja'] }, glintY: 0.2 });
-const pedidos = inter('Caderno de pedidos', 16.6, 11.4, { y: 0.9, data: { clues: ['pedidos'] }, glintY: 0.2 });
+const pedidos = inter('Caderno de pedidos', 16.6, 11.4, { y: 0.9, data: { clues: ['pedidos'], idle: 'Vicente pousa a mão enluvada em cima do caderno. "É coisa da casa, senhor. Se eu soubesse que o conhaque tem a ver com a minha copa, seria diferente."' }, glintY: 0.2 });
 const samambaia = inter('Vaso de samambaia', 12.6, 15.3, { data: { clues: ['frasco'] }, glintY: 0.7 });
 const chaves = inter('Quadro de chaves', 19.9, 9.6, { y: 1.4, data: { clues: ['chaveadega'] }, glintY: 0.3 });
 const cesto = inter('Cesto embaixo da mesa', 16.3, 12.25, { data: { clues: ['garrafas'] }, glintY: 0.5 }); cesto.visible = false;
@@ -334,9 +334,9 @@ const quartosGate = addCollider(9.4, 10.6, 15.85, 16.15, {
 });
 const quartosDoorInter = inter('Porta da ala dos quartos', 10.0, 16.0, { glint: false, data: { flavor: () => unlocked('quartos') ? 'Aberta.' : quartosGate.msg() } }); vulto(quartosDoorInter, 1.2, 2.2, 0.2);
 const sapatos = inter('Sapatos secando no aquecedor', 11.55, 19.5, { data: { clues: ['sapatos'] }, glintY: 0.3 });
-const pasta = inter('Pasta de couro', 8.5, 20.6, { y: 0.74, data: { clues: ['plantas'] }, glintY: 0.2 });
+const pasta = inter('Pasta de couro', 8.5, 20.6, { y: 0.74, data: { clues: ['plantas'], idle: 'A pasta de couro de Rafael, fechada com fivela. Sem nada que ligue Rafael ao Coronel, você não tem motivo para abrir a pasta de um advogado.' }, glintY: 0.2 });
 const colonia = inter('Frasco de colônia', 9.78, 23.5, { y: 0.55, data: { clues: ['colonia'] }, glintY: 0.2 });
-const lareiraQ = inter('Lareira do quarto', 11.7, 20.9, { y: 0.06, data: { clues: ['carta_queimada'], idle: 'Uma lareira pequena, fria e limpa. Ninguém acendeu fogo aqui esta noite.' }, glintY: 0.4 }); vulto(lareiraQ, 0.35, 0.7, 0.54);
+const lareiraQ = inter('Lareira do quarto', 11.7, 20.9, { y: 0.06, data: { clues: ['carta_queimada'], idle: () => state.act === 1 ? 'Uma lareira pequena, fria e limpa. Ninguém acendeu fogo aqui esta noite.' : 'A lareira está morna, e do corredor Rafael não tira os olhos de você. "Procura alguma coisa, detetive?" Falta uma prova de que ele mentiu para você revirar as cinzas.' }, glintY: 0.4 }); vulto(lareiraQ, 0.35, 0.7, 0.54);
 const enredo = inter('Caderno de Marina', 12.5, 20.6, { y: 0.74, data: { clues: ['enredo'] }, glintY: 0.2 });
 const livro = inter('Livro na cabeceira', 13.78, 23.5, { y: 0.55, data: { clues: ['livro'] }, glintY: 0.2 });
 const cobrancas = inter('Cartas na mesa de cabeceira', 17.78, 23.5, { y: 0.55, data: { clues: ['cobrancas'] }, glintY: 0.2 });

@@ -6,8 +6,8 @@
 const SALVO = `brumas3d:${C.id}`, AJUSTES = 'brumas3d:ajustes', SALVO_VERSAO = 1;
 const podeSalvar = params.get('scene') !== 'play'; // o atalho de teste não mexe no caso de ninguém
 let salvoEm = 0, salvoMarca = '', salvoMiudezas = 0, salvaFalhou = false;
-const marcaDoCaso = () => `${state.found.length}/${state.act}/${state.solved.size}`; // mudou: salva e avisa
-const miudezas = () => cvFeitas.size + cvMostradas.size + state.visited.size + Object.keys(state.slots).length + Object.values(state.erradas).flat().length;         // mudou: salva calado
+const marcaDoCaso = () => `${state.found.length}/${state.act}/${state.ligadas.length}`; // mudou: salva e avisa
+const miudezas = () => cvFeitas.size + cvMostradas.size + state.visited.size;         // mudou: salva calado
 
 function guarda(chave, valor) { try { localStorage.setItem(chave, JSON.stringify(valor)); return true; } catch (e) { return false; } }
 /** Lê uma chave; navegador sem armazenamento ou dado estragado contam como "nada salvo". */
@@ -17,9 +17,9 @@ function leSalvo() { const s = podeSalvar && leGuardado(SALVO); return s && s.v 
 
 /** Um retrato do caso só com dados simples. */
 function retratoDoCaso() {
-  const { t, found, act, slots, status, pins, lastFind, hintLevel, hintKey, tab, erradas, viuPerguntas, avisadas, acusou, tonicoBrave, ghost1, ghost2 } = state;
+  const { t, found, act, status, pins, lastFind, hintLevel, hintKey, tab, ligadas, juntaErros, levando, avisadas, licao, acusou, tonicoBrave, ghost1, ghost2 } = state;
   return {
-    v: SALVO_VERSAO, quando: Date.now(), seed, t, found, act, slots, status, pins, lastFind, hintLevel, hintKey, tab, erradas, viuPerguntas, avisadas, acusou, tonicoBrave, ghost1, ghost2,
+    v: SALVO_VERSAO, quando: Date.now(), seed, t, found, act, status, pins, lastFind, hintLevel, hintKey, tab, ligadas, juntaErros, levando, avisadas, licao, acusou, tonicoBrave, ghost1, ghost2,
     solved: [...state.solved], seenRooms: [...state.seenRooms], visited: [...state.visited],
     exVistos: Object.fromEntries(Object.entries(exVistos).map(([id, s]) => [id, [...s]])),
     cvFeitas: [...cvFeitas], cvMostradas: [...cvMostradas], cvVisto: { ...cvVisto },
@@ -46,14 +46,15 @@ function salvaTick() {
 function restaura(s) {
   reset(); zeraExames(); cvFeitas.clear(); cvMostradas.clear(); for (const k in cvVisto) delete cvVisto[k];
   const conhece = id => !!(clueById[id] || talkById[id]);
-  for (const k of ['t', 'act', 'slots', 'status', 'lastFind', 'hintLevel', 'hintKey', 'tab', 'erradas', 'viuPerguntas', 'avisadas', 'acusou', 'tonicoBrave', 'ghost1', 'ghost2']) if (s[k] !== undefined) state[k] = s[k];
+  for (const k of ['t', 'act', 'status', 'lastFind', 'hintLevel', 'hintKey', 'tab', 'ligadas', 'juntaErros', 'avisadas', 'licao', 'acusou', 'tonicoBrave', 'ghost1', 'ghost2']) if (s[k] !== undefined) state[k] = s[k];
   state.found = s.found.filter(conhece); state.pins = (s.pins || []).filter(conhece);
   state.solved = new Set(s.solved); state.seenRooms = new Set(s.seenRooms); state.visited = new Set(s.visited);
-  arrumaRespostas(); // casos salvos antes da versão 0.6 guardavam lacunas
+  arrumaLigacoes(); if (s.licao === undefined) state.licao = state.ligadas.length ? LICOES.length : LICOES.length - 2; // casos de antes da versão 0.7
   if (s.seed) seed = s.seed;
   for (const id in s.exVistos) if (clueById[id]) exVistos[id] = new Set(s.exVistos[id]);
   s.cvFeitas.forEach(id => cvFeitas.add(id)); s.cvMostradas.forEach(id => cvMostradas.add(id)); Object.assign(cvVisto, s.cvVisto);
   Object.assign(player, s.lugar);
+  if (s.levando && isFound(s.levando)) pega(s.levando);
   if (isFound('passagem')) { state.passageOpen = 1; estanteAberta(); }
   applyAct(); $('nCount').textContent = state.found.length;
   salvoEm = state.t; salvoMarca = marcaDoCaso(); salvoMiudezas = miudezas();
@@ -81,15 +82,16 @@ function abertura() {
 }
 
 // ajustes de som, texto e relâmpagos valem para qualquer caso
-function guardaAjustes() { if (podeSalvar) guarda(AJUSTES, { muted, flashOn, textSize: CONFIG.textSize.value }); }
+function guardaAjustes() { if (podeSalvar) guarda(AJUSTES, { muted, flashOn, ...opc }); }
 function aplicaAjustes() {
   const a = podeSalvar && leGuardado(AJUSTES); if (!a) return;
-  if (a.muted) setMuted(true); if (a.flashOn === false) $('bFlash').click();
-  const v = CONFIG.textSize; if (a.textSize >= v.min && a.textSize <= v.max) { v.value = a.textSize; document.documentElement.style.setProperty('--txt', v.value + 'px'); }
+  if (a.muted) setMuted(true); if (a.flashOn === false) flashOn = false;
+  if (a.textSize) opc.texto = emPassos(a.textSize / 20, 0, CONFIG.textScale); // ajuste salvo antes da versão 0.7
+  for (const k of ['menosMov', 'avisosFicam']) if (typeof a[k] === 'boolean') opc[k] = a[k];
+  for (const [k, c] of [['texto', CONFIG.textScale], ['brilho', CONFIG.brightness]]) if (a[k] >= c.min && a[k] <= c.max) opc[k] = a[k];
 }
 addEventListener('pagehide', () => salva());
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') salva(); });
 document.addEventListener('DOMContentLoaded', () => {
-  aplicaAjustes(); abertura(); if (TOQUE) rotulosDeToque();
-  for (const b of ['bMute', 'bFlash', 'bText']) $(b).addEventListener('click', guardaAjustes);
+  aplicaAjustes(); aplicaOpcoes(); abertura(); if (TOQUE) rotulosDeToque();
 });

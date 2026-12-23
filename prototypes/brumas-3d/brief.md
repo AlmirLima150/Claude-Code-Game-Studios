@@ -10,7 +10,7 @@ Base: `prototypes/brumas-com-mascara/` (a versão point-and-click com cenas do B
 
 **Genre:** detective, primeira pessoa (walking investigation + dedução em lacunas)
 
-**Controls:** WASD ou setas para andar, mouse para olhar, Shift para correr, E ou clique para examinar e falar; C caderno, Tab solução, P planta, H dica, M som, Esc solta o mouse.
+**Controls:** WASD para andar, mouse ou setas para olhar, Shift para correr, E ou clique para examinar, falar e juntar pistas; C caderno, Tab o caso, P planta, H dica, O opções, X fecha avisos, G guarda a pista da mão, M som, Esc solta o mouse. Setas e Enter escolhem botões: dá para jogar só com o teclado.
 
 **Question:** andar pela casa e investigar em primeira pessoa deixa o mistério mais imersivo do que clicar em cenas paradas?
 
@@ -37,7 +37,9 @@ Biblioteca (início, com o corpo) · Vestíbulo · Sala de jantar · Escritório
 - Com 13 pistas a luz cai: velas nos cômodos, vela na mão, a estante "respira", Vicente esconde garrafas, Rafael some do vestíbulo e reaparece no corredor, a capa pinga de novo e há uma carta meio queimada na lareira dele
 - O "fantasma" aparece de relance: na janela da sala de jantar num relâmpago, e como uma capa que farfalha na adega enquanto a vela apaga
 - A adega abre pelo jardim (Vicente a deixa só no trinco) e a passagem liga a biblioteca à adega: o caminho do assassino se percorre a pé, nos dois sentidos
-- Resolver o caso (`solucao.js`): quatro partes com duas perguntas cada, abertas conforme as pistas do caderno. Provisório: o Almir pediu outra mecânica ("a questão não é deixar a parte de completar as frases mais facil e sim um mecanica que funcione!", 2026-12-23) e está escolhendo entre três. Com as 4 partes prontas, todos se reúnem na biblioteca e Gaspar acusa em voz alta; Rafael contesta cinco vezes e o jogador escolhe a prova que responde. Prova certa: ele recua até a estante. Prova errada: ele avança e a sala duvida, e na segunda falha uma testemunha salva a acusação. No fim a luz some, ele tenta fugir pela passagem e Tonico fecha o caminho; a máscara cai e a noite é recontada
+- Resolver o caso (`ligar.js`): tirar uma pista do caderno, levar na mão pela casa e encostar no objeto ou na pessoa que a explica. São oito ligações (`C.ligacoes` em `cases/pousada-das-brumas.js`), duas por parte do caso, e cada uma abre algo novo na casa. Errar não perde o jogo: Tonico comenta, e na terceira vez Gaspar guarda a pista. Escolha do Almir entre três mecânicas
+- Aprender jogando (`aprender.js`): uma instrução curta por vez, que some quando o jogador faz o que ela pede
+- Opções (`opcoes.js`): som, tamanho do texto, brilho, menos movimento, relâmpagos e avisos que ficam até fechar
 
 ## Goal & fail state
 - Vitória: as 4 partes do caso resolvidas e a acusação feita
@@ -61,7 +63,8 @@ Biblioteca (início, com o corpo) · Vestíbulo · Sala de jantar · Escritório
 - [x] Celular e tablet: andar com o polegar esquerdo, olhar com o direito, toque curto examina, dois dedos aproximam a pista; em pé, o jogo se desenha deitado
 - [x] A imagem perde pontos sozinha quando o aparelho engasga (minFps em config.js)
 - [x] Caderno com foto de cada pista; clicar abre a pista de novo na mão ou repete o depoimento (Almir, 2026-12-23). Fotos em `assets/fotos.js`, geradas por `blender/fotos_das_pistas.js`
-- [ ] Mecânica nova para montar a solução
+- [x] Mecânica nova para montar a solução: levar a pista até onde ela encaixa (0.7.0)
+- [x] Acessibilidade (0.7.0): aviso ao largar pista incompleta, controles ensinados no jogo, texto maior em tudo, avisos que ficam, só teclado, brilho e menos movimento
 - [ ] Suspeitos que andam pela casa
 
 ## Out of scope

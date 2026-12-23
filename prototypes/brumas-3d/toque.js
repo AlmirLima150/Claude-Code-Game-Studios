@@ -19,6 +19,9 @@ function alvoEmVolta(x, y) {
 /** A mira do centro também tem folga; roda um quadro sim, três não, para poupar o aparelho. */
 function miraDeToque() { return vezDaMira++ % 4 && (!target || target.visible) ? target : alvoEmVolta(telaL() / 2, telaA() / 2); }
 
+/** Sem o mouse preso, quem mira é o teclado: a mesma folga, para não exigir pontaria. */
+function miraDeTeclado() { return findTarget() || (vezDaMira++ % 4 ? (target && target.visible ? target : null) : alvoEmVolta(telaL() / 2, telaA() / 2)); }
+
 function toqueCurto(x, y) {
   if (scene === 'accuse' || state.mode === 'conversa') { avancaFala(); return; }
   if (state.mode || state.panel) return;
@@ -75,14 +78,12 @@ function rotulosDeToque() {
 
 if (TOQUE) {
   document.body.classList.add('toque'); fitUi(); resize();
-  CONFIG.textSize.value = 17; CONFIG.textSize.min = 15; document.documentElement.style.setProperty('--txt', '17px');
   document.body.insertAdjacentHTML('beforeend', '<div id="alavanca" class="parada"><i id="alavancaPino"></i></div>');
   canvas.addEventListener('pointerdown', dedoDesce); canvas.addEventListener('pointermove', dedoAnda);
   for (const e of ['pointerup', 'pointercancel']) canvas.addEventListener(e, dedoSobe);
   $('mapCanvas').width = 1000;
   $('prompt').classList.add('on'); $('prompt').onclick = () => interact();
   $('conversa').addEventListener('click', ev => { if (!ev.target.closest('.op')) avancaFala(); });
-  const mais = document.createElement('button'); mais.className = 'btn'; mais.id = 'bMais'; mais.textContent = 'Mais'; mais.onclick = () => $('tools').classList.toggle('aberto'); $('tools').appendChild(mais);
   for (const b of ['bStart', 'bEntrar']) $(b).addEventListener('click', telaCheia);
   document.addEventListener('contextmenu', e => e.preventDefault());
 }
