@@ -16,30 +16,29 @@
   <div id="top" class="hidden"><span id="roomName"></span><span id="objective"></span><span id="time"></span></div>
   <div id="cross" class="hidden"></div>
   <div id="prompt" class="hidden"></div>
-  <div id="lockTip" class="hidden">Clique na cena para olhar com o mouse (ou vire com as setas)</div>
+  <div id="lockTip" class="hidden">Clique na cena para olhar com o mouse (ou olhe com as setas)</div>
   <div id="bottom" class="hidden on">
-    <span id="keys">WASD andar · Shift correr · E examinar/falar · Esc soltar o mouse</span>
+    <span id="keys">WASD andar · setas ou mouse olhar · E examinar e falar · X fechar avisos</span>
     <div id="tools">
       <button class="btn" id="bNotes">Caderno (C) <span class="count" id="nCount">0</span></button>
       <button class="btn" id="bMap">Planta (P)</button>
       <button class="btn" id="bHint">Dica (H)</button>
-      <button class="btn" id="bSolve">Resolver (Tab) <span class="count hidden" id="nPerguntas"></span></button>
-      <button class="btn" id="bText" title="Tamanho do texto">Aa</button>
-      <button class="btn" id="bFlash" title="Relâmpagos na tela">Relâmpagos: sim</button>
-      <button class="btn" id="bMute">Som (M)</button>
+      <button class="btn" id="bSolve">O caso (Tab)</button>
+      <button class="btn" id="bOpcoes">Opções (O)</button>
     </div>
   </div>
-  <div id="partner" class="hidden"><b>Tonico</b><span id="partnerText"></span></div>
-  <div id="hint" class="hidden on"><b id="hintTitle">Dica</b><span id="hintText"></span></div>
+  <div id="partner" class="hidden on"><b>Tonico</b><span id="partnerText"></span><small class="fecha"></small></div>
+  <div id="hint" class="hidden on"><b id="hintTitle">Dica</b><span id="hintText"></span><small class="fecha"></small></div>
   <div id="box" class="hidden on"><div class="who" id="boxWho"></div><div id="boxText"></div><div class="new" id="boxNew"></div><div class="more" id="boxMore"></div></div>
-  <div id="banner" class="hidden"></div>
+  <div id="banner" class="hidden on"><span id="bannerText"></span><small class="fecha"></small></div>
+  <div id="licao" class="hidden on"><span id="licaoTexto"></span><button class="btn" id="licaoPula"></button></div>
   <div id="notes" class="panel hidden on">
     <div class="phead"><h2>Caderno</h2><div class="tabs"><button class="btn" data-tab="pistas">Pistas</button><button class="btn" data-tab="tempo">Linha do tempo</button><button class="btn" data-tab="suspeitos">Suspeitos</button></div>
       <button class="btn x" data-close>Fechar (C)</button></div>
     <div class="pbody" id="notesBody"></div>
   </div>
   <div id="solve" class="panel hidden on">
-    <div class="phead"><h2>Resolver o caso</h2><span class="nota" id="solveNota"></span>
+    <div class="phead"><h2>O caso</h2><span class="nota" id="solveNota"></span>
       <button class="btn x" data-close>Fechar (Tab)</button></div>
     <div class="pbody"><canvas id="maskCanvas" width="520" height="680"></canvas><div class="blocks" id="blocks"></div></div>
   </div>
@@ -47,18 +46,24 @@
     <div class="phead"><h2>Planta da Pousada</h2><button class="btn x" data-close>Fechar (P)</button></div>
     <div class="pbody"><canvas id="mapCanvas" width="1800" height="1040"></canvas></div>
   </div>
+  <div id="opcoes" class="panel hidden on">
+    <div class="phead"><h2>Opções</h2><button class="btn x" data-close>Fechar (O)</button></div>
+    <div class="pbody" id="opLista"></div>
+  </div>
   <div id="exame" class="hidden">
     <div id="exAjuda">Arraste para girar · roda do mouse para aproximar · clique nos pontos âmbar (ou E)</div>
-    <div id="exPainel" class="on"><div id="exTitulo"></div><div id="exConta"></div><div id="exTexto"></div><div id="exNota"></div><button class="btn big" id="exSair"></button></div>
+    <div id="exPainel" class="on"><div id="exTitulo"></div><div id="exConta"></div><div id="exTexto"></div><div id="exNota"></div><button class="btn big hidden" id="exLevar">Levar na mão (L)</button><button class="btn big" id="exSair"></button></div>
   </div>
   <div id="conversa" class="hidden on"><div id="cvQuem"></div><div id="cvFala"></div><div id="cvNota"></div><div id="cvMais"></div><div id="cvOpcoes"></div></div>
+  <button id="naMao" class="hidden on"><small>Na sua mão</small><b id="naMaoNome"></b><span id="naMaoAjuda"></span></button>
+  <div id="liga" class="hidden on"><div id="ligaFotos"></div><p id="ligaVisao"></p><p id="ligaFrase"></p><p id="ligaAbre"></p><div id="ligaMais"></div></div>
   <div id="fade"></div>
   <div id="salvo"></div>
   <div id="title" class="on">
     <h1>Brumas<br>com Máscara</h1>
     <div class="sub">O caso da Pousada das Brumas</div>
     <div class="btns"><button class="btn big" id="bStart">Começar (Enter)</button><button class="btn big" id="bCtl">Controles</button></div>
-    <div class="ctl hidden" id="ctl"><b>WASD ou setas</b><span>andar (Shift corre)</span><b>Mouse</b><span>olhar em volta</span><b>E ou clique</b><span>examinar e falar</span><b>Arrastar</b><span>girar a pista na mão; clique nos detalhes</span><b>C, P e Tab</b><span>caderno, planta e solução</span><b>H</b><span>dica</span><b>M</b><span>som</span><b>Esc</b><span>soltar o mouse</span></div>
+    <div class="ctl hidden" id="ctl"><b>WASD ou setas</b><span>andar (Shift corre)</span><b>Mouse</b><span>olhar em volta</span><b>E ou clique</b><span>examinar e falar</span><b>Arrastar</b><span>girar a pista na mão; clique nos detalhes</span><b>C, P e Tab</b><span>caderno, planta e o caso</span><b>H</b><span>dica</span><b>M</b><span>som</span><b>Esc</b><span>soltar o mouse</span></div>
     <div id="versao"></div>
   </div>
   <div id="intro" class="hidden on"><div id="introText"></div><button class="btn big" id="bEntrar">Entrar na biblioteca (Enter)</button></div>
@@ -127,7 +132,7 @@ function startAudioInner() {
   }
   if (audio.ac.state === 'suspended') audio.ac.resume();
 }
-function setMuted(m) { muted = m; if (audio) audio.out.gain.value = m ? 0 : tune.volume; $('bMute').textContent = semTeclas(m ? 'Som: mudo (M)' : 'Som (M)'); }
+function setMuted(m) { muted = m; if (audio) audio.out.gain.value = m ? 0 : tune.volume; }
 function noiseBuffer(sec, kind = 'pink') {
   const ac = audio.ac, n = Math.floor(ac.sampleRate * sec), b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0);
   let b0 = 0, b1 = 0, b2 = 0, last = 0;
@@ -192,14 +197,16 @@ let scene = 'title', state;
 function reset() {
   seed = Number(params.get('seed')) || CONFIG.seed;
   state = {
-    t: 0, found: [], act: 1, solved: new Set(), slots: {}, status: {}, pins: [], lastFind: 0,
-    hintLevel: 0, hintKey: '', banner: null, partnerLine: C.partnerIntro, partnerT: 10, box: null, panel: null,
-    maskFall: [], tab: 'pistas', erradas: {}, bloco: null, feita: null, avisadas: 0, viuPerguntas: false, acusou: false, seenRooms: new Set(['biblioteca']), visited: new Set(['biblioteca']),
+    t: 0, found: [], act: 1, solved: new Set(), status: {}, pins: [], lastFind: 0,
+    hintLevel: 0, hintKey: '', banner: null, partnerLine: C.partnerIntro, partnerT: 0, hintT: 0, box: null, panel: null,
+    maskFall: [], tab: 'pistas', ligadas: [], juntaErros: {}, nadas: 0, levando: null, avisadas: 0, licao: 0, acusou: false, seenRooms: new Set(['biblioteca']), visited: new Set(['biblioteca']),
     passageOpen: 0, room: 'biblioteca', retellN: 0,
   };
 }
 const isFound = id => state.found.includes(id);
-function available(cl) { return (cl.act || 1) <= state.act && (cl.needs || []).every(isFound); }
+const ligou = id => state.ligadas.includes(id);
+const sabe = id => isFound(id) || ligou(id); // pista no caderno ou ligação feita
+function available(cl) { return (cl.act || 1) <= state.act && (cl.needs || []).every(sabe); }
 function unlocked(roomId) { const r = roomById[roomId]; return state.found.length >= r.unlock && (!r.unlockBy || isFound(r.unlockBy)); }
 function addFound(id) {
   if (isFound(id)) return false;
@@ -209,8 +216,8 @@ function addFound(id) {
   if (pl && rng() < tune.partnerChance) say(pl);
   return true;
 }
-function say(line) { state.partnerLine = line; state.partnerT = 8; $('partnerText').textContent = line; if (!cv) show('partner'); }
-function banner(t, sec) { state.banner = { t, sec }; $('banner').textContent = t; show('banner'); }
+function say(line) { state.partnerLine = line; state.partnerT = duracao(8); $('partnerText').textContent = line; if (!cv) show('partner'); }
+function banner(t, sec) { state.banner = { t, sec: duracao(sec), t0: 0 }; $('bannerText').textContent = t; $('banner').classList.toggle('menor', !!state.levando); show('banner'); }
 function openBox(who, html, news) {
   state.box = true;
   $('boxWho').textContent = who; $('boxText').innerHTML = html;
@@ -226,7 +233,7 @@ function examineObj(o) {
   if (d.flavor) { openBox(d.label, esc(typeof d.flavor === 'function' ? d.flavor() : d.flavor), []); return; }
   if (d.action) { d.action(); return; }
   const list = d.clues.map(id => clueById[id]).filter(available);
-  if (!list.length) { openBox(d.label, esc(d.idle || 'Nada de novo aqui, por enquanto.'), []); return; }
+  if (!list.length) { openBox(d.label, esc((typeof d.idle === 'function' ? d.idle() : d.idle) || 'Nada de novo aqui, por enquanto.'), []); return; }
   const next = list.find(c => !isFound(c.id)) || list[list.length - 1];
   abreExame(next.id, d.label);
 }
@@ -255,23 +262,21 @@ function hint() {
   for (const r of C.rooms) {
     if (!unlocked(r.id)) continue;
     const left = C.clues.some(c => c.room === r.id && available(c) && !isFound(c.id));
-    const talkLeft = C.suspects.some(s => s.room === r.id && C.talks.some(t => t.suspect === s.id && !isFound(t.id) && (!t.after || isFound(t.after))));
+    const talkLeft = C.suspects.some(s => s.room === r.id && C.talks.some(t => t.suspect === s.id && !isFound(t.id) && (!t.after || sabe(t.after))));
     if (left || talkLeft) pend.push(r.name + (talkLeft && !left ? ' (alguém ali tem algo novo a dizer)' : ''));
   }
-  const ob = blocoDaVez();
-  const key = state.found.length + '|' + (ob ? ob.id : '');
+  // a dica acompanha o que dá para fazer agora: ligar duas pistas, ou achar a que falta
+  const l = ligacaoDaVez(), falta = l || C.ligacoes.find(x => !ligou(x.id) && levantada(x) && [...x.a, ...x.b].some(id => available(clueById[id]) && !isFound(id)));
+  const key = state.found.length + '|' + state.ligadas.length;
   if (key !== state.hintKey) { state.hintKey = key; state.hintLevel = 0; }
   state.hintLevel = Math.min(3, state.hintLevel + 1);
-  let title, body;
-  if (state.hintLevel === 1) {
-    title = 'Dica 1 de 3: onde olhar';
-    body = pend.length ? 'Ainda há o que ver em: ' + pend.join(', ') + '. Procure o brilho âmbar.' :
-      (state.act === 1 ? 'Você já viu tudo por enquanto. Algo vai mudar quando seu caderno estiver mais cheio.' : 'Você já tem todas as pistas. Falta responder às perguntas em Resolver (Tab).');
-    if (pend.length && perguntasAbertas().length) body += ' E você já pode responder a uma pergunta em Resolver (Tab).';
-  } else if (state.hintLevel === 2) { title = 'Dica 2 de 3: o que comparar'; body = ob ? C.compare[ob.id] : 'Tudo confirmado.'; }
-  else { title = 'Dica 3 de 3: a pergunta certa'; body = ob ? C.questions[ob.id] : 'Tudo confirmado.'; }
+  const n = state.hintLevel, title = `Dica ${n} de 3`; let body;
+  if (podeAcusar()) body = 'Você já entendeu tudo. Abra O caso (Tab) e reúna todos.';
+  else if (l) body = dicaDeLigacao(l, n);
+  else if (n > 1 && falta) { const c = [...falta.a, ...falta.b].map(id => clueById[id]).find(c => available(c) && !isFound(c.id)); body = n === 2 ? `Falta uma pista para esta dúvida: ${falta.q}` : `Procure melhor em ${c.door || roomById[c.room].name}.`; }
+  else body = pend.length ? 'Ainda há o que ver em: ' + pend.join(', ') + '. Procure o brilho âmbar.' : 'Você já viu tudo por enquanto. Algo vai mudar quando seu caderno estiver mais cheio.';
   $('hintTitle').textContent = title; $('hintText').textContent = semTeclas(body); show('hint');
-  state.hintT = 14; state.lastFind = state.t; events.push({ type: 'hint', level: state.hintLevel });
+  state.hintT = duracao(14); state.lastFind = state.t; events.push({ type: 'hint', level: state.hintLevel });
 }
 
 // ---- Caderno ---------------------------------------------------------------------------------
@@ -283,7 +288,7 @@ function fotoDe(id) { return FOTOS[id] || RETRATOS[talkById[id].suspect]; }
 function card(id, pinned) {
   const e = entry(id), preso = state.pins.includes(id);
   return `<div class="card ${pinned || preso ? 'pin' : ''}"><button class="foto ${clueById[id] ? '' : 'gente'}" data-abre="${id}" aria-label="Abrir de novo: ${esc(e.name)}"><img src="${fotoDe(id)}" alt=""><span>${clueById[id] ? 'Ver de novo' : 'Ouvir de novo'}</span></button>
-    <div class="c"><span class="r">${esc(entryRoom(id))}</span><div class="t" data-abre="${id}">${esc(e.name)}</div><div class="d">${esc(entryText(id))}</div><button class="compara" data-compara="${id}">${preso ? 'Tirar da comparação' : 'Comparar'}</button></div></div>`;
+    <div class="c"><span class="r">${esc(entryRoom(id))}</span><div class="t" data-abre="${id}">${esc(e.name)}</div><div class="d">${esc(entryText(id))}</div>${clueById[id] ? `<button class="compara leva" data-leva="${id}">Levar na mão</button>` : ''}<button class="compara" data-compara="${id}">${preso ? 'Tirar da comparação' : 'Comparar'}</button></div></div>`;
 }
 /** Abre uma anotação do caderno: a pista volta para a mão, o depoimento toca outra vez. */
 function reabre(id) {
@@ -297,10 +302,11 @@ function renderNotes() {
   if (tab === 'pistas') {
     let h = '';
     if (state.pins.length) h += '<div class="pins">' + state.pins.map(id => card(id, true)).join('') + '</div>';
-    h += state.found.length ? `<div class="dica">${TOQUE ? 'Toque' : 'Clique'} na foto para abrir a pista de novo. Use Comparar para pôr duas lado a lado.</div><div class="grid">` +
+    h += state.found.length ? `<div class="dica">${TOQUE ? 'Toque' : 'Clique'} em Levar na mão e encoste a pista no que explica ela. A foto abre a pista de novo.</div><div class="grid">` +
       state.found.slice().reverse().map(id => card(id, false)).join('') + '</div>' : '<p>Nada anotado ainda. Ande pela biblioteca com o lampião e examine o que brilhar.</p>';
     el.innerHTML = h;
     el.querySelectorAll('[data-abre]').forEach(f => f.onclick = () => reabre(f.dataset.abre));
+    el.querySelectorAll('[data-leva]').forEach(b => b.onclick = () => levar(b.dataset.leva));
     el.querySelectorAll('[data-compara]').forEach(b => b.onclick = () => {
       const id = b.dataset.compara, i = state.pins.indexOf(id);
       if (i >= 0) state.pins.splice(i, 1); else { state.pins.push(id); if (state.pins.length > 2) state.pins.shift(); el.scrollTop = 0; }
@@ -328,7 +334,7 @@ function renderNotes() {
   }
 }
 
-// ---- O cartaz do Coronel (as perguntas do caso ficam em solucao.js) ----------------------------
+// ---- O cartaz do Coronel (o quadro do caso fica em ligar.js) ----------------------------
 const imagens = Object.fromEntries(['coronel', 'rafael'].map(n => { const im = new Image(); im.src = RETRATOS['cartaz_' + n]; return [n, im]; }));
 const papelVelho = canvasPapel(1024, 640); document.documentElement.style.setProperty('--folha', `url(${papelVelho.toDataURL('image/jpeg', 0.85)})`);
 /** Papel antigo: manchas, fibras e bordas queimadas de tempo. */
@@ -663,6 +669,7 @@ function cellarGhost() {
 function ascend() { teleport(1.0, 3.0, -Math.PI / 2, 'Você sobe a escada em caracol e sai atrás da estante da biblioteca.'); }
 function exitCellar() { teleport(5.2, -6.9, Math.PI / 2 + 0.4, 'A porta da adega abre por dentro com um trinco simples. Você sai na chuva, no jardim.'); state.cellarDoorOpen = true; }
 function enterCellarFromGarden() {
+  if (!ligou('l_capa') && !state.cellarDoorOpen && !state.passageOpen) { openBox('Tonico', 'Tonico segura a sua manga com as duas mãos. "Aí dentro, no escuro, com o Coronel solto? Nem pensar. Primeiro você me prova que ele é gente!"', []); return; }
   const first = !state.cellarDoorOpen; state.cellarDoorOpen = true;
   teleport(47.2, -2.0, -Math.PI / 2 - 0.3, first ? 'A porta da adega não está trancada: está só no trinco. Quem deixou assim, numa noite de tempestade? Você desce para o escuro.' : 'Você desce para a adega.');
   cellarGhost();
@@ -673,10 +680,10 @@ const down = new Set(), andar = { f: 0, s: 0, corre: false }; // teclas e alavan
 let locked = false;
 addEventListener('keydown', e => {
   startAudio();
-  if (e.target && e.target.tagName === 'BUTTON' && (e.code === 'Enter' || e.code === 'Space')) return;
-  if (!e.repeat) onKey(e.code);
+  if ((e.code === 'Enter' || e.code === 'Space') && apertaFoco()) { e.preventDefault(); return; }
+  if (!e.repeat || (e.code.startsWith('Arrow') && telaDeBotoes())) onKey(e.code);
   down.add(e.code);
-  if (e.code === 'Space' || e.code.startsWith('Arrow') || e.code === 'Tab') e.preventDefault();
+  if (e.code === 'Space' || e.code.startsWith('Arrow') || (e.code === 'Tab' && scene === 'play')) e.preventDefault();
 });
 addEventListener('keyup', e => down.delete(e.code));
 addEventListener('blur', () => down.clear());
@@ -704,18 +711,25 @@ canvas.addEventListener('mousedown', () => {
 });
 function refreshLockTip() { show('lockTip', !TOQUE && scene === 'play' && !locked && !state.panel && !state.box && !state.mode); }
 function onKey(code) {
-  if (scene === 'title') { if (code === 'Enter' || code === 'Space') continuaCaso(); return; }
+  if (navega(code) || (code === 'KeyE' && apertaFoco())) return;
+  if (code === 'KeyO' && (scene === 'title' || scene === 'play') && !state.mode) { openPanel('opcoes'); return; }
+  if (state.panel === 'opcoes' && code === 'Escape') { closeAll(); return; }
+  if (scene === 'title') { if (!state.panel && (code === 'Enter' || code === 'Space')) continuaCaso(); return; }
   if (scene === 'intro') { if (code === 'Enter' || code === 'Space') startGame(); return; }
   if (scene === 'accuse') { if (code !== 'Escape') teclaConversa(code); return; }
   if (scene === 'results') {
     if (code === 'Enter') { const b = $('nextStep') || $('again'); if (b) b.click(); }
     return;
   }
-  if (code === 'KeyM') { $('bMute').click(); return; }
-  if (state.mode === 'exame') { if (code === 'Escape') fechaExame(); else if (code === 'KeyE' || code === 'Enter' || code === 'Space') exTecla(); return; }
+  if (code === 'KeyM') { setMuted(!muted); guardaAjustes(); if (state.panel === 'opcoes') renderOpcoes(); return; }
+  if (state.mode === 'exame') { if (code === 'Escape') larga(); else if (code === 'KeyE' || code === 'Enter' || code === 'Space') exTecla(); else if (code === 'KeyL' && exCompleto()) levar(exame.id); else if (/Equal|Add/.test(code)) exame.alvo = Math.max(1.5, exame.alvo * 0.85); else if (/Minus|Subtract/.test(code)) exame.alvo = Math.min(5, exame.alvo * 1.18); return; }
   if (state.mode === 'conversa') { teclaConversa(code); return; }
+  if (state.mode === 'liga') { if (code === 'KeyE' || code === 'Enter' || code === 'Space' || code === 'Escape') fechaLiga(); return; }
+  if (code === 'KeyG' && state.levando) { guarda1(); refreshHud(); return; }
   if (state.box && (code === 'KeyE' || code === 'Enter' || code === 'Space' || code === 'Escape')) { closeBox(); return; }
   if (state.panel === 'solve' && teclaSolucao(code)) return;
+  if (code === 'KeyX' && temAviso()) { fechaAvisos(); return; }
+  if (code === 'KeyJ' && !licaoAcabou()) { pulaLicoes(); return; }
   if (code === 'KeyC') { openPanel('notes'); return; }
   if (code === 'KeyS' && state.panel) { openPanel('solve'); return; }
   if (code === 'KeyP') { openPanel('mapPanel'); return; }
@@ -725,27 +739,26 @@ function onKey(code) {
   if (!state.panel && (code === 'KeyE' || code === 'Enter')) interact();
 }
 // S anda para trás; a solução abre pelo botão, Tab ou S com o caderno aberto
-function closeAll(segue = false) { ['notes', 'solve', 'mapPanel'].forEach(p => show(p, false)); const was = state.panel; state.panel = null; if (was && scene === 'play' && !segue) lockMouse(); refreshLockTip(); }
+const PAINEIS = ['notes', 'solve', 'mapPanel', 'opcoes'];
+function closeAll(segue = false) { if (document.activeElement) document.activeElement.blur(); PAINEIS.forEach(p => show(p, false)); const was = state.panel; state.panel = null; if (was && scene === 'play' && !segue) lockMouse(); refreshLockTip(); }
 function openPanel(p) {
   if (state.panel === p) { closeAll(); return; }
   if (p === 'solve' && state.found.length < 3) return;
-  ['notes', 'solve', 'mapPanel'].forEach(q => show(q, false)); closeBox(); state.panel = p; show(p); SFX.page(); unlockMouse(); down.clear();
-  if (p === 'notes') renderNotes(); else if (p === 'solve') abreSolucao(); else { drawMap(); if (TOQUE) centraPlanta(); }
+  PAINEIS.forEach(q => show(q, false)); closeBox(); state.panel = p; show(p); SFX.page(); unlockMouse(); down.clear();
+  if (p === 'notes') renderNotes(); else if (p === 'solve') renderSolve(); else if (p === 'opcoes') renderOpcoes(); else { drawMap(); if (TOQUE) centraPlanta(); }
   refreshLockTip();
 }
 document.querySelectorAll('#notes [data-tab]').forEach(b => b.onclick = () => { state.tab = b.dataset.tab; SFX.page(); renderNotes(); });
+document.querySelectorAll('.fecha').forEach(f => { f.textContent = TOQUE ? 'Toque para fechar' : 'X fecha'; });
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => closeAll());
 $('bNotes').onclick = () => openPanel('notes');
 $('bSolve').onclick = () => openPanel('solve');
 $('bMap').onclick = () => openPanel('mapPanel');
 $('bHint').onclick = () => hint();
-$('bMute').onclick = () => setMuted(!muted);
 $('box').onclick = () => closeBox();
 $('bStart').onclick = () => mostraIntro(); $('bEntrar').onclick = () => startGame();
 $('bCtl').onclick = () => { $('ctl').classList.toggle('hidden'); $('bCtl').classList.toggle('here'); };
 let flashOn = true;
-$('bFlash').onclick = () => { flashOn = !flashOn; $('bFlash').textContent = 'Relâmpagos: ' + (flashOn ? 'sim' : 'não'); };
-$('bText').onclick = () => { const v = CONFIG.textSize; v.value = v.value >= v.max ? v.min : v.value + 2; document.documentElement.style.setProperty('--txt', v.value + 'px'); };
 $('versao').textContent = `Versão ${VERSAO.numero} · ${VERSAO.data}`;
 $('introText').innerHTML = C.intro.map(p => `<p>${esc(p)}</p>`).join('');
 
@@ -764,15 +777,15 @@ function refreshHud() {
   $('roomName').textContent = r ? r.name : '';
   let obj;
   if (state.found.length < 3) obj = 'Examine a biblioteca: procure o brilho âmbar.';
-  else if (state.solved.size === C.blocks.length) obj = 'Você sabe o que aconteceu. Reúna todos e acuse, em Resolver (Tab).';
-  else if (!state.viuPerguntas && perguntasAbertas().length) obj = 'Você já pode explicar uma parte do caso. Abra Resolver (Tab).';
-  else if (state.act === 1) obj = unlocked('quartos') ? 'Reviste os quartos dos hóspedes e ouça cada suspeito.' : 'Reviste a casa e ouça cada suspeito.';
-  else if (!isFound('passagem')) obj = 'A luz caiu. Volte aos cômodos com a vela: algo mudou.';
-  else if (state.solved.size < C.blocks.length) obj = 'Responda às perguntas que faltam, em Resolver (Tab).';
-  else obj = '';
+  else if (podeAcusar()) obj = 'Você sabe o que aconteceu. Reúna todos e acuse, em O caso (Tab).';
+  else if (state.levando) obj = '';
+  else if (!state.ligadas.length && ligacaoDaVez()) obj = 'Pegue uma pista no Caderno (C) e leve até a outra que explica ela.';
+  else if (state.act === 1) obj = unlocked('quartos') ? 'Reviste os quartos, ouça cada suspeito e ligue as pistas.' : 'Reviste a casa e ouça cada suspeito.';
+  else if (!isFound('vela')) obj = 'A luz caiu. Volte aos cômodos com a vela: algo mudou.';
+  else obj = 'Ligue as pistas que faltam. As dúvidas estão em O caso (Tab).';
   $('objective').textContent = semTeclas(obj);
   $('time').textContent = state.act === 1 ? 'madrugada, 0h' : 'madrugada, 1h';
-  $('bSolve').disabled = state.found.length < 3; contaPerguntas();
+  $('bSolve').disabled = state.found.length < 3; contaLigacoes();
 }
 function drawMap() {
   const cv = $('mapCanvas'), c = cv.getContext('2d'), W = cv.width, H = cv.height, T = '#2a2320', V = '#8e2a2a';
@@ -823,13 +836,15 @@ function findTarget(ponto = centre) {
 let promptAtual = '';
 const kE = TOQUE ? '' : '<kbd>E</kbd>';
 function promptFor(o) {
-  const d = o.userData;
-  if (d.suspect) { const s = susById[d.suspect]; const news = C.talks.some(t => t.suspect === s.id && !isFound(t.id) && (!t.after || isFound(t.after))); return `${kE}Falar com ${esc(s.name)}${news ? '' : ' <span style="color:#8e8470">(já ouvido)</span>'}`; }
+  const d = o.userData, j = juntarCom(o); if (j) return `${kE}${esc(j.rotulo)}`;
+  if (d.suspect) { const s = susById[d.suspect]; const news = C.talks.some(t => t.suspect === s.id && !isFound(t.id) && (!t.after || sabe(t.after))); return `${kE}Falar com ${esc(s.name)}${news ? '' : ' <span style="color:#8e8470">(já ouvido)</span>'}`; }
   if (d.tonico) return `${kE}Falar com Tonico`;
   if (d.action) return `${kE}${esc(d.label)}`;
   const done = d.clues.length && d.clues.map(id => clueById[id]).filter(available).every(c => isFound(c.id));
-  return `${kE}Examinar: ${esc(d.label)}${done ? ' <span style="color:#8e8470">(anotado)</span>' : ''}`;
+  return `${kE}Examinar: ${esc(d.label)}${done ? ' <span style="color:#8e8470">(anotado)</span>' : faltaVer(d)}`;
 }
+/** Pista largada no meio: a mira lembra quanto falta. */
+function faltaVer(d) { const c = d.clues.map(id => clueById[id]).find(c => available(c) && !isFound(c.id)), v = c && exVistos[c.id]; return v && v.size ? ` <span style="color:#e8a33d">(${faltamDetalhes(C.exames[c.id].d.length - v.size)})</span>` : ''; }
 let highlighted = null;
 function setHighlight(o) {
   if (highlighted === o) return;
@@ -844,8 +859,9 @@ function setHighlight(o) {
 }
 function interact() {
   if (!target || state.box || state.panel || state.mode) return;
-  const d = target.userData;
-  if (d.suspect) abreConversa(d.suspect);
+  const d = target.userData, j = juntarCom(target);
+  if (j) encosta(j);
+  else if (d.suspect) abreConversa(d.suspect);
   else if (d.tonico) abreConversa('tonico');
   else examineObj(target);
   refreshLockTip();
@@ -896,11 +912,12 @@ function update(dt) {
   }
   // andar
   if (scene === 'play' && !state.panel && !state.box && !state.mode && fadeT <= 0) {
-    const turnL = down.has('ArrowLeft') || down.has('KeyQ'), turnR = down.has('ArrowRight');
+    const turnL = down.has('ArrowLeft') || down.has('KeyQ'), turnR = down.has('ArrowRight'), sobe = down.has('ArrowUp') - down.has('ArrowDown');
     if (turnL) player.yaw += tune.turnSpeed * dt; if (turnR) player.yaw -= tune.turnSpeed * dt;
+    if (sobe) player.pitch = Math.max(-1.35, Math.min(1.35, player.pitch + sobe * tune.turnSpeed * 0.55 * dt));
     let f = 0, s = 0;
-    if (down.has('KeyW') || down.has('ArrowUp')) f += 1;
-    if (down.has('KeyS') || down.has('ArrowDown')) f -= 1;
+    if (down.has('KeyW')) f += 1;
+    if (down.has('KeyS')) f -= 1;
     if (down.has('KeyA')) s -= 1; if (down.has('KeyD')) s += 1;
     f += andar.f; s += andar.s;
     const len = Math.hypot(f, s), corre = down.has('ShiftLeft') || down.has('ShiftRight') || andar.corre;
@@ -908,7 +925,7 @@ function update(dt) {
       const sp = (corre ? tune.runSpeed : tune.walkSpeed) * Math.min(1, len) * dt / len;
       const sin = Math.sin(player.yaw), cos = Math.cos(player.yaw);
       move((-sin * f + cos * s) * sp, (-cos * f - sin * s) * sp);
-      player.bob += dt * (sp / dt) * 2.6;
+      if (!opc.menosMov) player.bob += dt * (sp / dt) * 2.6;
       player.stepT -= dt * (sp / dt) / tune.walkSpeed;
       if (player.stepT <= 0) { player.stepT = 0.5; const r = currentRoom(); SFX.step(r && r.outdoor); }
     }
@@ -977,7 +994,7 @@ function update(dt) {
   // brilho das pistas
   for (const g of glints) {
     const d = g.owner.userData; let live;
-    if (d.suspect) live = C.talks.some(t => t.suspect === d.suspect && !isFound(t.id) && (!t.after || isFound(t.after)));
+    if (d.suspect) live = C.talks.some(t => t.suspect === d.suspect && !isFound(t.id) && (!t.after || sabe(t.after)));
     else live = d.clues.some(id => available(clueById[id]) && !isFound(id));
     g.owner.getWorldPosition(tmpV); const dist = Math.hypot(tmpV.x - player.x, tmpV.z - player.z);
     const vis = live && scene !== 'accuse' && g.owner.visible && dist < 6.5 ? tune.glint : 0;
@@ -986,16 +1003,16 @@ function update(dt) {
   }
   // mira
   if (scene === 'play' && !state.panel && !state.box && !state.mode && fadeT <= 0) {
-    target = TOQUE ? miraDeToque() : findTarget();
+    target = TOQUE ? miraDeToque() : locked ? findTarget() : miraDeTeclado();
     setHighlight(target);
     $('cross').classList.toggle('hot', !!target);
     if (target) { const h = promptFor(target); if (h !== promptAtual) $('prompt').innerHTML = promptAtual = h; show('prompt'); } else show('prompt', false);
   } else { show('prompt', false); setHighlight(null); target = null; }
   // textos temporários
   tempoSala += dt; $('top').classList.toggle('quieto', tempoSala > 4 && !state.panel); $('bottom').classList.toggle('quieto', locked && state.t > 14 && !$('bSolve').classList.contains('pulse'));
-  if (scene === 'play') { avisaPerguntas(); salvaTick(); }
+  if (scene === 'play') { avisaLigacao(); maoTick(); licaoTick(); salvaTick(); }
   if (state.partnerT > 0) { state.partnerT -= dt; if (state.partnerT <= 0) show('partner', false); }
-  if (state.banner && !state.panel && state.mode !== 'exame') { state.banner.sec -= dt; if (state.banner.sec <= 0) { state.banner = null; show('banner', false); } }
+  if (state.banner && !state.panel && !state.mode) { state.banner.sec -= dt; state.banner.t0 += dt; if (state.banner.t0 > 7) $('banner').classList.add('menor'); if (state.banner.sec <= 0) fechaBanner(); }
   if (state.hintT > 0) { state.hintT -= dt; if (state.hintT <= 0) show('hint', false); }
   $('bHint').classList.toggle('pulse', state.t - state.lastFind > tune.hintPulseAfter);
   for (const m of state.maskFall) m.t += dt;
@@ -1023,7 +1040,7 @@ function render() {
 const ABERTURA = { de: [16.7, 0.85, -9.5], ate: [16.4, 1.0, -8.9], olho: [17.6, 2.3, 0] };
 /** Abertura: a fachada na chuva, a estátua do Coronel na frente, um passo lento para dentro. */
 function tituloTick(dt) {
-  state.t += dt; const k = 0.5 - 0.5 * Math.cos(Math.min(1, state.t / 40) * Math.PI), { de, ate, olho } = ABERTURA;
+  state.t += dt; const k = 0.5 - 0.5 * Math.cos((opc.menosMov ? 1 : Math.min(1, state.t / 40)) * Math.PI), { de, ate, olho } = ABERTURA;
   camera.position.set(...de.map((v, i) => lerp(v, ate[i], k))); camera.lookAt(...olho);
   nextFlash -= dt; if (nextFlash <= 0) { flash = 1; nextFlash = 9; } flash = Math.max(0, flash - dt * 1.4);
   const fora = { outdoor: true }; clima(fora, flashOn ? flash : 0, dt); lantern.intensity = handLight.intensity = 0; hand.visible = false; lightsTick(false, 1); mostraCasa('jardim'); neblina(fora, dt);
@@ -1071,7 +1088,9 @@ window.game = {
 <script src="pistas.js"></script>
 <script src="tela.js"></script>
 <script src="conversa.js"></script>
-<script src="solucao.js"></script>
+<script src="ligar.js"></script>
+<script src="aprender.js"></script>
+<script src="opcoes.js"></script>
 <script src="acusacao.js"></script>
 <script src="toque.js"></script>
 <script src="salvar.js"></script>

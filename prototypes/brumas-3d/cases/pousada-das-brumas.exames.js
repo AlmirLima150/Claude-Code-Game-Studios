@@ -17,7 +17,7 @@ window.CASE.exames = {
   decantador: { m: 'decantador', intro: 'O decantador de cristal da casa.', d: [
     { s: 'nivel', t: 'Quase cheio. Saiu daqui uma dose, talvez duas.' },
     { s: 'tampa', t: 'Você ergue a tampa. O cristal range no gargalo.' },
-    { s: 'sob', depois: 1, t: 'Na borda da tampa, por baixo, um resíduo turvo. Cristal limpo não tem isso.' } ] },
+    { s: 'sob', depois: 1, t: 'Na borda da tampa, por baixo, um resíduo turvo e amargo. Cristal limpo não tem isso.' } ] },
   contrato: { m: 'contrato', intro: 'Papéis da Horizonte Hotéis, deixados na escrivaninha.', d: [
     { s: 'titulo', t: 'Contrato de venda da pousada para a Horizonte Hotéis. O advogado é Rafael Torres.' },
     { s: 'assinatura', t: 'A linha da assinatura está vazia. Augusto não assinou.' },
@@ -75,10 +75,10 @@ window.CASE.exames = {
     { s: 'respingos', t: 'Em volta, respingos de água já secos. Alguém mexeu em alguma coisa bem ao lado.' } ] },
   pedidos: { m: 'pedidos', intro: 'O caderno de pedidos da copa, na letra de Vicente.', d: [
     { s: 'linha1', t: '"22h35, Sr. Torres pediu gelo."' },
-    { s: 'linha2', t: '"22h38, Srta. Clarice veio buscar água." Dois hóspedes perto da bandeja, em três minutos.' } ] },
+    { s: 'linha2', t: '"22h38, Srta. Clarice veio buscar água." Vicente anota até copo d’água.' } ] },
   frasco: { m: 'frasco', intro: 'Um frasquinho enfiado na terra da samambaia.', d: [
     { s: 'vidro', t: 'Vazio e sem rótulo. Ninguém esconde um vidro vazio num vaso à toa.' },
-    { s: 'gargalo', t: 'Você cheira o gargalo. O mesmo amargo do conhaque.' },
+    { s: 'gargalo', t: 'Você cheira o gargalo. Um amargo estranho, que gruda no nariz.' },
     { s: 'fundo', t: 'Virando de cabeça para baixo, um resto turvo escorre no fundo.' } ] },
   chaveadega: { m: 'chave', intro: 'A maior chave do quadro de Vicente.', d: [
     { s: 'dentes', t: 'Ferro antigo e pesado. É a chave da adega.' },
@@ -109,7 +109,7 @@ window.CASE.exames = {
     { s: 'lapis', t: 'Uma linha a lápis liga a biblioteca à adega, por dentro da parede. O traço é recente.' } ] },
   colonia: { m: 'colonia', intro: 'Um frasco caro na pia de Rafael.', d: [
     { s: 'rotulo', t: '"Ébano, amadeirada intensa."' },
-    { s: 'tampa', t: 'Você tira a tampa. É o cheiro do chapéu, sem tirar nem pôr.' } ] },
+    { s: 'tampa', t: 'Você tira a tampa. Madeira, forte, cara. O cheiro toma o quarto.' } ] },
   carta_queimada: { m: 'carta_queimada', intro: 'Um papel que não queimou inteiro. A lareira ainda está morna.', d: [
     { s: 'borda', t: 'A borda esfarela nos dedos, quente. Foi queimado agora há pouco, depois do apagão.' },
     { s: 'letra', t: 'A letra é de Augusto: "...as escrituras são falsas... amanhã cedo levo tudo à polícia."' } ] },

@@ -67,7 +67,7 @@ window.CASE = {
     { id: 'vela', room: 'biblioteca', hs: 'hs_estante', act: 2, name: 'A chama se inclina',
       text: 'Com a vela na mão, você passa perto da estante. A chama deita de lado, como se um vento saísse de trás dos livros.',
       card: 'corrente de ar atrás da estante' },
-    { id: 'passagem', room: 'biblioteca', hs: 'hs_estante', act: 2, needs: ['vela'], name: 'Passagem secreta',
+    { id: 'passagem', room: 'biblioteca', hs: 'hs_estante', act: 2, needs: ['vela', 'l_parede'], name: 'Passagem secreta',
       text: 'Você puxa o volume "História da Serra, Tomo III". A estante gira. Atrás dela, uma escada em caracol, estreita e úmida, desce até a adega. Há barro vermelho nos degraus.',
       card: 'passagem secreta' },
 
@@ -108,7 +108,7 @@ window.CASE = {
     { id: 'bandeja', room: 'copa', hs: 'hs_bandeja', name: 'Bandeja de prata',
       text: 'Bandeja de prata com um círculo limpo onde o decantador ficou. Ela passou um tempo aqui na copa antes de ir para a biblioteca.',
       card: 'bandeja deixada na copa' },
-    { id: 'pedidos', room: 'copa', hs: 'hs_pedidos', name: 'Caderno de pedidos',
+    { id: 'pedidos', room: 'copa', hs: 'hs_pedidos', needs: ['l_veneno'], name: 'Caderno de pedidos',
       text: 'Caderno de pedidos da copa, na letra de Vicente: "22h35, Sr. Torres pediu gelo. 22h38, Srta. Clarice veio buscar água."',
       card: 'quem passou pela copa', time: '22:35', suspects: ['rafael', 'clarice'] },
     { id: 'frasco', room: 'copa', hs: 'hs_samambaia', name: 'Frasco escondido',
@@ -139,13 +139,13 @@ window.CASE = {
     { id: 'sapatos', room: 'quartos', hs: 'hs_porta_rafael', door: 'Quarto de Rafael', name: 'Sapatos com barro',
       text: 'Sapatos sociais secando no aquecedor. As solas estão cheias de barro vermelho, ainda úmido.',
       card: 'sapatos com barro vermelho', suspects: ['rafael'] },
-    { id: 'plantas', room: 'quartos', hs: 'hs_porta_rafael', door: 'Quarto de Rafael', name: 'Plantas da casa',
+    { id: 'plantas', room: 'quartos', hs: 'hs_porta_rafael', door: 'Quarto de Rafael', needs: ['l_perfume'], name: 'Plantas da casa',
       text: 'Na pasta de couro, plantas antigas da casa, de 1890. Uma linha a lápis liga a biblioteca à adega, por dentro da parede.',
       card: 'plantas com a passagem marcada', suspects: ['rafael'] },
     { id: 'colonia', room: 'quartos', hs: 'hs_porta_rafael', door: 'Quarto de Rafael', name: 'Colônia amadeirada',
       text: 'Um frasco de colônia na pia: "Ébano, amadeirada intensa".',
       card: 'colônia de Rafael', suspects: ['rafael'] },
-    { id: 'carta_queimada', room: 'quartos', hs: 'hs_lareira_rafael', act: 2, name: 'Carta meio queimada',
+    { id: 'carta_queimada', room: 'quartos', hs: 'hs_lareira_rafael', act: 2, door: 'Quarto de Rafael', needs: ['l_barro'], name: 'Carta meio queimada',
       text: 'Na lareira do quarto de Rafael, ainda morna, um papel que não queimou inteiro. Na letra de Augusto: "...as escrituras são falsas... amanhã cedo levo tudo à polícia."',
       card: 'carta de Augusto queimada no quarto de Rafael', suspects: ['rafael'] },
     { id: 'enredo', room: 'quartos', hs: 'hs_porta_marina', door: 'Quarto de Marina', name: 'Caderno de Marina',
@@ -188,8 +188,12 @@ window.CASE = {
       card: 'Clarice: "deitei às 23h"' },
     { id: 'dep_clarice2', suspect: 'clarice', after: 'telefone', name: 'Clarice e o telefone',
       lines: ['Tá bom. Eu estava aqui, no telefone, das onze e pouco até quase meia-noite. Daqui eu ouvia o Vicente assobiando na copa o tempo todo. Insuportável.',
-        'Quando passei na copa para pegar água, o Rafael estava lá, mexendo na bandeja.'],
-      card: 'Clarice ao telefone, Vicente na copa', time: '23:12', suspects: ['clarice', 'vicente', 'rafael'] },
+        ],
+      card: 'Clarice ao telefone, Vicente na copa', time: '23:12', suspects: ['clarice', 'vicente'] },
+    { id: 'dep_clarice4', suspect: 'clarice', after: 'l_bandeja', name: 'Clarice viu alguém na copa',
+      lines: ['Eu fui buscar água às 22h38. E o Rafael estava lá, com a mão na bandeja.',
+        'Disse que procurava o gelo. O gelo fica do outro lado.'],
+      card: 'Clarice viu Rafael mexendo na bandeja', time: '22:38', suspects: ['clarice', 'rafael'] },
     { id: 'dep_clarice3', suspect: 'clarice', after: 'cobrancas', name: 'Clarice e as dívidas',
       lines: ['Um agiota. Satisfeito, detetive? Liguei para pedir mais prazo. Matar meu tio não paga dívida nenhuma antes de um inventário de dois anos.'],
       card: 'Clarice ligava para o agiota' },
@@ -203,7 +207,7 @@ window.CASE = {
       lines: ['Sim, eu devia a ele. E ele ia perdoar a dívida no Natal: me disse isso hoje, no jantar. Pergunte a Vicente.'],
       card: 'Augusto ia perdoar a dívida' },
 
-    { id: 'dep_marina', suspect: 'marina', name: 'Depoimento de Marina',
+    { id: 'dep_marina', suspect: 'marina', after: 'l_hora', name: 'Depoimento de Marina',
       lines: ['Eu sei descrever um fantasma, detetive. E aquele estava lá fora.',
         'Às 23h15, pela janela, vi uma figura de capa e chapéu cruzando o jardim rumo à adega. Alta, ombros quadrados... e com pressa. Fantasma não tem pressa.'],
       card: 'figura alta, de ombros quadrados, às 23h15', time: '23:15' },
@@ -246,66 +250,67 @@ window.CASE = {
     carta_queimada: 'Fantasma não precisa queimar papel... precisa?',
   },
 
-  // As perguntas do caso (solucao.js). Cada bloco tem duas, uma depois da outra, e vira uma frase pronta.
-  // Uma opção só aparece com uma pista de "de" no caderno; "certa" responde; "n" é o que Tonico diz
-  // quando a escolha não serve (cutuca, nunca entrega). "por" ordena a tela: quem matou fica por último.
+  // As quatro partes do caso; cada uma se fecha com as duas ligações dela. "por" ordena o quadro.
   blocks: [
-    { id: 'quem', por: 4, title: 'Quem matou, e por quê?', verdade: 'Rafael Torres matou Augusto para esconder que as escrituras eram falsas.', depoisDosOutros: true, precisa: 'passagem',
-      perguntas: [
-        { slot: 'q2', p: 'Por que Augusto tinha de morrer nesta noite?', ops: [
-          { t: 'Para esconder que as escrituras eram falsas', de: ['mataborrao', 'carta_queimada'], certa: true },
-          { t: 'Pela herança da pousada', de: ['testamento'], n: 'Herança demora anos no papel, Gaspar. Por que a pressa? Por que HOJE?' },
-          { t: 'Para não pagar uma dívida a ele', de: ['promissoria'], n: 'Essa dívida já venceu faz três meses. O que é que ia acontecer amanhã cedo?' },
-          { t: 'Para conseguir pagar um agiota', de: ['cobrancas'], n: 'Matar o tio não paga conta até amanhã. O que Augusto ia fazer amanhã cedo?' },
-          { t: 'Para testar a ideia de um livro', de: ['enredo'], n: 'Escritora mata no papel, Gaspar. No papel!' } ] },
-        { slot: 'q1', p: 'Quem matou Augusto?', ops: [
-          { t: 'Clarice Brandão', quem: 'clarice', n: 'Não fecha. Onde ela estava às 23h15, quando o Coronel cruzou o jardim?' },
-          { t: 'Dr. Otávio Leme', quem: 'otavio', n: 'Não fecha. Às 23h15 o Coronel estava no jardim. E o doutor, estava onde?' },
-          { t: 'Vicente', quem: 'vicente', n: 'O Vicente? Descendo escada em caracol, com aquele joelho?' },
-          { t: 'Marina Sales', quem: 'marina', n: 'Mas foi ela que VIU o Coronel lá fora, Gaspar. Não dá pra estar nos dois lugares.' },
-          { t: 'Rafael Torres', quem: 'rafael', certa: true } ] } ] },
-    { id: 'como', por: 3, title: 'Como Augusto foi envenenado?', verdade: 'O veneno foi posto no decantador de conhaque, enquanto a bandeja esperava sozinha na copa.',
-      perguntas: [
-        { slot: 'c1', p: 'Onde o assassino pôs o veneno?', ops: [
-          { t: 'No decantador, a garrafa do conhaque', de: ['decantador'], certa: true },
-          { t: 'Direto na taça', de: ['taca'], n: 'Se fosse só na taça, a garrafa estava limpa. Ela estava limpa?' },
-          { t: 'No sedativo do médico', de: ['sedativo'], n: 'O rótulo diz dose leve. E o amargo estava em outro lugar, não estava?' },
-          { t: 'No vinho do jantar', de: ['toalha'], n: 'Esse vinho foi parar na toalha, Gaspar. Ninguém bebeu.' } ] },
-        { slot: 'c2', p: 'Quando ele teve a chance de fazer isso?', ops: [
-          { t: 'Enquanto a bandeja esperava sozinha na copa', de: ['bandeja', 'pedidos', 'dep_clarice2'], certa: true },
-          { t: 'Durante a briga no jantar', de: ['toalha'], n: 'No jantar era vinho. O veneno estava no conhaque!' },
-          { t: 'Às 22h, junto com o sedativo', de: ['sedativo', 'dep_otavio'], n: 'Às dez o conhaque ainda nem tinha chegado na biblioteca. Por onde ele passou antes?' },
-          { t: 'Depois das 23h, durante o jogo de cartas', de: ['cartas'], n: 'Às 23h05 já teve o baque, Gaspar. Tem que ser antes!' } ] } ] },
-    { id: 'quarto', por: 2, title: 'Como entraram no quarto trancado?', verdade: 'Entraram por uma escada escondida que vem da adega e pararam o relógio em 23h20, para a culpa cair na lenda.',
-      perguntas: [
-        { slot: 't1', p: 'Por onde entraram na biblioteca depois da morte?', ops: [
-          { t: 'Por uma escada escondida que vem da adega', de: ['passagem', 'escada_adega'], certa: true },
-          { t: 'Pela porta', de: ['porta'], n: 'A chave estava do lado de dentro. Por ali ninguém entrou antes do Vicente.' },
-          { t: 'Pela janela', de: ['janela'], n: 'Trancada e sequinha. Com essa chuva, ia molhar tudo.' },
-          { t: 'Atravessando a parede, como fantasma', de: ['lenda'], n: 'É o que eu digo desde o começo! Não? Tá bom. Não.' } ] },
-        { slot: 't2', p: 'Por que o relógio está parado em 23h20?', ops: [
-          { t: 'Alguém parou os ponteiros para imitar a lenda', de: ['lenda'], certa: true },
-          { t: 'Foi a hora em que Augusto morreu', de: ['relogio'], n: 'Você girou esse ponteiro com um dedo. Isso aí não prova hora nenhuma.' },
-          { t: 'O relógio caiu junto com o baque', de: ['dep_vicente'], n: 'O baque foi às 23h05. O relógio diz 23h20. Ele caiu atrasado?' },
-          { t: 'Para culpar quem estava jogando cartas', de: ['cartas'], n: 'Das 23h às 23h40 um vigiava o outro. Isso é álibi, não é culpa.' } ] } ] },
-    { id: 'fantasma', por: 1, title: 'Quem era o Coronel de Capa?', verdade: 'O Coronel era gente de verdade: saiu na chuva com a capa e deixou cheiro de colônia no chapéu.',
-      perguntas: [
-        { slot: 'f1', p: 'O que mostra que o Coronel era gente, e não fantasma?', ops: [
-          { t: 'A capa dele está encharcada de chuva', de: ['capa', 'capa2'], certa: true },
-          { t: 'O jornal conta a história dele', de: ['lenda'], n: 'Isso me dá MAIS medo, Gaspar! Me mostra uma coisa que fantasma não faz!' },
-          { t: 'O relógio parou bem na hora dele', de: ['relogio'], n: 'Isso é coisa de fantasma! Eu quero uma coisa que só gente faz.' },
-          { t: 'A porta estava trancada por dentro', de: ['porta'], n: 'Porta trancada é o que fantasma mais gosta! Me mostra uma coisa de gente.' } ] },
-        { slot: 'f2', p: 'Que marca pode dizer quem usou a roupa do Coronel?', ops: [
-          { t: 'O cheiro de colônia no chapéu', de: ['chapeu', 'colonia'], certa: true },
-          { t: 'A água pingando da capa', de: ['capa', 'capa2'], n: 'Chuva molha todo mundo igual. O que só UMA pessoa deixaria ali?' },
-          { t: 'As pegadas borradas na porta do jardim', de: ['portajardim'], n: 'Estão borradas, já passou todo mundo por cima. O que ficou na ROUPA?' },
-          { t: 'O retrato dele no jornal', de: ['lenda'], n: 'Esse aí morreu em 1890, Gaspar. Quem usou a roupa HOJE?' } ] } ] },
+    { id: 'quem', por: 4, title: 'Quem matou, e por quê?' },
+    { id: 'como', por: 3, title: 'Como Augusto foi envenenado?' },
+    { id: 'quarto', por: 1, title: 'O que houve no quarto trancado?' },
+    { id: 'fantasma', por: 2, title: 'Quem era o Coronel de Capa?' },
   ],
+
+  // Ligações (ligar.js): levar uma pista de "a" até uma de "b" (ou o contrário), ou até a pessoa que
+  // contou "sabe". q = a dúvida no quadro; frase = o que Gaspar entende; visao = o pedaço da noite que
+  // passa na cabeça dele; abre = o que muda na casa. Outras pistas e falas pedem o id daqui em
+  // needs/after. A ordem é a das dicas.
+  ligacoes: [
+    { id: 'l_hora', parte: 'quarto', a: ['relogio'], b: ['lenda'], q: 'Por que o relógio parou justo em 23h20?',
+      visao: 'Uma mão empurra o ponteiro com um dedo. 23h20. Depois deita o relógio no chão, sem barulho.',
+      frase: 'O relógio não parou. Foi parado. Alguém leu a lenda e escolheu 23h20 para a culpa cair no Coronel.',
+      abre: 'Na sala de jantar, Marina fechou o caderno. Agora ela quer contar o que viu.' },
+    { id: 'l_capa', parte: 'fantasma', a: ['capa', 'chapeu', 'capa2'], b: [], pessoa: { quem: 'marina', sabe: 'dep_marina' }, q: 'Quem é a figura que cruzou o jardim?',
+      visao: '23h15. Alguém tira a capa do cabideiro da casa, abaixa a cabeça e corre na chuva.',
+      frase: 'O Coronel que Marina viu era gente de carne e osso, com a capa e o chapéu do cabideiro.',
+      abre: 'Tonico respira fundo. Se é gente, ele topa entrar na adega, no fim do jardim.' },
+    { id: 'l_parede', parte: 'quarto', a: ['barro'], b: ['vela', 'escada_adega', 'passagem'], q: 'De onde veio o barro, se perto da porta não há marca nenhuma?',
+      visao: 'Passos molhados sobem em caracol por dentro da parede. Os livros se afastam.',
+      frase: 'Ninguém passou pela porta. Entraram pela parede, por um caminho que vem da adega.',
+      abre: 'A estante da biblioteca abre de algum jeito. À luz de vela, dá para achar como.' },
+    { id: 'l_perfume', parte: 'fantasma', a: ['chapeu'], b: ['colonia'], q: 'De quem é o cheiro no chapéu?',
+      visao: 'Diante do espelho, dois toques de colônia no pescoço. Mais tarde, um chapéu que não é dele.',
+      frase: 'O chapéu do Coronel tem a colônia de Rafael Torres.',
+      abre: 'Agora você tem motivo para abrir a pasta de couro no quarto de Rafael.' },
+    { id: 'l_barro', parte: 'quem', a: ['sapatos'], b: ['barro', 'passagem'], q: 'Quem andou na biblioteca com barro nos pés?',
+      visao: 'Sapatos finos atravessam a biblioteca no escuro. Dois passos, e param ao lado da poltrona.',
+      frase: 'O barro dos sapatos de Rafael é o mesmo da biblioteca. Ele jurou que não saiu do quarto, e saiu.',
+      abre: 'Rafael mentiu. Se ele tentar esconder alguma coisa no quarto, você já pode revirar tudo.' },
+    { id: 'l_veneno', parte: 'como', a: ['frasco'], b: ['decantador'], q: 'Onde o veneno foi posto?',
+      visao: 'Um frasquinho vira sobre o cristal. Três gotas, talvez quatro. A tampa volta para o lugar.',
+      frase: 'O veneno saiu deste frasco e foi posto no decantador, antes de o conhaque chegar à biblioteca.',
+      abre: 'Na copa, Vicente tira a mão de cima do caderno de pedidos. "Pode ler tudo, senhor."' },
+    { id: 'l_bandeja', parte: 'como', a: ['pedidos'], b: ['bandeja'], pede: ['dep_vicente'], q: 'Quem chegou perto do conhaque antes de Augusto?',
+      falta: 'Mas quanto tempo essa bandeja ficou aqui sozinha, Gaspar? O Vicente deve saber.',
+      visao: '22h35. "Só um pouco de gelo." Vicente responde do corredor, de costas, fechando as janelas.',
+      frase: 'Enquanto a bandeja esperava na copa, só dois hóspedes passaram por ela: Rafael e Clarice.',
+      abre: 'No escritório, Clarice soube do caderno. Ela tem uma coisa para contar.' },
+    { id: 'l_carta', parte: 'quem', a: ['mataborrao'], b: ['carta_queimada'], q: 'O que aconteceu com a carta de Augusto?',
+      visao: 'No escuro do apagão, alguém se ajoelha diante da lareira e espera o papel pegar fogo.',
+      frase: 'Augusto ia levar a prova da fraude à polícia. Rafael pegou a carta e tentou queimar.',
+      abre: 'Esse é o motivo. Falta dizer isso na frente de todo mundo.' },
+  ],
+  // o que Tonico diz quando as pistas não combinam
+  juntar: {
+    primeira: 'Gaspar, tem duas coisas nesse caderno falando da mesma hora... eu acho. Pega uma e encosta na outra!',
+    quase: ['Opa. Tem alguma coisa aí, Gaspar. Mas não é bem com isso.', 'Tá quente! Quer dizer, tá frio aqui, mas a ideia tá quente.'],
+    nada: ['Encostei uma na outra e não aconteceu nada. Nem fantasma apareceu.', 'Uma coisa não tem nada a ver com a outra. Eu acho. Quem sabe é você.', 'Hmm. Não. Isso aí não se conversa.', 'Bonito. Mas não explica nada, né?'],
+    jaFoi: 'Isso você já juntou, Gaspar. Tá lá no quadro.',
+    forcando: 'Você tá forçando, Gaspar. Guarda isso e olha a casa de novo.',
+    perto: { taca: ['como'], portajardim: ['quem', 'fantasma', 'quarto'], escada_adega: ['quem'], relogio: ['quarto'] },
+  },
 
   // O reconto final: cada passo com as pistas que o provam.
   retell: [
     { text: 'À tarde, Augusto descobriu que as escrituras trazidas por Rafael Torres eram falsas e rascunhou uma carta para a polícia.', proof: ['mataborrao', 'contrato'] },
-    { text: '22h35: com a bandeja esperando na copa, Rafael "pediu gelo" e despejou o veneno no decantador.', proof: ['pedidos', 'dep_clarice2', 'frasco', 'bandeja'] },
+    { text: '22h35: com a bandeja esperando na copa, Rafael "pediu gelo" e despejou o veneno no decantador.', proof: ['pedidos', 'dep_clarice4', 'frasco', 'bandeja'] },
     { text: '22h45: Vicente levou o decantador. Augusto trancou a porta, como toda noite, e bebeu. Às 23h05, o baque.', proof: ['dep_vicente', 'taca', 'decantador', 'dep_otavio'] },
     { text: '23h15: vestindo a capa e o chapéu do vestíbulo, Rafael cruzou o jardim até a adega, que Vicente deixava só no trinco. Marina viu um "fantasma" com pressa e ombros quadrados.', proof: ['capa', 'chapeu', 'colonia', 'dep_marina', 'portajardim', 'dep_vicente2'] },
     { text: 'Pela passagem do Coronel, marcada nas plantas que ele trouxe, subiu à biblioteca, levou a carta e parou o relógio em 23h20, a hora da lenda.', proof: ['plantas', 'passagem', 'barro', 'relogio', 'lenda'] },
@@ -315,17 +320,4 @@ window.CASE = {
   culprit: 'rafael',
   culpritLine: 'As brumas baixaram. Agora todo mundo consegue ver você, Rafael Torres.',
 
-  // Dicas nível 3: uma pergunta por bloco ainda aberto (nunca a resposta)
-  questions: {
-    quem: 'Quem perderia mais se Augusto vivesse até amanhã de manhã?',
-    como: 'O decantador passou por quais mãos antes de chegar à biblioteca?',
-    quarto: 'Se nem a porta nem a janela foram usadas, por onde entra o vento que a vela sentiu?',
-    fantasma: 'Fantasmas não molham capas. Quem, nesta casa, tem os ombros que Marina descreveu?',
-  },
-  compare: {
-    quem: 'Compare o que está escrito no mata-borrão com quem diz que a venda era só "questão de tempo".',
-    como: 'Ponha lado a lado a bandeja da copa e o caderno de pedidos.',
-    quarto: 'Compare a hora do relógio com o que o médico diz sobre o corpo, e com a lenda do vestíbulo.',
-    fantasma: 'Compare o cheiro do chapéu com os frascos dos quartos.',
-  },
 };

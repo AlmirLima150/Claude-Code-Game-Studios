@@ -57,7 +57,7 @@ window.CASE.acusacao = {
       fala: ['@rafael Muito bem, um desentendimento sobre papéis. Isso eu resolvo com papéis.', 'O conhaque passou pela copa, pelo mordomo, pela biblioteca. Por mim, não.', '*inclina*: Eu nem cheguei perto daquela bandeja.'],
       certas: {
         pedidos: ['> Chegou às 22h35. Está no caderno da copa, na letra de Vicente: "Sr. Torres pediu gelo." A bandeja estava lá, sozinha, até 22h45.', '@vicente Eu anoto até o gelo, senhor.', '@rafael *nervoso* Rafael procura uma resposta no bolso do paletó.'],
-        dep_clarice2: ['> Clarice foi buscar água às 22h38. E o senhor estava lá, mexendo na bandeja.', '@clarice *inclina*: Você disse que procurava o gelo. O gelo fica do outro lado da copa.', '@rafael *nervoso* Rafael procura uma resposta no bolso do paletó.'],
+        dep_clarice4: ['> Clarice foi buscar água às 22h38. E o senhor estava lá, mexendo na bandeja.', '@clarice *inclina*: Você disse que procurava o gelo. O gelo fica do outro lado da copa.', '@rafael *nervoso* Rafael procura uma resposta no bolso do paletó.'],
       },
       quase: {
         bandeja: ['> A bandeja ficou na copa das 22h30 às 22h45, sem ninguém por perto.', '@rafael Sem ninguém por perto. O senhor mesmo disse.', '*calmo*: Ponha alguém ao lado dela, detetive. Um nome.'],

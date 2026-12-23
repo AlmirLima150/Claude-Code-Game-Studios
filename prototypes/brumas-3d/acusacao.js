@@ -17,7 +17,7 @@ function olhaNaAcusacao(id) {
 }
 
 function startAccusation() {
-  scene = 'accuse'; unlockMouse(); down.clear(); closeBox();
+  guarda1(); scene = 'accuse'; unlockMouse(); down.clear(); closeBox();
   ['bottom', 'cross', 'prompt', 'lockTip', 'hint', 'banner', 'partner', 'salvo'].forEach(e => show(e, false));
   state.accuse = { rodada: -1, erros: 0, limpa: true, usadas: new Set(), fora: new Set(), primeiras: 0, nada: 0, lado: 0, alvoLado: 0, escuro: 0, depois: null, fuga: false };
   $('objective').textContent = 'A acusação'; $('fade').style.opacity = 1; SFX.door(); events.push({ type: 'accuse' });

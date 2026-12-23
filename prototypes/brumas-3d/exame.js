@@ -365,7 +365,7 @@ function pintaExame(ultimo = -1) {
   if (ok && e.def.fim) h += `<p class="agora">${esc(e.def.fim)}</p>`;
   $('exTexto').innerHTML = h; $('exTexto').scrollTop = 1e5;
   $('exNota').textContent = ok && e.novo ? 'Anotado no caderno: ' + clueById[e.id].name : '';
-  $('exSair').textContent = semTeclas(e.volta ? 'Voltar ao caderno (E)' : ok ? 'Guardar (E)' : 'Largar (Esc)'); $('exSair').classList.toggle('here', ok);
+  $('exSair').textContent = semTeclas(e.volta ? 'Voltar ao caderno (E)' : ok ? 'Guardar (E)' : e.avisou ? 'Largar mesmo assim (Esc)' : 'Largar (Esc)'); $('exSair').classList.toggle('here', ok); show('exLevar', ok);
 }
 /** O detalhe i está virado para a câmera, liberado e ainda não visto? */
 function exVisivel(i) {
@@ -389,13 +389,24 @@ function exTecla() {
   const i = exPerto(telaL() * 0.4, telaA() / 2, 1e5);
   if (i >= 0) veDetalhe(i); else { $('exNota').textContent = 'Nada deste lado. Gire para ver o resto.'; exame.dica = 2.5; }
 }
+/** Geometria e papéis de uma pista saem da memória; os materiais do cenário ficam. */
+function descartaModelo(g) {
+  g.traverse(m => {
+    if (!m.isMesh) return; m.geometry.dispose();
+    for (const mt of [].concat(m.material)) if (!exComuns.has(mt)) { if (mt.map) mt.map.dispose(); mt.dispose(); }
+  });
+}
+const faltamDetalhes = n => n === 1 ? 'falta 1 detalhe' : `faltam ${n} detalhes`;
+/** Sair pelo jogador: com detalhes por ver, avisa uma vez que a pista ainda não foi anotada. */
+function larga() {
+  const e = exame; if (exCompleto() || e.volta || e.avisou) { fechaExame(); return; }
+  e.avisou = true; e.dica = 0; const n = e.def.d.length - e.vistos.size; SFX.wrong();
+  $('exNota').textContent = `Ainda ${faltamDetalhes(n)}. Se largar agora, esta pista não vai para o caderno.`; $('exSair').textContent = semTeclas('Largar mesmo assim (Esc)');
+}
 function fechaExame() {
   const e = exame; if (!e) return;
   exame = null; state.mode = null; e.marcas.forEach(m => { exScene.remove(m); m.material.dispose(); });
-  e.mod.g.traverse(m => { // geometria e papéis desta pista saem da memória; os materiais do cenário ficam
-    if (!m.isMesh) return; m.geometry.dispose();
-    for (const mt of [].concat(m.material)) if (!exComuns.has(mt)) { if (mt.map) mt.map.dispose(); mt.dispose(); }
-  }); exPivot.clear();
+  descartaModelo(e.mod.g); exPivot.clear();
   show('exame', false); show('bottom'); show('cross'); if (state.partnerT > 0) show('partner'); canvas.style.cursor = ''; SFX.page();
   if (e.pendente) { if (e.id === 'passagem') { state.passageOpen = 0.001; SFX.creak(); } afterFind(); }
   if (e.volta) { voltaAoCaderno(); return; }
@@ -435,4 +446,4 @@ canvas.addEventListener('pointermove', (ev) => {
 });
 addEventListener('pointerup', (ev) => { if (!exame || !exame.drag || !ev.isPrimary) return; const andou = exame.drag.andou; exame.drag = null; if (andou < TREMOR) { const i = exPerto(...naTela(ev), tune.examRadius); if (i >= 0) veDetalhe(i); } });
 canvas.addEventListener('wheel', (ev) => { if (!exame) return; ev.preventDefault(); exame.alvo = Math.max(1.5, Math.min(5, exame.alvo * (ev.deltaY > 0 ? 1.12 : 0.89))); }, { passive: false });
-$('exSair').onclick = () => fechaExame();
+$('exSair').onclick = () => larga();
