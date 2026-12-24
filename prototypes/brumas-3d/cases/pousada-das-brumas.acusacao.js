@@ -214,7 +214,7 @@ window.CASE.acusacao = {
   },
   resumo: {
     todas: 'Rafael contestou cinco vezes e você derrubou todas de primeira.',
-    varias: 'Rafael contestou cinco vezes. Você derrubou {n} de primeira.',
+    varias: 'Rafael contestou cinco vezes. Você derrubou {n} de primeira, sem erro, dica nem prova pela metade.',
     nenhuma: 'Rafael contestou cinco vezes. Foi por pouco, mas a sala inteira ajudou.',
   },
 };

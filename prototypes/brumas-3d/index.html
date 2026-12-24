@@ -206,7 +206,7 @@ function reset() {
   state = {
     t: 0, found: [], act: 1, solved: new Set(), status: {}, pins: [], lastFind: 0,
     hintLevel: 0, hintKey: '', banner: null, partnerLine: C.partnerIntro, partnerT: 0, hintT: 0, box: null, panel: null,
-    maskFall: [], tab: 'pistas', ligadas: [], juntaErros: {}, nadas: 0, levando: null, avisadas: 0, prontas: [], licao: 0, acusou: false, seenRooms: new Set(['biblioteca']), visited: new Set(['biblioteca']),
+    maskFall: [], tab: 'pistas', ligadas: [], juntaErros: {}, nadas: 0, levando: null, avisadas: 0, prontas: [], licao: 0, acusou: false, acu: null, seenRooms: new Set(['biblioteca']), visited: new Set(['biblioteca']),
     passageOpen: 0, room: 'biblioteca', retellN: 0,
   };
 }
@@ -424,7 +424,7 @@ function drawMask(cv, solved, revealName) {
 }
 function finish() { closeAll(); state.acusou = true; salva(); startAccusation(); } // a acusação fica em acusacao.js
 function showEnd() {
-  scene = 'results'; apagaSalvo(); SFX.unmask(); state.retellN = 0; unlockMouse();
+  scene = 'results'; guardaPonto(); apagaSalvo(); SFX.unmask(); state.retellN = 0; unlockMouse();
   events.push({ type: 'solved' });
   renderEnd(); show('end'); ['top', 'bottom', 'partner', 'banner', 'hint', 'box', 'cross', 'prompt', 'lockTip'].forEach(e => show(e, false));
 }
@@ -436,7 +436,7 @@ function renderEnd() {
     h += `<div class="step">${esc(s.text)}<div class="pr">Provas: ${s.proof.map(id => isFound(id) ? `<span>${esc(entry(id).name)}</span>` : `<i>${esc(entry(id).name)} (você não chegou a ver)</i>`).join(' · ')}</div></div>`;
   });
   h += n < C.retell.length ? '<button class="btn big" id="nextStep">Continuar o reconto (Enter)</button>'
-    : `<p>${esc(fim.erros)} ${esc(fim.epilogo)} ${esc(fim.custo)}</p><p style="color:#a9b8ca">${esc(resumoDaAcusacao())} Caso encerrado em ${Math.round(state.t / 60)} minutos, com ${state.found.length} anotações no caderno. ${esc(fim.outro)}</p><button class="btn big" id="again">Jogar de novo</button>`;
+    : `<p>${esc(fim.erros)} ${esc(fim.epilogo)} ${esc(fim.custo)}</p><p style="color:#a9b8ca">${esc(resumoDaAcusacao())} Caso encerrado em ${Math.round(state.t / 60)} minutos, com ${state.found.length} anotações no caderno. ${esc(fim.outro)}</p><p style="color:#a9b8ca">No menu, "Refazer a acusação" é uma tentativa nova, sem repetir a investigação.</p><button class="btn big" id="again">Voltar ao menu</button>`;
   $('endText').innerHTML = semTeclas(h);
   const nb = $('nextStep'); if (nb) nb.onclick = () => { state.retellN++; SFX.page(); renderEnd(); };
   const ag = $('again'); if (ag) ag.onclick = () => location.reload();
@@ -947,10 +947,19 @@ function blocked(x, z) {
   return null;
 }
 let bumpMsgT = 0;
+/** Bateu só de quina (batente de porta, pé de móvel): escorrega para o lado que está livre. */
+function contorna(eixo, x, z, passo) {
+  for (let d = 0.08; d <= tune.cornerSlip; d += 0.08) for (const s of [-d, d]) {
+    const [ax, az] = eixo === 'x' ? [s, 0] : [0, s];
+    if (blocked(x + ax, z + az)) continue;
+    const k = Math.min(passo, d) / d; if (!blocked(player.x + ax * k, player.z + az * k)) { player.x += ax * k; player.z += az * k; }
+    return;
+  }
+}
 function move(dx, dz) {
   let hitC = null;
-  const nx = player.x + dx; const c1 = blocked(nx, player.z); if (!c1) player.x = nx; else hitC = c1;
-  const nz = player.z + dz; const c2 = blocked(player.x, nz); if (!c2) player.z = nz; else hitC = hitC || c2;
+  const nx = player.x + dx; const c1 = blocked(nx, player.z); if (!c1) player.x = nx; else { hitC = c1; contorna('z', nx, player.z, Math.abs(dx)); }
+  const nz = player.z + dz; const c2 = blocked(player.x, nz); if (!c2) player.z = nz; else { hitC = hitC || c2; contorna('x', player.x, nz, Math.abs(dz)); }
   if (hitC && hitC.msg && bumpMsgT <= 0) { openBox('', esc(hitC.msg()), []); SFX.bump(); bumpMsgT = 4; down.clear(); }
 }
 
