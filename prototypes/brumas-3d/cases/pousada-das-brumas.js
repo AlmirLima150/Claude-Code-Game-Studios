@@ -302,6 +302,7 @@ window.CASE = {
     primeira: 'Gaspar, tem duas coisas nesse caderno falando da mesma hora... eu acho. Pega uma e encosta na outra!',
     quase: ['Opa. “{pista}” tem a ver com isso, Gaspar. Mas o par é outro.', 'Tá quente! “{pista}” entra na resposta, mas não com essa.'],
     nada: ['Encostei uma na outra e não aconteceu nada. Nem fantasma apareceu.', 'Uma coisa não tem nada a ver com a outra. Eu acho. Quem sabe é você.', 'Hmm. Não. Isso aí não se conversa.', 'Bonito. Mas não explica nada, né?'],
+    pronta: 'Gaspar, acho que já dá pra responder uma: “{q}” Olha no caderno.',
     jaFoi: 'Isso você já juntou, Gaspar. Tá lá no quadro.',
     forcando: 'Você tá forçando, Gaspar. Guarda isso e olha a casa de novo.',
     perto: { taca: ['como'], portajardim: ['quem', 'fantasma', 'quarto'], escada_adega: ['quem'], relogio: ['quarto'] },

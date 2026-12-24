@@ -199,3 +199,6 @@ body { font-variant-numeric: tabular-nums; }
 .toque #versao { right: var(--lado); bottom: 12px; font-size: 14px; }
 .toque #licao { left: 27%; right: 27%; top: 74px; bottom: auto; font-size: calc(16px * var(--esc)); padding: 8px 12px 9px; gap: 10px; } .toque #licao .btn { font-size: 14px; } .toque #ui:has(#exame:not(.hidden)) #licao { left: var(--lado); right: 38%; top: auto; bottom: 34px; }
 .toque #ui:has(#banner:not(.hidden, .menor)) #licao { visibility: hidden; } .toque #banner.menor { top: 134px; left: 27%; right: 27%; font-size: 16px; } .toque #opcoes { left: 12%; right: 12%; } .toque .opl { padding: 7px 2px 8px; } .toque .opl b { font-size: 17px; } .toque .opl span { font-size: 14px; } .toque .opv { min-width: 210px; } .toque .opv > .btn:only-child { min-width: 170px; }
+
+/* perguntas em aberto, no alto do caderno */
+.abertas { border: 1px solid #2a232055; padding: 8px 14px; margin-bottom: 12px; } .abertas p { margin: 4px 0; } .abertas span { font-style: italic; color: #7d6f58; } .abertas p.da span { font-style: normal; font-weight: 600; color: #8e2a2a; }
