@@ -262,9 +262,10 @@ function blackout() {
 /** O que dizer quando a porta de um cômodo está fechada: o que a abre, e onde está. */
 function comoAbrir(sala) {
   const r = roomById[sala], c = r.unlockBy && !isFound(r.unlockBy) && clueById[r.unlockBy];
-  return c ? `A ${r.name.toLowerCase()} está trancada e Vicente só abre com um bom motivo. Examine “${c.name}”, em ${roomById[c.room].name}.` : null;
+  return c ? [c.room, `A ${r.name.toLowerCase()} está trancada e Vicente só abre com um bom motivo. Examine “${c.name}”, em ${roomById[c.room].name}.`] : null;
 }
-/** Como chegar a uma anotação que falta (pista ou depoimento), começando pelo que ela exige. */
+/** Como chegar a uma anotação que falta (pista ou depoimento), começando pelo que ela exige.
+ *  Devolve [cômodo, frase, é conversa] ou null. */
 function caminhoAte(id, vistos = new Set()) {
   if (isFound(id) || vistos.has(id)) return null;
   vistos.add(id);
@@ -272,11 +273,11 @@ function caminhoAte(id, vistos = new Set()) {
   if (t) {
     if (t.after && !sabe(t.after)) return caminhoAte(t.after, vistos);
     const s = susById[t.suspect], sala = salaDe(s);
-    return (!unlocked(sala) && comoAbrir(sala)) || `Há mais para ouvir. Fale com ${s.name}, em ${roomById[sala].name}.`;
+    return (!unlocked(sala) && comoAbrir(sala)) || [sala, `Há mais para ouvir. Fale com ${s.name}, em ${roomById[sala].name}.`, true];
   }
   if (!c || (c.act || 1) > state.act) return null;
   for (const n of c.needs || []) if (!sabe(n)) return caminhoAte(n, vistos);
-  return (!unlocked(c.room) && comoAbrir(c.room)) || `Falta “${c.name}”. Procure ${c.onde || 'em ' + (c.door || roomById[c.room].name)}.`;
+  return (!unlocked(c.room) && comoAbrir(c.room)) || [c.room, `Falta “${c.name}”. Procure ${c.onde || 'em ' + (c.door || roomById[c.room].name)}.`];
 }
 /** O primeiro passo que dá para dar agora rumo às ligações que faltam (e à passagem). */
 function proximoPasso() {
@@ -306,8 +307,12 @@ function hint() {
   if (podeAcusar()) body = 'Você já entendeu tudo. Abra O caso (Tab) e reúna todos.';
   else if (l) body = dicaDeLigacao(l, n);
   else if (n === 2 && falta) body = `Falta uma pista para esta dúvida: ${falta.q}`;
-  else if (n > 1 && proximoPasso()) body = proximoPasso();
+  else if (proximoPasso()) {
+    const [sala, frase, conversa] = proximoPasso();
+    body = n > 1 ? frase : conversa ? `Alguém em ${roomById[sala].name} tem algo novo a dizer.` : `Ainda há algo para ver em: ${roomById[sala].name}. Procure o brilho âmbar.`;
+  }
   else body = pend.length ? 'Ainda há o que ver em: ' + pend.join(', ') + '. Procure o brilho âmbar.' : 'Você já viu tudo por enquanto. Algo vai mudar quando seu caderno estiver mais cheio.';
+  state.banner = null; show('banner', false); // quem pediu a dica quer ler a dica
   $('hintTitle').textContent = title; $('hintText').textContent = semTeclas(body); show('hint');
   state.hintT = duracao(14); state.lastFind = state.t; events.push({ type: 'hint', level: state.hintLevel });
 }
@@ -655,6 +660,8 @@ cyl(0.025, 0.05, 0.03, M.brass, 0, 0.13, 0, { parent: lampModel });
 const handle = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.005, 6, 16, Math.PI), M.brass); handle.position.y = 0.16; lampModel.add(handle);
 const candleModel = new THREE.Group(); candleModel.position.y = -0.06; candleModel.scale.setScalar(0.85); hand.add(candleModel); candleModel.visible = false;
 cyl(0.06, 0.07, 0.015, M.brass, 0, 0, 0, { parent: candleModel }); cyl(0.018, 0.02, 0.12, M.wax, 0, 0.015, 0, { parent: candleModel });
+// no apagão a sala de jantar ficava quase preta: uma luz fraca ao lado de Marina, longe da toalha branca
+const luzJantar = new THREE.PointLight(0xffb06a, 0, 4.5, 2); world.add(luzJantar);
 const handFlame = new THREE.Mesh(new THREE.ConeGeometry(0.012, 0.04, 8), M.flame); handFlame.position.y = 0.155; candleModel.add(handFlame);
 hand.traverse(m => { if (m.isMesh) { m.castShadow = false; m.renderOrder = 10; } });
 const hemi = new THREE.HemisphereLight(0x5a6a8c, 0x1a1410, 0);
@@ -664,6 +671,7 @@ const moon = new THREE.DirectionalLight(0x8aa8d8, 0); moon.position.set(-6, 10, 
 function applyAct() {
   const act2 = state.act === 2;
   luzDoAto(state.act); for (const g of velas) g.visible = act2;
+  const m = people.marina.position; luzJantar.position.set(m.x + (4 - m.x) * 0.25, 2.1, m.z + (12 - m.z) * 0.25); luzJantar.intensity = act2 ? tune.diningLight : 0;
   lampModel.visible = !act2; candleModel.visible = act2;
   cesto.visible = act2;
   if (act2) {
@@ -873,6 +881,14 @@ function findTarget(ponto = centre) {
 }
 let promptAtual = '';
 const kE = TOQUE ? '' : '<kbd>E</kbd>';
+const raioVela = new THREE.Raycaster(), rumos = [-0.6, 0, 0.6].map(x => new THREE.Vector2(x, 0)); let abafado = 1;
+/** De 1 (longe de tudo) a tune.candleNear (cara na parede), mudando aos poucos. */
+function abafaPertoDaParede(dt) {
+  let perto = tune.candleReach; raioVela.far = tune.candleReach; camera.updateMatrixWorld();
+  for (const r of rumos) { raioVela.setFromCamera(r, camera); const h = raioVela.intersectObjects(rayBlockers, false)[0]; if (h) perto = Math.min(perto, h.distance); }
+  const alvo = lerp(tune.candleNear, 1, Math.max(0, Math.min(1, (perto - 0.4) / (tune.candleReach - 0.4))));
+  return abafado += (alvo - abafado) * Math.min(1, dt * 6);
+}
 function promptFor(o) {
   const d = o.userData, j = juntarCom(o); if (j) return `${kE}${esc(j.rotulo)}`;
   if (d.suspect) { const s = susById[d.suspect]; const news = C.talks.some(t => t.suspect === s.id && !isFound(t.id) && (!t.after || sabe(t.after))); return `${kE}Falar com ${esc(s.name)}${news ? '' : ' <span style="color:#8e8470">(nada novo)</span>'}`; }
@@ -988,7 +1004,8 @@ function update(dt) {
   lantern.angle = tune.lanternAngle;
   if (state.candleOutT > 0) state.candleOutT -= dt;
   const out = state.candleOutT > 0 ? Math.max(0, 1 - Math.min(1, state.candleOutT, 2.2 - state.candleOutT) * 3) : 1;
-  handLight.intensity = act2 ? tune.candleIntensity * flick * out * lerp(1, scene === 'accuse' ? tune.accuseLight : tune.talkLight, luzLado) : 0.35 * (1 - luzLado);
+  const abafa = act2 ? abafaPertoDaParede(dt) : 1; // encostado numa parede a vela estourava a tela
+  handLight.intensity = act2 ? tune.candleIntensity * flick * out * lerp(1, scene === 'accuse' ? tune.accuseLight : tune.talkLight, luzLado) * abafa : 0.35 * (1 - luzLado);
   handFlame.scale.y = flick * 1.1 * out; handFlame.visible = out > 0.05;
   lightsTick(act2, flick);
   // relâmpagos
@@ -1049,7 +1066,7 @@ function update(dt) {
   // textos temporários
   tempoSala += dt; $('top').classList.toggle('quieto', tempoSala > 4 && !state.panel); $('bottom').classList.toggle('quieto', locked && state.t > 14 && !$('bSolve').classList.contains('pulse'));
   if (scene === 'play') { avisaLigacao(); maoTick(); licaoTick(); salvaTick(); }
-  if (state.partnerT > 0) { state.partnerT -= dt; if (state.partnerT <= 0) show('partner', false); }
+  if (state.partnerT > 0 && !state.box && !(state.hintT > 0)) { state.partnerT -= dt; if (state.partnerT <= 0) show('partner', false); }
   if (state.banner && !state.panel && !state.mode) { state.banner.sec -= dt; state.banner.t0 += dt; if (state.banner.t0 > 7) $('banner').classList.add('menor'); if (state.banner.sec <= 0) fechaBanner(); }
   if (state.hintT > 0) { state.hintT -= dt; if (state.hintT <= 0) show('hint', false); }
   $('bHint').classList.toggle('pulse', state.t - state.lastFind > tune.hintPulseAfter);

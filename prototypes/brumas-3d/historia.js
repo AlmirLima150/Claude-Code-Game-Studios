@@ -207,4 +207,5 @@ function historiaTick(dt) {
   const dx = x - player.x, dz = z - player.z; let d = Math.atan2(-dx, -dz) - player.yaw; d = Math.atan2(Math.sin(d), Math.cos(d));
   player.yaw += d * k; player.pitch += (Math.atan2(y - EYE, Math.hypot(dx, dz)) - 0.16 - player.pitch) * k; // o assunto fica acima da caixa
 }
-{ const l = document.createElement('div'); l.className = 'btns teste'; l.innerHTML = '<button class="btn big" id="bHistoria">Testar a cena nova: "Peraí, Tonico!"</button>'; $('bStart').parentNode.after(l); $('bHistoria').onclick = () => comecaHistoria(); }
+// a cena de teste não aparece para o público: só com ?teste no endereço
+if (/[?&]teste\b/.test(location.search)) { const l = document.createElement('div'); l.className = 'btns teste'; l.innerHTML = '<button class="btn big" id="bHistoria">Testar a cena nova: "Peraí, Tonico!"</button>'; $('bStart').parentNode.after(l); $('bHistoria').onclick = () => comecaHistoria(); }
