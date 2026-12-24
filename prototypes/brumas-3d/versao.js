@@ -1,3 +1,3 @@
 // PROTOTYPE - NOT FOR PRODUCTION
 // A versão que aparece no menu. A cada entrega: suba o número e troque a data.
-window.VERSAO = { numero: '0.9.5', data: '24/12/2026' };
+window.VERSAO = { numero: '0.9.6', data: '24/12/2026' };

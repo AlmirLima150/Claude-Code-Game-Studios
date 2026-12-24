@@ -51,13 +51,14 @@ function juntarCom(o) {
   const ids = d.clues.filter(isFound); if (!ids.length) return null;
   return ids.includes(state.levando) ? { devolve: true, rotulo: 'Devolver ao lugar' } : { ids, rotulo: `Juntar com: ${d.label}` };
 }
+const jaTentou = new Set(); // 'pista na mão|pistas do objeto' que já não combinaram
 function encosta(j) {
   const id = state.levando;
   if (j.devolve) { guarda1(); return; }
   if (j.pessoa) { abreConversa(j.pessoa, id); return; }
   const l = C.ligacoes.find(l => casa(l, id, j.ids) && !ligou(l.id));
   if (l) { const falta = (l.pede || []).find(p => !isFound(p)); if (falta) { SFX.toque(); say(l.falta); return; } liga(l, id, j.ids.find(x => l.a.includes(x) || l.b.includes(x))); return; }
-  erra(id, j.ids);
+  jaTentou.add(id + '|' + j.ids.join()); promptAtual = ''; erra(id, j.ids);
 }
 /** Não combina: Tonico comenta; perto do certo, ele sente; insistindo, Gaspar guarda a pista. */
 function erra(id, ids) {

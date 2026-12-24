@@ -26,6 +26,7 @@
       <button class="btn" id="bHint">Dica (H)</button>
       <button class="btn" id="bSolve">O caso (Tab)</button>
       <button class="btn" id="bOpcoes">Opções (O)</button>
+      <button class="btn" id="bPausa">Pausa (Esc)</button>
     </div>
   </div>
   <div id="partner" class="hidden on"><b>Tonico</b><span id="partnerText"></span><small class="fecha"></small></div>
@@ -51,12 +52,16 @@
     <div class="phead"><h2>Opções</h2><button class="btn x" data-close>Fechar (O)</button></div>
     <div class="pbody" id="opLista"></div>
   </div>
+  <div id="pausa" class="panel hidden on">
+    <div class="phead"><h2>Jogo pausado</h2><button class="btn x" data-close>Fechar (Esc)</button></div>
+    <div class="pbody"><p>Nada acontece enquanto o jogo está pausado. O caso fica salvo neste aparelho.</p>
+      <div class="btns"><button class="btn big forte" id="bVolta">Continuar jogando</button><button class="btn big" id="bPausaOpcoes">Opções</button><button class="btn big" id="bMenu">Salvar e voltar ao menu</button></div></div>
+  </div>
   <div id="exame" class="hidden">
     <div id="exAjuda">Arraste (ou W A S D) para girar · roda do mouse para aproximar · clique nos pontos âmbar (ou E)</div>
     <div id="exPainel" class="on"><div id="exTitulo"></div><div id="exConta"></div><div id="exTexto"></div><div id="exNota"></div><button class="btn big hidden" id="exLevar">Levar na mão (L)</button><button class="btn big" id="exSair"></button></div>
   </div>
   <div id="conversa" class="hidden on"><div id="cvQuem"></div><div id="cvFala"></div><div id="cvNota"></div><div id="cvMais"></div><div id="cvOpcoes"></div></div>
-  <div id="historia" class="hidden on"><div id="hMeta"></div><div id="hQuem"></div><div id="hFala"></div><div id="hNota"></div><div id="hCartas"></div><div id="hBotoes"></div></div>
   <button id="naMao" class="hidden on"><small>Na sua mão</small><b id="naMaoNome"></b><span id="naMaoAjuda"></span></button>
   <div id="liga" class="hidden on"><div id="ligaFotos"></div><p id="ligaVisao"></p><p id="ligaFrase"></p><p id="ligaAbre"></p><div id="ligaMais"></div></div>
   <div id="fade"></div>
@@ -82,7 +87,6 @@
 <script src="cases/pousada-das-brumas.exames.js"></script>
 <script src="cases/pousada-das-brumas.conversas.js"></script>
 <script src="cases/pousada-das-brumas.acusacao.js"></script>
-<script src="cases/pousada-das-brumas.historia.js"></script>
 <script>
 'use strict';
 // ---- Base ------------------------------------------------------------------------------------
@@ -341,7 +345,7 @@ function renderNotes() {
   if (tab === 'pistas') {
     let h = '';
     if (state.pins.length) h += '<div class="pins">' + state.pins.map(id => card(id, true)).join('') + '</div>';
-    h += state.found.length ? `<div class="dica">${TOQUE ? 'Toque' : 'Clique'} em Levar na mão e encoste a pista no que explica ela. A foto abre a pista de novo. Comparar só põe duas lado a lado: não responde.</div><div class="grid">` +
+    h += state.found.length ? `<div class="dica">A foto abre a pista de novo. Para responder: <b>Levar na mão</b> (você anda com a pista), mire na outra e <b>Juntar</b>. <b>Comparar</b> só põe duas lado a lado para ler.</div><div class="grid">` +
       state.found.slice().reverse().map(id => card(id, false)).join('') + '</div>' : '<p>Nada anotado ainda. Ande pela biblioteca com o lampião e examine o que brilhar.</p>';
     el.innerHTML = h;
     el.querySelectorAll('[data-abre]').forEach(f => f.onclick = () => reabre(f.dataset.abre));
@@ -725,7 +729,7 @@ const down = new Set(), andar = { f: 0, s: 0, corre: false }; // teclas e alavan
 let locked = false;
 addEventListener('keydown', e => {
   startAudio();
-  if ((e.code === 'Enter' || (e.code === 'Space' && scene !== 'historia')) && apertaFoco()) { e.preventDefault(); return; }
+  if ((e.code === 'Enter' || e.code === 'Space') && apertaFoco()) { e.preventDefault(); return; }
   if (!e.repeat || (e.code.startsWith('Arrow') && telaDeBotoes())) onKey(e.code);
   down.add(e.code);
   if (e.code === 'Space' || e.code.startsWith('Arrow') || (e.code === 'Tab' && scene === 'play')) e.preventDefault();
@@ -756,12 +760,11 @@ canvas.addEventListener('mousedown', () => {
 });
 function refreshLockTip() { show('lockTip', !TOQUE && scene === 'play' && !locked && !state.panel && !state.box && !state.mode); }
 function onKey(code) {
-  if (navega(code) || (code === 'KeyE' && scene !== 'historia' && apertaFoco())) return;
+  if (navega(code) || (code === 'KeyE' && apertaFoco())) return;
   if (code === 'KeyO' && (scene === 'title' || scene === 'play') && !state.mode) { openPanel('opcoes'); return; }
   if (state.panel === 'opcoes' && code === 'Escape') { closeAll(); return; }
   if (scene === 'title') { if (!state.panel && (code === 'Enter' || code === 'Space')) continuaCaso(); return; }
   if (scene === 'intro') { if (code === 'Enter' || code === 'Space') startGame(); return; }
-  if (scene === 'historia') { teclaHistoria(code); return; }
   if (scene === 'accuse') { if (code !== 'Escape') teclaConversa(code); return; }
   if (scene === 'results') {
     // recomeçar apaga o caso: Enter só passa o reconto; o botão final pede clique ou toque
@@ -781,14 +784,14 @@ function onKey(code) {
   if (code === 'KeyS' && state.panel) { openPanel('solve'); return; }
   if (code === 'KeyP') { openPanel('mapPanel'); return; }
   if (code === 'KeyH') { hint(); return; }
-  if (code === 'Escape' && state.panel) { closeAll(); return; }
+  if (code === 'Escape') { if (state.panel) closeAll(); else openPanel('pausa'); return; }
   if (code === 'Tab') { if (state.found.length >= 3 || state.panel === 'solve') openPanel('solve'); return; }
   if (!state.panel && (code === 'KeyE' || code === 'Enter')) interact();
 }
 // S anda para trás; a solução abre pelo botão, Tab ou S com o caderno aberto
-const PAINEIS = ['notes', 'solve', 'mapPanel', 'opcoes'];
+const PAINEIS = ['notes', 'solve', 'mapPanel', 'opcoes', 'pausa'];
 /** Com um painel aberto, o que está atrás não recebe foco nem clique (Tab e Enter não chegam lá). */
-function isolaFundo(sim) { for (const id of ['title', 'intro', 'end', 'historia']) if ($(id)) $(id).inert = sim; }
+function isolaFundo(sim) { for (const id of ['title', 'intro', 'end']) if ($(id)) $(id).inert = sim; }
 let focoAntes = null;
 function closeAll(segue = false) { if (document.activeElement) document.activeElement.blur(); PAINEIS.forEach(p => show(p, false)); const was = state.panel; state.panel = null; isolaFundo(false);
   if (was === 'opcoes' && focoAntes && focoAntes.offsetParent) focoAntes.focus({ preventScroll: true }); if (was && scene === 'play' && !segue) lockMouse(); refreshLockTip(); }
@@ -797,7 +800,7 @@ function openPanel(p) {
   if (p === 'solve' && state.found.length < 3) return;
   if (p === 'opcoes') focoAntes = document.activeElement;
   isolaFundo(true); PAINEIS.forEach(q => show(q, false)); closeBox(); state.panel = p; show(p); SFX.page(); unlockMouse(); down.clear();
-  if (p === 'notes') renderNotes(); else if (p === 'solve') renderSolve(); else if (p === 'opcoes') renderOpcoes(); else { drawMap(); if (TOQUE) centraPlanta(); }
+  if (p === 'notes') renderNotes(); else if (p === 'solve') renderSolve(); else if (p === 'opcoes') renderOpcoes(); else if (p === 'mapPanel') { drawMap(); if (TOQUE) centraPlanta(); }
   if (p === 'opcoes') { const b = botoesDe($(p))[0]; if (b) b.focus({ preventScroll: true }); }
   refreshLockTip();
 }
@@ -805,6 +808,8 @@ document.querySelectorAll('#notes [data-tab]').forEach(b => b.onclick = () => { 
 document.querySelectorAll('.fecha').forEach(f => { f.textContent = TOQUE ? 'Toque para fechar' : 'X fecha'; });
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => closeAll());
 $('bNotes').onclick = () => openPanel('notes');
+$('bPausa').onclick = () => openPanel('pausa'); $('bVolta').onclick = () => { closeAll(); lockMouse(); };
+$('bPausaOpcoes').onclick = () => openPanel('opcoes'); $('bMenu').onclick = () => { salva(); location.reload(); };
 $('bSolve').onclick = () => openPanel('solve');
 $('bMap').onclick = () => openPanel('mapPanel');
 $('bHint').onclick = () => hint();
@@ -897,7 +902,7 @@ function abafaPertoDaParede(dt) {
   return abafado += (alvo - abafado) * Math.min(1, dt * 6);
 }
 function promptFor(o) {
-  const d = o.userData, j = juntarCom(o); if (j) return `${kE}${esc(j.rotulo)}`;
+  const d = o.userData, j = juntarCom(o); if (j) return `${kE}${esc(j.rotulo)}${j.ids && jaTentou.has(state.levando + '|' + j.ids.join()) ? ' <span style="color:#8e8470">(já tentou, não combina)</span>' : ''}`;
   if (d.suspect) { const s = susById[d.suspect]; const news = C.talks.some(t => t.suspect === s.id && !isFound(t.id) && (!t.after || sabe(t.after))); return `${kE}Falar com ${esc(s.name)}${news ? '' : ' <span style="color:#8e8470">(nada novo)</span>'}`; }
   if (d.tonico) return `${kE}Falar com Tonico`;
   if (d.action) return `${kE}${esc(d.label)}`;
@@ -961,6 +966,7 @@ function clima(r, fl, dt) {
   const p = poeira.material.uniforms; p.olho.value.copy(camera.position); p.k.value = fora ? 0 : tune.dust; p.px.value = renderer.domElement.height / 1080 * 2;
 }
 function update(dt) {
+  if (state.panel === 'pausa') return; // pausado: o relógio do caso, a chuva e os avisos param
   state.t += dt;
   if (bumpMsgT > 0) bumpMsgT -= dt;
   // fade dos teleportes
@@ -1059,7 +1065,7 @@ function update(dt) {
     if (d.suspect) live = C.talks.some(t => t.suspect === d.suspect && !isFound(t.id) && (!t.after || sabe(t.after)));
     else live = d.clues.some(id => available(clueById[id]) && !isFound(id));
     g.owner.getWorldPosition(tmpV); const dist = Math.hypot(tmpV.x - player.x, tmpV.z - player.z);
-    const vis = live && scene !== 'accuse' && scene !== 'historia' && g.owner.visible && dist < 6.5 ? tune.glint : 0;
+    const vis = live && scene !== 'accuse' && g.owner.visible && dist < 6.5 ? tune.glint : 0;
     g.sprite.material.opacity = vis * (0.55 + Math.sin(state.t * 3 + g.ph) * 0.35) * Math.min(1, (6.5 - dist) / 2);
     g.sprite.position.y += 0;
   }
@@ -1068,6 +1074,7 @@ function update(dt) {
     target = TOQUE ? miraDeToque() : locked ? findTarget() : miraDeTeclado();
     setHighlight(target);
     $('cross').classList.toggle('hot', !!target);
+    $('cross').classList.toggle('juntar', !!(state.levando && target && juntarCom(target)));
     if (target) { const h = promptFor(target); if (h !== promptAtual) $('prompt').innerHTML = promptAtual = h; show('prompt'); } else show('prompt', false);
   } else { show('prompt', false); setHighlight(null); target = null; }
   // textos temporários
@@ -1119,7 +1126,6 @@ function ritmo(d) {
 function frame() {
   const now = clock.now(); const dt = Math.min(0.05, now - last); ritmo(now - last); last = now;
   if (scene === 'play') update(dt);
-  else if (scene === 'historia') { historiaTick(dt); update(dt); }
   else if (scene === 'accuse') { accuseTick(dt); update(dt); }
   else tituloTick(dt);
   render();
@@ -1143,7 +1149,7 @@ window.game = {
   get conversa() { return cv && { quem: cv.sid, fila: cv.fila.length, opcoes: cv.ops.map(o => o.rotulo) }; },
   escolhe(rotulo) { const o = cv.ops.find(o => o.rotulo === rotulo); if (o) o.faz(); return !!o; }, pulaFalas() { while (cv && !cv.ops.length && !(state.accuse && state.accuse.escuro > 0)) avancaFala(); },
   falasAteFim() { for (let i = 0; cv && i < 400; i++) { game.pulaFalas(); game.step(2, 0.05); } },
-  step(n = 1, dt = 1 / 60) { for (let i = 0; i < n; i++) { if (scene === 'accuse') accuseTick(dt); if (scene === 'historia') historiaTick(dt); update(dt); } render(); },
+  step(n = 1, dt = 1 / 60) { for (let i = 0; i < n; i++) { if (scene === 'accuse') accuseTick(dt); update(dt); } render(); },
 };
 
 </script>
@@ -1155,7 +1161,6 @@ window.game = {
 <script src="aprender.js"></script>
 <script src="opcoes.js"></script>
 <script src="acusacao.js"></script>
-<script src="historia.js"></script>
 <script src="toque.js"></script>
 <script src="salvar.js"></script>
 <script>
