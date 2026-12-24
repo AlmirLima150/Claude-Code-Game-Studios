@@ -1,0 +1,1194 @@
+<!doctype html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION -->
+<!-- Question: andar pela casa e investigar em primeira pessoa deixa o mistério mais imersivo? -->
+<!-- Date: 2026-12-20 -->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Brumas com Máscara 3D</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2310141c'/%3E%3Ccircle cx='14' cy='14' r='7' fill='none' stroke='%23e8a33d' stroke-width='3'/%3E%3Cpath d='M19 19l7 7' stroke='%23e8a33d' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/fontes.css">
+<link rel="stylesheet" href="telas.css">
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="ui">
+  <div id="top" class="hidden"><span id="roomName"></span><span id="objective"></span><span id="time"></span></div>
+  <div id="cross" class="hidden"></div>
+  <div id="prompt" class="hidden"></div>
+  <div id="lockTip" class="hidden">Clique na cena para olhar com o mouse (ou olhe com as setas)</div>
+  <div id="bottom" class="hidden on">
+    <span id="keys">WASD andar · setas ou mouse olhar · E examinar e falar · X fechar avisos</span>
+    <div id="tools">
+      <button class="btn" id="bNotes">Caderno (C) <span class="count" id="nCount">0</span></button>
+      <button class="btn" id="bMap">Planta (P)</button>
+      <button class="btn" id="bHint">Dica (H)</button>
+      <button class="btn" id="bSolve">O caso (Tab)</button>
+      <button class="btn" id="bOpcoes">Opções (O)</button>
+      <button class="btn" id="bPausa">Pausa (Esc)</button>
+    </div>
+  </div>
+  <div id="partner" class="hidden on"><b>Tonico</b><span id="partnerText"></span><small class="fecha"></small></div>
+  <div id="hint" class="hidden on"><b id="hintTitle">Dica</b><span id="hintText"></span><small class="fecha"></small></div>
+  <div id="box" class="hidden on"><div class="who" id="boxWho"></div><div id="boxText"></div><div class="new" id="boxNew"></div><div class="more" id="boxMore"></div></div>
+  <div id="banner" class="hidden on"><span id="bannerText"></span><small class="fecha"></small></div>
+  <div id="licao" class="hidden on"><span id="licaoTexto"></span><button class="btn" id="licaoPula"></button></div>
+  <div id="notes" class="panel hidden on">
+    <div class="phead"><h2>Caderno</h2><div class="tabs"><button class="btn" data-tab="pistas">Pistas</button><button class="btn" data-tab="tempo">Linha do tempo</button><button class="btn" data-tab="suspeitos">Suspeitos</button></div>
+      <button class="btn x" data-close>Fechar (C)</button></div>
+    <div class="pbody" id="notesBody"></div>
+  </div>
+  <div id="solve" class="panel hidden on">
+    <div class="phead"><h2>O caso</h2><span class="nota" id="solveNota"></span>
+      <button class="btn x" data-close>Fechar (Tab)</button></div>
+    <div class="pbody"><canvas id="maskCanvas" width="520" height="680"></canvas><div class="blocks" id="blocks"></div></div>
+  </div>
+  <div id="mapPanel" class="panel hidden on">
+    <div class="phead"><h2>Planta da Pousada</h2><button class="btn x" data-close>Fechar (P)</button></div>
+    <div class="pbody"><canvas id="mapCanvas" width="1800" height="1040"></canvas></div>
+  </div>
+  <div id="opcoes" class="panel hidden on">
+    <div class="phead"><h2>Opções</h2><button class="btn x" data-close>Fechar (O)</button></div>
+    <div class="pbody" id="opLista"></div>
+  </div>
+  <div id="pausa" class="panel hidden on">
+    <div class="phead"><h2>Jogo pausado</h2><button class="btn x" data-close>Fechar (Esc)</button></div>
+    <div class="pbody"><p>Nada acontece enquanto o jogo está pausado. <span id="pausaSalvo"></span></p>
+      <div class="btns"><button class="btn big forte" id="bVolta">Continuar jogando</button><button class="btn big" id="bPausaOpcoes">Opções</button><button class="btn big" id="bMenu">Salvar e voltar ao menu</button></div></div>
+  </div>
+  <div id="exame" class="hidden">
+    <div id="exAjuda">Arraste (ou W A S D) para girar · roda do mouse para aproximar · clique nos pontos âmbar (ou E)</div>
+    <div id="exPainel" class="on"><div id="exTitulo"></div><div id="exConta"></div><div id="exTexto"></div><div id="exNota"></div><button class="btn big hidden" id="exLevar">Levar na mão (L)</button><button class="btn big" id="exSair"></button></div>
+  </div>
+  <div id="conversa" class="hidden on"><div id="cvQuem"></div><div id="cvFala"></div><div id="cvNota"></div><div id="cvMais"></div><div id="cvOpcoes"></div></div>
+  <button id="naMao" class="hidden on"><small>Na sua mão</small><b id="naMaoNome"></b><span id="naMaoAjuda"></span></button>
+  <div id="liga" class="hidden on"><div id="ligaFotos"></div><p id="ligaVisao"></p><p id="ligaFrase"></p><p id="ligaAbre"></p><div id="ligaMais"></div></div>
+  <div id="fade"></div>
+  <div id="salvo"></div>
+  <div id="title" class="on">
+    <h1>Brumas<br>com Máscara</h1>
+    <div class="sub">O caso da Pousada das Brumas</div>
+    <div class="btns"><button class="btn big" id="bStart">Começar (Enter)</button><button class="btn big" id="bCtl">Controles</button></div>
+    <div class="ctl hidden" id="ctl"><b>WASD ou setas</b><span>andar (Shift corre)</span><b>Mouse</b><span>olhar em volta</span><b>E ou clique</b><span>examinar e falar</span><b>Arrastar</b><span>girar a pista na mão; clique nos detalhes</span><b>C, P e Tab</b><span>caderno, planta e solução</span><b>H</b><span>dica</span><b>M</b><span>som</span><b>Esc</b><span>soltar o mouse</span></div>
+    <div id="versao"></div>
+  </div>
+  <div id="intro" class="hidden on"><div id="introText"></div><button class="btn big" id="bEntrar">Entrar na biblioteca (Enter)</button></div>
+  <div id="end" class="hidden on"><canvas id="endMask" width="840" height="1120"></canvas><div id="endText"></div></div>
+</div>
+<script>
+// já na tela de carregamento a interface cabe na janela; fitUi() assume depois
+{ const u = document.getElementById('ui'), k = Math.min(innerWidth / 1280, innerHeight / 720); u.style.transform = `translate(${(innerWidth - 1280 * k) / 2}px, ${(innerHeight - 720 * k) / 2}px) scale(${k})`; }
+</script>
+<script src="vendor/three.js"></script>
+<script src="assets/models.js"></script>
+<script src="assets/retratos.js"></script>
+<script src="assets/fotos.js"></script>
+<script src="assets/cenario.js"></script>
+<script src="config.js"></script>
+<script src="versao.js"></script>
+<script src="cases/pousada-das-brumas.js"></script>
+<script src="cases/pousada-das-brumas.exames.js"></script>
+<script src="cases/pousada-das-brumas.conversas.js"></script>
+<script src="cases/pousada-das-brumas.acusacao.js"></script>
+<script>
+'use strict';
+// ---- Base ------------------------------------------------------------------------------------
+const params = new URLSearchParams(location.search);
+const tune = new Proxy({}, { get: (_, k) => CONFIG[k].value });
+const CHEAP = params.get('render') === 'cheap';
+const TOQUE = params.has('toque') ? params.get('toque') === '1' : matchMedia('(hover: none) and (pointer: coarse)').matches; // celular ou tablet
+const semTeclas = s => TOQUE ? s.replace(/ \((?:Enter|Esc|Tab|Espaço|[A-Z])\)/g, '') : s; // tira "(E)", "(Enter)" dos rótulos
+const FONT = "Spectral, Georgia, serif", CARTAZ = "'Abril Fatface', Georgia, serif";
+const clock = window.GAME_CLOCK || { now: () => performance.now() / 1000 };
+let seed;
+function rng() { // mulberry32; every gameplay random call reads this, never Math.random
+  seed = (seed + 0x6D2B79F5) | 0;
+  let t = Math.imul(seed ^ (seed >>> 15), seed | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+seed = Number(params.get('seed')) || CONFIG.seed;
+const events = [];
+const C = window.CASE;
+const $ = id => document.getElementById(id);
+const show = (el, on = true) => (typeof el === 'string' ? $(el) : el).classList.toggle('hidden', !on);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const ui = $('ui');
+// Celular em pé: o jogo inteiro é desenhado de lado, então basta deitar o aparelho, mesmo com a rotação travada.
+let deLado = false;
+const telaL = () => deLado ? innerHeight : innerWidth, telaA = () => deLado ? innerWidth : innerHeight; // largura e altura do jogo, em pixels
+const naTela = ev => deLado ? [ev.clientY, innerWidth - ev.clientX] : [ev.clientX, ev.clientY];
+function fitUi() {
+  if (TOQUE) { // no celular a tela lógica acompanha o formato do aparelho, com letras maiores
+    deLado = innerHeight > innerWidth; const b = document.body.style;
+    b.width = telaL() + 'px'; b.height = telaA() + 'px'; b.transform = deLado ? 'rotate(90deg) translateY(-100%)' : '';
+    const alt = Math.max(430, Math.min(720, telaA() * 1.12)), k = telaA() / alt;
+    ui.style.width = telaL() / k + 'px'; ui.style.height = alt + 'px'; ui.style.transform = `scale(${k})`; return;
+  }
+  const k = Math.min(innerWidth / 1280, innerHeight / 720);
+  ui.style.transform = `translate(${Math.floor((innerWidth - 1280 * k) / 2)}px, ${Math.floor((innerHeight - 720 * k) / 2)}px) scale(${k})`;
+}
+addEventListener('resize', fitUi); fitUi();
+
+// ---- Áudio: tudo sintetizado -----------------------------------------------------------------
+let audio = null, muted = false;
+function startAudio() { try { startAudioInner(); } catch (e) { events.push({ type: 'audio-error', msg: String(e) }); } }
+function startAudioInner() {
+  if (!audio) {
+    const ac = window.GAME_AUDIO || new (window.AudioContext || window.webkitAudioContext)();
+    const out = ac.createGain(); out.gain.value = muted ? 0 : tune.volume;
+    out.connect(ac.destination); audio = { ac, out };
+    try { startAmbience(); } catch (e) { events.push({ type: 'audio-error', msg: String(e) }); }
+  }
+  if (audio.ac.state === 'suspended') audio.ac.resume();
+}
+function setMuted(m) { muted = m; if (audio) audio.out.gain.value = m ? 0 : tune.volume; }
+function noiseBuffer(sec, kind = 'pink') {
+  const ac = audio.ac, n = Math.floor(ac.sampleRate * sec), b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0);
+  let b0 = 0, b1 = 0, b2 = 0, last = 0;
+  for (let i = 0; i < n; i++) {
+    const w = Math.random() * 2 - 1; // ruído de áudio, não é jogabilidade
+    if (kind === 'pink') { b0 = 0.997 * b0 + w * 0.03; b1 = 0.985 * b1 + w * 0.05; b2 = 0.95 * b2 + w * 0.1; d[i] = (b0 + b1 + b2) * 0.6; }
+    else if (kind === 'brown') { last = (last + 0.02 * w) / 1.02; d[i] = last * 3.5; }
+    else d[i] = w;
+  }
+  return b;
+}
+let rainGain = null, rainFilter = null;
+function startAmbience() {
+  const ac = audio.ac;
+  const src = ac.createBufferSource(); src.buffer = noiseBuffer(4, 'pink'); src.loop = true;
+  rainFilter = ac.createBiquadFilter(); rainFilter.type = 'lowpass'; rainFilter.frequency.value = 700;
+  rainGain = ac.createGain(); rainGain.gain.value = tune.rainVolume;
+  src.connect(rainFilter).connect(rainGain).connect(audio.out); src.start();
+  const dg = ac.createGain(); dg.gain.value = 0.05; dg.connect(audio.out);
+  for (const f of [55, 55.6]) { const o = ac.createOscillator(); o.type = 'sine'; o.frequency.value = f; o.connect(dg); o.start(); }
+}
+function tone(freq, dur, type = 'sine', vol = 0.25, when = 0) {
+  if (!audio || muted || !audio.ac.createOscillator) return;
+  const t = audio.ac.currentTime + when, o = audio.ac.createOscillator(), g = audio.ac.createGain();
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(audio.out); o.start(t); o.stop(t + dur + 0.05);
+}
+function noiseHit(dur, freq, type = 'lowpass', vol = 0.5, kind = 'white', when = 0) {
+  if (!audio || muted || !audio.ac.createBuffer) return;
+  const ac = audio.ac, t = ac.currentTime + when, s = ac.createBufferSource(); s.buffer = noiseBuffer(dur + 0.1, kind);
+  const f = ac.createBiquadFilter(); f.type = type; f.frequency.value = freq;
+  const g = ac.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  s.connect(f).connect(g).connect(audio.out); s.start(t); s.stop(t + dur + 0.1);
+}
+const SFX = {
+  clue() { tone(660, 0.6, 'sine', 0.22); tone(990, 0.9, 'sine', 0.16, 0.09); tone(1980, 0.4, 'sine', 0.04, 0.09); },
+  write() { for (let i = 0; i < 4; i++) noiseHit(0.07, 2500 + i * 300, 'bandpass', 0.12, 'white', 0.05 + i * 0.07); },
+  wrong() { tone(110, 0.9, 'sawtooth', 0.08); tone(116.5, 0.9, 'sawtooth', 0.08); noiseHit(1.6, 160, 'lowpass', 0.3, 'brown', 0.2); },
+  eureka() { [523, 659, 784, 1047].forEach((f, i) => tone(f, 1.0, 'triangle', 0.14, i * 0.11)); },
+  thunder(big = false) { noiseHit(0.15, 3000, 'lowpass', big ? 0.7 : 0.35, 'white'); noiseHit(big ? 3.5 : 2.4, 220, 'lowpass', big ? 0.9 : 0.55, 'brown', 0.08); },
+  unmask() { setTimeout(() => { SFX.thunder(true); [196, 247, 294, 392].forEach(f => tone(f, 3.2, 'triangle', 0.1, 0.25)); }, 1000); },
+  door() { noiseHit(0.25, 400, 'lowpass', 0.25, 'brown'); tone(80, 0.3, 'sine', 0.15); },
+  creak() { const o = audio && !muted && audio.ac.createOscillator(); if (!o) return; const t = audio.ac.currentTime, g = audio.ac.createGain();
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(140, t); o.frequency.linearRampToValueAtTime(90, t + 1.2);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.06, t + 0.1); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.3);
+    o.connect(g).connect(audio.out); o.start(t); o.stop(t + 1.4); noiseHit(1.2, 300, 'lowpass', 0.2, 'brown'); },
+  toque() { noiseHit(0.05, 1800, 'bandpass', 0.18); tone(520, 0.25, 'sine', 0.08); },
+  voz(f) { tone(f * (0.94 + Math.random() * 0.12), 0.055, 'triangle', 0.045); }, // só timbre, não é jogabilidade
+  page() { noiseHit(0.18, 3500, 'highpass', 0.08); },
+  step(outside) { noiseHit(0.09, outside ? 900 : 520, 'lowpass', outside ? 0.16 : 0.12, outside ? 'white' : 'brown'); },
+  bump() { noiseHit(0.12, 200, 'lowpass', 0.15, 'brown'); },
+};
+
+// ---- O caso: estado --------------------------------------------------------------------------
+const clueById = Object.fromEntries(C.clues.map(c => [c.id, c]));
+const talkById = Object.fromEntries(C.talks.map(t => [t.id, t]));
+const susById = Object.fromEntries(C.suspects.map(s => [s.id, s]));
+const roomById = Object.fromEntries(C.rooms.map(r => [r.id, r]));
+let scene = 'title', state;
+function reset() {
+  seed = Number(params.get('seed')) || CONFIG.seed;
+  state = {
+    t: 0, found: [], act: 1, solved: new Set(), status: {}, pins: [], lastFind: 0,
+    hintLevel: 0, hintKey: '', banner: null, partnerLine: C.partnerIntro, partnerT: 0, hintT: 0, box: null, panel: null,
+    maskFall: [], tab: 'pistas', ligadas: [], juntaErros: {}, nadas: 0, levando: null, avisadas: 0, prontas: [], licao: 0, acusou: false, acu: null, seenRooms: new Set(['biblioteca']), visited: new Set(['biblioteca']),
+    passageOpen: 0, room: 'biblioteca', retellN: 0,
+  };
+}
+const isFound = id => state.found.includes(id);
+const ligou = id => state.ligadas.includes(id);
+const sabe = id => isFound(id) || ligou(id); // pista no caderno ou ligação feita
+function available(cl) { return (cl.act || 1) <= state.act && (cl.needs || []).every(sabe); }
+function unlocked(roomId) { const r = roomById[roomId]; return state.found.length >= r.unlock && (!r.unlockBy || isFound(r.unlockBy)); }
+function addFound(id) {
+  if (isFound(id)) return false;
+  state.found.push(id); state.lastFind = state.t; events.push({ type: 'found', id });
+  $('nCount').textContent = state.found.length;
+  const pl = C.partner[id];
+  if (pl && rng() < tune.partnerChance) say(pl);
+  return true;
+}
+function say(line) { state.partnerLine = line; state.partnerT = duracao(8); $('partnerText').textContent = line; if (!cv) show('partner'); }
+function banner(t, sec) { state.banner = { t, sec: duracao(sec), t0: 0 }; $('bannerText').textContent = t; $('banner').classList.toggle('menor', !!state.levando); show('banner'); }
+function openBox(who, html, news) {
+  state.box = true;
+  $('boxWho').textContent = who; $('boxText').innerHTML = html;
+  $('boxNew').textContent = news.length ? 'Anotado no caderno: ' + news.join(' · ') : '';
+  $('boxMore').textContent = TOQUE ? 'Toque para fechar' : 'E, Enter ou clique para fechar';
+  show('box');
+}
+function closeBox() { const volta = state.box && state.box.volta; state.box = null; show('box', false); if (volta) voltaAoCaderno(); }
+
+// examinar um objeto do mundo: a próxima pista dele que estiver disponível
+function examineObj(o) {
+  const d = o.userData;
+  if (d.flavor) { openBox(d.label, esc(typeof d.flavor === 'function' ? d.flavor() : d.flavor), []); return; }
+  if (d.action) { d.action(); return; }
+  const list = d.clues.map(id => clueById[id]).filter(available);
+  if (!list.length) { openBox(d.label, esc((typeof d.idle === 'function' ? d.idle() : d.idle) || 'Nada de novo aqui, por enquanto.'), []); return; }
+  const next = list.find(c => !isFound(c.id)) || list[list.length - 1];
+  abreExame(next.id, d.label);
+}
+function afterFind() {
+  const opened = C.rooms.filter(r => !state.seenRooms.has(r.id) && unlocked(r.id));
+  opened.forEach(r => state.seenRooms.add(r.id));
+  if (opened.length > 1 && C.firstQuestion) { banner(C.firstQuestion, 7); say('A casa toda tá aberta agora. Eu vou atrás de você. Bem atrás.'); }
+  else if (opened.length) {
+    const special = opened.find(r => r.unlockText);
+    if (special) { banner(special.unlockText, 7); SFX.door(); }
+  }
+  if (state.act === 1 && state.found.length >= C.blackoutAt) blackout();
+  refreshHud();
+}
+function blackout() {
+  state.act = 2; flash = 1.4; SFX.thunder(true);
+  banner(C.blackoutText, 7);
+  say('A LUZ! Gaspar, ele chegou! Eu ouvi a capa dele arrastando no chão!');
+  events.push({ type: 'blackout' });
+  applyAct();
+}
+
+// ---- Dicas em 3 níveis -----------------------------------------------------------------------
+/** O que dizer quando a porta de um cômodo está fechada: o que a abre, e onde está. */
+function comoAbrir(sala) {
+  const r = roomById[sala], c = r.unlockBy && !isFound(r.unlockBy) && clueById[r.unlockBy];
+  return c ? [c.room, `A ${r.name.toLowerCase()} está trancada e Vicente só abre com um bom motivo. Examine “${c.name}”, em ${roomById[c.room].name}.`] : null;
+}
+/** Como chegar a uma anotação que falta (pista ou depoimento), começando pelo que ela exige.
+ *  Devolve [cômodo, frase, é conversa] ou null. */
+function caminhoAte(id, vistos = new Set()) {
+  if (isFound(id) || vistos.has(id)) return null;
+  vistos.add(id);
+  const c = clueById[id], t = talkById[id];
+  if (t) {
+    if (t.after && !sabe(t.after)) return caminhoAte(t.after, vistos);
+    const s = susById[t.suspect], sala = salaDe(s);
+    return (!unlocked(sala) && comoAbrir(sala)) || [sala, `Há mais para ouvir. Fale com ${s.name}, em ${roomById[sala].name}.`, true];
+  }
+  if (!c || (c.act || 1) > state.act) return null;
+  for (const n of c.needs || []) if (!sabe(n)) return caminhoAte(n, vistos);
+  return (!unlocked(c.room) && comoAbrir(c.room)) || [c.room, `Falta “${c.name}”. Procure ${c.onde || 'em ' + (c.door || roomById[c.room].name)}.`];
+}
+/** O primeiro passo que dá para dar agora rumo às ligações que faltam (e à passagem). */
+function proximoPasso() {
+  for (const l of C.ligacoes.filter(x => !ligou(x.id))) {
+    const lados = [l.a, l.b].filter(ids => !ids.some(isFound) && !(ids === l.b && l.pessoa && isFound(l.pessoa.sabe)));
+    if (l.pessoa && lados.includes(l.b)) lados.push([l.pessoa.sabe]); // o outro lado também pode vir da boca de alguém
+    for (const id of [...(l.pede || []), ...lados.flat()]) { const p = caminhoAte(id); if (p) return p; }
+  }
+  return caminhoAte('passagem');
+}
+/** Onde a pessoa está agora (no apagão, Rafael troca de lugar). */
+function salaDe(s) { const p = people[s.id].position, r = roomAt(p.x, p.z); return r && roomById[r.caseRoom] ? r.caseRoom : s.room; }
+function hint() {
+  const pend = [];
+  for (const r of C.rooms) {
+    if (!unlocked(r.id)) continue;
+    const left = C.clues.some(c => c.room === r.id && available(c) && !isFound(c.id));
+    const talkLeft = C.suspects.some(s => s.room === r.id && C.talks.some(t => t.suspect === s.id && !isFound(t.id) && (!t.after || sabe(t.after))));
+    if (left || talkLeft) pend.push(r.name + (talkLeft && !left ? ' (alguém ali tem algo novo a dizer)' : ''));
+  }
+  // a dica acompanha o que dá para fazer agora: ligar duas pistas, ou achar a que falta
+  const l = ligacaoDaVez(), falta = l || C.ligacoes.find(x => !ligou(x.id) && levantada(x) && [...x.a, ...x.b].some(id => available(clueById[id]) && !isFound(id)));
+  const key = state.found.length + '|' + state.ligadas.length;
+  if (key !== state.hintKey) { state.hintKey = key; state.hintLevel = 0; }
+  state.hintLevel = Math.min(3, state.hintLevel + 1);
+  const n = state.hintLevel, title = `Dica ${n} de 3`; let body;
+  const semProva = podeAcusar() && provasEmFalta()[0];
+  if (semProva) { const p = Object.keys(semProva.certas).map(id => caminhoAte(id)).find(Boolean);
+    body = !p ? 'Ainda falta uma prova para a acusação. Procure o brilho âmbar.' : n > 1 ? p[1] : `Antes de acusar: ainda há uma prova para achar em ${roomById[p[0]].name}.`; }
+  else if (podeAcusar()) body = 'Você já entendeu tudo. Abra O caso (Tab) e reúna todos.';
+  else if (l) body = dicaDeLigacao(l, n);
+  else if (n === 2 && falta) body = `Falta uma pista para esta dúvida: ${falta.q}`;
+  else if (proximoPasso()) {
+    const [sala, frase, conversa] = proximoPasso();
+    body = n > 1 ? frase : conversa ? `Alguém em ${roomById[sala].name} tem algo novo a dizer.` : `Ainda há algo para ver em: ${roomById[sala].name}. Procure o brilho âmbar.`;
+  }
+  else body = pend.length ? 'Ainda há o que ver em: ' + pend.join(', ') + '. Procure o brilho âmbar.' : 'Você já viu tudo por enquanto. Algo vai mudar quando seu caderno estiver mais cheio.';
+  state.banner = null; show('banner', false); // quem pediu a dica quer ler a dica
+  $('hintTitle').textContent = title; $('hintText').textContent = semTeclas(body); show('hint');
+  state.hintT = duracao(14); state.lastFind = state.t; events.push({ type: 'hint', level: state.hintLevel });
+}
+
+// ---- Caderno ---------------------------------------------------------------------------------
+function entry(id) { return clueById[id] || talkById[id]; }
+function entryRoom(id) { const c = clueById[id]; return c ? roomById[c.room].name : 'Depoimento'; }
+function entryText(id) { const c = clueById[id]; if (c) return c.text; return talkById[id].lines.map(l => `"${l}"`).join(' '); }
+/** A imagem de uma anotação: foto da pista, ou retrato de quem deu o depoimento. */
+function fotoDe(id) { return FOTOS[id] || RETRATOS[talkById[id].suspect]; }
+function card(id, pinned) {
+  const e = entry(id), preso = state.pins.includes(id);
+  return `<div class="card ${pinned || preso ? 'pin' : ''}"><button class="foto ${clueById[id] ? '' : 'gente'}" data-abre="${id}" aria-label="Abrir de novo: ${esc(e.name)}"><img src="${fotoDe(id)}" alt=""><span>${clueById[id] ? 'Ver de novo' : 'Ouvir de novo'}</span></button>
+    <div class="c"><span class="r">${esc(entryRoom(id))}</span><div class="t" data-abre="${id}">${esc(e.name)}</div><div class="d">${esc(entryText(id))}</div>${clueById[id] ? `<button class="compara leva" data-leva="${id}">Levar na mão</button>` : ''}<button class="compara" data-compara="${id}">${preso ? 'Tirar do lado a lado' : 'Ler lado a lado'}</button></div></div>`;
+}
+/** Abre uma anotação do caderno: a pista volta para a mão, o depoimento toca outra vez. */
+function reabre(id) {
+  state.rolagem = $('notesBody').scrollTop; closeAll(true);
+  if (clueById[id]) { abreExame(id, clueById[id].name); exame.volta = true; pintaExame(); } else reouve(id);
+}
+function voltaAoCaderno() { openPanel('notes'); $('notesBody').scrollTop = state.rolagem || 0; }
+function renderNotes() {
+  const tab = state.tab, el = $('notesBody');
+  document.querySelectorAll('#notes [data-tab]').forEach(b => b.classList.toggle('here', b.dataset.tab === tab));
+  if (tab === 'pistas') {
+    let h = '';
+    if (state.pins.length) h += '<p class="so">Lado a lado é só para ler, não responde. Para responder: <b>Levar na mão</b>, mirar na outra pista e <b>Juntar</b>.</p><div class="pins">' + state.pins.map(id => card(id, true)).join('') + '</div>';
+    const abertas = C.ligacoes.filter(l => !ligou(l.id) && levantada(l)); // diz o que já dá para responder, sem dizer com quais pistas
+    if (abertas.length) h += `<div class="abertas"><b>Perguntas em aberto</b>${abertas.map(l => `<p class="${pronta(l) ? 'da' : ''}">${esc(l.q)} <span>${pronta(l) ? 'Você já tem o que precisa.' : 'Ainda falta alguma coisa.'}</span></p>`).join('')}</div>`;
+    h += state.found.length ? `<div class="dica">A foto abre a pista de novo. Para responder: <b>Levar na mão</b> (você anda com a pista), mire na outra e <b>Juntar</b>. <b>Ler lado a lado</b> não responde.</div><div class="grid">` +
+      state.found.slice().reverse().map(id => card(id, false)).join('') + '</div>' : '<p>Nada anotado ainda. Ande pela biblioteca com o lampião e examine o que brilhar.</p>';
+    el.innerHTML = h;
+    el.querySelectorAll('[data-abre]').forEach(f => f.onclick = () => reabre(f.dataset.abre));
+    el.querySelectorAll('[data-leva]').forEach(b => b.onclick = () => levar(b.dataset.leva));
+    el.querySelectorAll('[data-compara]').forEach(b => b.onclick = () => {
+      const id = b.dataset.compara, i = state.pins.indexOf(id);
+      if (i >= 0) state.pins.splice(i, 1); else { state.pins.push(id); if (state.pins.length > 2) state.pins.shift(); el.scrollTop = 0; }
+      SFX.page(); renderNotes();
+    });
+  } else if (tab === 'tempo') {
+    const rows = state.found.map(id => [entry(id).time, id]).filter(r => r[0]);
+    const fixed = [['21:00', 'A chuva começa (segundo Vicente)', 'dep_vicente'], ['22:00', 'Dr. Otávio dá o sedativo a Augusto', 'dep_otavio'],
+      ['22:45', 'Vicente leva o decantador à biblioteca', 'dep_vicente']].filter(f => isFound(f[2]));
+    const all = rows.map(([h, id]) => [h, `<b>${esc(entry(id).name)}</b>: ${esc(entry(id).card || '')}`])
+      .concat(fixed.map(f => [f[0], esc(f[1])])).sort((a, b) => a[0].localeCompare(b[0]));
+    el.innerHTML = all.length ? '<div class="tl">' + all.map(([h, t]) => `<div class="row"><span class="h">${h.replace(':', 'h')}</span><span>${t}</span></div>`).join('') + '</div>'
+      : '<p>Nenhum horário anotado ainda.</p>';
+  } else {
+    el.innerHTML = '<div class="sus">' + C.suspects.map(s => {
+      const heard = C.talks.some(t => t.suspect === s.id && isFound(t.id));
+      const linked = state.found.filter(id => (entry(id).suspects || []).includes(s.id) || (talkById[id] && talkById[id].suspect === s.id));
+      const st = state.status[s.id] || 'n', lbl = { n: 'Sem opinião', s: 'Suspeito', d: 'Descartado' }[st];
+      return `<div><img src="${RETRATOS[s.id]}" alt=""><div class="n">${esc(s.name)}</div><div class="ro">${esc(s.role)}. Fica em: ${esc(roomById[salaDe(s)].name)}${unlocked(salaDe(s)) ? '' : ' (trancada)'}.${heard ? '' : ' Ainda não ouvido.'}</div>
+        <button class="tag ${st}" data-st="${s.id}">${lbl}</button>${linked.length ? `<ul>${linked.map(id => `<li>${esc(entry(id).name)}</li>`).join('')}</ul>` : '<p class="nada">Nada ligado a esta pessoa ainda.</p>'}</div>`;
+    }).join('') + '</div>';
+    el.querySelectorAll('[data-st]').forEach(t => t.onclick = () => {
+      const id = t.dataset.st; const cyc = { n: 's', s: 'd', d: 'n' }; state.status[id] = cyc[state.status[id] || 'n']; renderNotes();
+    });
+  }
+}
+
+// ---- O cartaz do Coronel (o quadro do caso fica em ligar.js) ----------------------------
+const imagens = Object.fromEntries(['coronel', 'rafael'].map(n => { const im = new Image(); im.src = RETRATOS['cartaz_' + n]; return [n, im]; }));
+const papelVelho = canvasPapel(1024, 640); document.documentElement.style.setProperty('--folha', `url(${papelVelho.toDataURL('image/jpeg', 0.85)})`);
+/** Papel antigo: manchas, fibras e bordas queimadas de tempo. */
+function canvasPapel(w, h) {
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const c = cv.getContext('2d'), r = rng;
+  c.fillStyle = '#d9c9a3'; c.fillRect(0, 0, w, h);
+  for (let i = 0; i < 46; i++) { const x = r() * w, y = r() * h, q = 40 + r() * 170, g = c.createRadialGradient(x, y, 0, x, y, q); g.addColorStop(0, r() < 0.5 ? '#f0e4c41c' : '#a5875420'); g.addColorStop(1, '#a5875400'); c.fillStyle = g; c.fillRect(x - q, y - q, q * 2, q * 2); }
+  for (let i = 0; i < 900; i++) { c.strokeStyle = r() < 0.5 ? '#7a62401c' : '#fff6dc30'; c.beginPath(); const x = r() * w, y = r() * h; c.moveTo(x, y); c.lineTo(x + r() * 18 - 9, y + r() * 8 - 4); c.stroke(); }
+  for (const [x0, y0, x1, y1] of [[0, 0, w * 0.06, 0], [w, 0, w * 0.94, 0], [0, 0, 0, h * 0.09], [0, h, 0, h * 0.91]]) { const g = c.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, '#6b4a2455'); g.addColorStop(1, '#6b4a2400'); c.fillStyle = g; c.fillRect(0, 0, w, h); }
+  return cv;
+}
+const MASK = [[0, 0, 0.5, 0.5], [0.5, 0, 0.5, 0.5], [0, 0.5, 0.5, 0.5], [0.5, 0.5, 0.5, 0.5]];
+/** A figura só em sombra: o cartaz não pode contar quem é antes da última resposta. */
+function sombraDe(im) {
+  if (im.sombra || !im.width) return im.sombra || im;
+  const cv = im.sombra = document.createElement('canvas'); cv.width = im.width; cv.height = im.height; const c = cv.getContext('2d');
+  c.drawImage(im, 0, 0); c.globalCompositeOperation = 'source-in'; c.fillStyle = '#120a0b'; c.fillRect(0, 0, cv.width, cv.height); return cv;
+}
+/** O cartaz do fantasma: cada parte resolvida arranca um quarto do Coronel; com todas, aparece quem estava embaixo. */
+function drawMask(cv, solved, revealName) {
+  const c = cv.getContext('2d'), w = cv.width, h = cv.height, topo = h * 0.17, area = h - topo;
+  c.drawImage(papelVelho, 0, 0, 480, 640, 0, 0, w, h);
+  c.fillStyle = '#2a2320'; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+  c.font = `${w * 0.088}px ${CARTAZ}`; c.fillText('O Coronel de Capa', w / 2, h * 0.092);
+  c.font = `${w * 0.042}px ${FONT}`; c.fillText('visto na Pousada das Brumas', w / 2, h * 0.135);
+  const figura = (im, k, y) => { const fh = area * k, fw = fh * im.width / im.height; if (im.width) c.drawImage(im, (w - fw) / 2, topo + y * area, fw, fh); };
+  const luzDeFundo = (cor1, cor2) => { const g = c.createRadialGradient(w / 2, h * 0.45, 10, w / 2, h * 0.5, h * 0.62); g.addColorStop(0, cor1); g.addColorStop(1, cor2); c.fillStyle = g; c.fillRect(w * 0.06, topo, w * 0.88, area * 0.95); };
+  c.save(); c.beginPath(); c.rect(w * 0.06, topo, w * 0.88, area * 0.95); c.clip(); luzDeFundo('#7d3a34', '#24100f'); if (revealName) figura(imagens.rafael, 0.98, 0.0); else { c.fillStyle = '#d9c9a3'; c.textBaseline = 'middle'; c.font = `${w * 0.5}px ${CARTAZ}`; c.fillText('?', w / 2, topo + area * 0.48); } c.restore(); // o rosto só aparece depois da acusação
+  if (revealName) { c.save(); c.translate(w / 2, h * 0.86); c.rotate(-4 * Math.PI / 180); c.font = `${w * 0.1}px ${CARTAZ}`; const t = susById[C.culprit].name, tw = c.measureText(t).width; c.fillStyle = '#d9c9a3f0'; c.fillRect(-tw / 2 - w * 0.04, -h * 0.05, tw + w * 0.08, h * 0.085); c.strokeStyle = c.fillStyle = '#8e2a2a'; c.lineWidth = w * 0.008; c.strokeRect(-tw / 2 - w * 0.03, -h * 0.044, tw + w * 0.06, h * 0.073); c.fillText(t, 0, h * 0.013); c.restore(); }
+  for (let i = 0; i < 4; i++) {
+    const fall = state.maskFall.find(m => m.piece === i);
+    if (i < solved && (!fall || fall.t > 1.2)) continue;
+    const [px, py, pw, ph] = MASK[i], x = w * (0.06 + px * 0.88), y = topo + py * area * 0.95, pl = pw * w * 0.88, pa = ph * area * 0.95;
+    c.save();
+    const dy = fall ? fall.t * fall.t * h * 0.9 : 0, rot = fall ? fall.t * (i % 2 ? 0.6 : -0.6) : 0;
+    c.translate(x + pl / 2, y + pa / 2 + dy); c.rotate(rot); c.translate(-(x + pl / 2), -(y + pa / 2));
+    c.beginPath(); c.rect(x, y, pl, pa); c.clip();
+    luzDeFundo('#51698a', '#0d121b'); figura(imagens.coronel, 0.98, 0.0);
+    c.strokeStyle = '#d9c9a366'; c.setLineDash([w * 0.014, w * 0.01]); c.lineWidth = w * 0.004; c.strokeRect(x, y, pl, pa); c.setLineDash([]);
+    c.restore();
+  }
+}
+function finish() { closeAll(); state.acusou = true; salva(); startAccusation(); } // a acusação fica em acusacao.js
+function showEnd() {
+  scene = 'results'; guardaPonto(); apagaSalvo(); SFX.unmask(); state.retellN = 0; unlockMouse();
+  events.push({ type: 'solved' });
+  renderEnd(); show('end'); ['top', 'bottom', 'partner', 'banner', 'hint', 'box', 'cross', 'prompt', 'lockTip'].forEach(e => show(e, false));
+}
+function renderEnd() {
+  const n = state.retellN;
+  const fim = finalDaAcusacao();
+  let h = `<h1>${esc(fim.linha || C.culpritLine)}</h1>`;
+  C.retell.slice(0, n).forEach(s => {
+    h += `<div class="step">${esc(s.text)}<div class="pr">Provas: ${s.proof.map(id => isFound(id) ? `<span>${esc(entry(id).name)}</span>` : `<i>${esc(entry(id).name)} (você não chegou a ver)</i>`).join(' · ')}</div></div>`;
+  });
+  h += n < C.retell.length ? '<button class="btn big" id="nextStep">Continuar o reconto (Enter)</button>'
+    : `<p>${esc(fim.falta)} ${esc(fim.erros)} ${esc(fim.epilogo)} ${esc(fim.custo)}</p><p style="color:#a9b8ca">${esc(resumoDaAcusacao())} Caso encerrado em ${Math.round(state.t / 60)} minutos, com ${state.found.length} anotações no caderno. ${esc(fim.outro)}</p><p style="color:#a9b8ca">No menu, "Refazer a acusação" é uma tentativa nova, sem repetir a investigação${fim.falta ? ', e você ainda pode procurar a prova antes' : ''}.</p><button class="btn big" id="again">Voltar ao menu</button>`;
+  $('endText').innerHTML = semTeclas(h);
+  const nb = $('nextStep'); if (nb) nb.onclick = () => { state.retellN++; SFX.page(); renderEnd(); };
+  const ag = $('again'); if (ag) ag.onclick = () => location.reload();
+  drawMask($('endMask'), 4, true);
+  if (n) mostraFim(); else $('endText').scrollTop = 0;
+}
+/** O reconto cresce para baixo: leva a tela até o trecho novo e o botão. */
+function mostraFim() { const t = $('endText'); t.scrollTo({ top: t.scrollHeight, behavior: opc.menosMov ? 'auto' : 'smooth' }); }
+
+// =================================================================================================
+// ---- O mundo 3D --------------------------------------------------------------------------------
+// =================================================================================================
+const canvas = $('view');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' }); // o antisserrilhado é feito em tela.js
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.shadowMap.enabled = !CHEAP && !TOQUE;
+renderer.shadowMap.type = THREE.PCFShadowMap;
+const world = new THREE.Scene();
+world.background = new THREE.Color(0x05070b);
+world.fog = new THREE.FogExp2(0x0a0e15, 0.02);
+const camera = new THREE.PerspectiveCamera(70, 16 / 9, 0.05, 80);
+world.add(camera);
+let folego = 1; // cai sozinho quando o aparelho não dá conta (ver ritmo)
+function resize() {
+  const teto = TOQUE ? tune.touchLines : 1080; // linhas desenhadas, no máximo
+  renderer.setPixelRatio(CHEAP ? 0.5 : Math.min(devicePixelRatio || 1, teto * 16 / 9 / Math.max(telaL(), 1), teto / Math.max(telaA(), 1)) * tune.resolution * folego);
+  renderer.setSize(telaL(), telaA(), false);
+  camera.aspect = telaL() / telaA(); camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize); resize();
+
+const WALL_H = 3.4, WT = 0.06, EYE = 1.62, PR = 0.28;
+const colliders = [];   // {x0,x1,z0,z1, on?:()=>bool, msg?:()=>string}
+const rayBlockers = []; // paredes e móveis grandes: a mira não atravessa
+const interactables = [];
+const glints = [];
+
+// ---- texturas desenhadas em canvas ----
+function canvasTex(w, h, draw, rx = 1, ry = 1) {
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  draw(cv.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 4;
+  return t;
+}
+function woodTex(base, dark) {
+  return canvasTex(256, 256, (c, w, h) => {
+    c.fillStyle = base; c.fillRect(0, 0, w, h);
+    for (let i = 0; i < 8; i++) {
+      const y = i * 32;
+      c.fillStyle = `rgba(0,0,0,${0.05 + rng() * 0.12})`; c.fillRect(0, y, w, 32);
+      c.fillStyle = dark; c.fillRect(0, y, w, 2);
+      const off = rng() * w; c.fillRect(off, y, 2, 32);
+      c.strokeStyle = 'rgba(0,0,0,0.12)';
+      for (let k = 0; k < 6; k++) { c.beginPath(); const yy = y + 4 + rng() * 26; c.moveTo(0, yy); c.bezierCurveTo(w * .3, yy + rng() * 4 - 2, w * .6, yy + rng() * 4 - 2, w, yy); c.stroke(); }
+    }
+  });
+}
+function wallpaperTex(base, line, motif) {
+  return canvasTex(128, 256, (c, w, h) => {
+    c.fillStyle = base; c.fillRect(0, 0, w, h);
+    c.fillStyle = line; c.fillRect(0, 0, 6, h); c.fillRect(64, 0, 2, h);
+    c.fillStyle = motif;
+    for (let y = 16; y < h; y += 48) for (const x of [32, 96]) {
+      const yy = y + (x === 96 ? 24 : 0);
+      c.beginPath(); c.moveTo(x, yy - 10); c.lineTo(x + 7, yy); c.lineTo(x, yy + 10); c.lineTo(x - 7, yy); c.closePath(); c.fill();
+    }
+    c.fillStyle = 'rgba(0,0,0,0.15)'; for (let i = 0; i < 40; i++) c.fillRect(rng() * w, rng() * h, 1 + rng() * 3, 1 + rng() * 3);
+  }, 1, 1);
+}
+function stoneTex(base) {
+  return canvasTex(256, 256, (c, w, h) => {
+    c.fillStyle = base; c.fillRect(0, 0, w, h);
+    for (let y = 0; y < h; y += 32) for (let x = (y / 32) % 2 ? -24 : 0; x < w; x += 48) {
+      c.fillStyle = `rgba(${rng() * 40 | 0},${rng() * 30 | 0},${rng() * 20 | 0},0.25)`; c.fillRect(x + 2, y + 2, 44, 28);
+      c.strokeStyle = 'rgba(0,0,0,0.5)'; c.strokeRect(x + 1, y + 1, 46, 30);
+    }
+  });
+}
+function paperTex(lines, ink = '#2a2116', bg = '#e6d6b4') {
+  return canvasTex(128, 160, (c, w, h) => {
+    c.fillStyle = bg; c.fillRect(0, 0, w, h);
+    c.fillStyle = ink;
+    for (let i = 0; i < lines; i++) c.fillRect(12, 16 + i * 11, 40 + rng() * 64, 3);
+  });
+}
+function rainTex() {
+  return canvasTex(128, 256, (c, w, h) => {
+    const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#1d2a3c'); g.addColorStop(1, '#0b111b'); c.fillStyle = g; c.fillRect(0, 0, w, h);
+    c.strokeStyle = 'rgba(160,190,220,0.35)'; c.lineWidth = 1;
+    for (let i = 0; i < 70; i++) { const x = rng() * w, y = rng() * h; c.beginPath(); c.moveTo(x, y); c.lineTo(x - 2, y + 14 + rng() * 10); c.stroke(); }
+  });
+}
+
+// ---- materiais ----
+const GHOST = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false });
+const std = (o) => new THREE.MeshStandardMaterial(Object.assign({ roughness: 0.85, metalness: 0 }, o));
+const M = {
+  floorTile: std({ map: canvasTex(128, 128, (c) => { for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { c.fillStyle = (x + y) % 2 ? '#2b2b2f' : '#b7ab95'; c.fillRect(x * 32, y * 32, 32, 32); } }), roughness: 0.4 }),
+  darkWood: std({ map: woodTex('#3a2216', '#140b06'), roughness: 0.6 }),
+  midWood: std({ map: woodTex('#5c3b22', '#26170c'), roughness: 0.65 }),
+  leatherRed: std({ color: 0x5a1c18, roughness: 0.55 }),
+  leatherGreen: std({ color: 0x1f3a2a, roughness: 0.55 }),
+  brass: std({ color: 0xb08a3e, metalness: 0.8, roughness: 0.35 }),
+  silver: std({ color: 0xcfd3d8, metalness: 0.9, roughness: 0.25 }),
+  iron: std({ color: 0x2a2c30, metalness: 0.7, roughness: 0.5 }),
+  paper: std({ map: paperTex(12), roughness: 1 }),
+  blotter: std({ color: 0x2f4a33, roughness: 1 }),
+  mudWet: std({ color: 0x5a2212, roughness: 0.25 }),
+  puddle: std({ color: 0x18222c, roughness: 0.05, metalness: 0.3 }),
+  black: std({ color: 0x050505, roughness: 1 }),
+  stone: std({ map: stoneTex('#4a4640'), roughness: 0.95 }),
+  stoneDark: std({ map: stoneTex('#2a2724'), roughness: 0.95 }),
+  hedge: std({ color: 0x14241a, roughness: 1 }),
+  window: std({ map: rainTex(), emissive: 0x2a3a52, emissiveIntensity: 0.6, roughness: 0.1 }),
+  pot: std({ color: 0x6a3420, roughness: 0.8 }),
+  wax: std({ color: 0xe8dcc0, roughness: 0.6 }),
+  flame: new THREE.MeshBasicMaterial({ color: 0xffc46a }),
+  bottle: std({ color: 0x14301c, roughness: 0.15, metalness: 0.2 }),
+};
+const wallMats = {
+  biblioteca: std({ map: wallpaperTex('#3b2a22', '#2a1c16', '#5a4030') }),
+  vestibulo: std({ map: wallpaperTex('#2c3530', '#1e2622', '#45534a') }),
+  jantar: std({ map: wallpaperTex('#3e2024', '#2a1418', '#5e3438') }),
+  copa: std({ map: canvasTex(128, 128, (c) => { c.fillStyle = '#8f8a7c'; c.fillRect(0, 0, 128, 128); c.strokeStyle = '#6f6a5c'; for (let i = 0; i <= 128; i += 32) { c.beginPath(); c.moveTo(i, 0); c.lineTo(i, 128); c.moveTo(0, i); c.lineTo(128, i); c.stroke(); } }), roughness: 0.5 }),
+  escritorio: std({ map: wallpaperTex('#24303e', '#18202a', '#3a4a5c') }),
+  quartos: std({ map: wallpaperTex('#3a3226', '#2a241a', '#544834') }),
+  adega: M.stoneDark,
+};
+
+// ---- ajudantes de geometria ----
+function addCollider(x0, x1, z0, z1, extra = {}) { const c = Object.assign({ x0: Math.min(x0, x1), x1: Math.max(x0, x1), z0: Math.min(z0, z1), z1: Math.max(z0, z1) }, extra); colliders.push(c); return c; }
+function box(w, h, d, mat, x, y, z, o = {}) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  m.position.set(x, y + h / 2, z); m.castShadow = !!o.cast; m.receiveShadow = o.receive !== false;
+  if (o.ry) m.rotation.y = o.ry;
+  (o.parent || world).add(m);
+  if (o.collide) addCollider(x - w / 2, x + w / 2, z - d / 2, z + d / 2);
+  if (o.block) rayBlockers.push(m);
+  return m;
+}
+function cyl(rt, rb, h, mat, x, y, z, o = {}) {
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, o.seg || 16, 1, !!o.open), mat);
+  m.position.set(x, y + h / 2, z); m.castShadow = !!o.cast; m.receiveShadow = true;
+  (o.parent || world).add(m);
+  return m;
+}
+function sphere(r, mat, x, y, z, o = {}) {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(r, o.seg || 16, o.seg ? o.seg / 2 : 12), mat);
+  m.position.set(x, y, z); m.castShadow = !!o.cast; if (o.scale) m.scale.set(...o.scale);
+  (o.parent || world).add(m); return m;
+}
+// Um grupo que se pode examinar. pos = chão; o brilho âmbar fica em glintY.
+function inter(label, x, z, o = {}) {
+  const g = new THREE.Group(); g.position.set(x, o.y || 0, z); if (o.ry) g.rotation.y = o.ry;
+  g.userData = Object.assign({ inter: true, label, clues: [] }, o.data || {});
+  world.add(g); interactables.push(g);
+  if (o.glint !== false) addGlint(g, o.glintY != null ? o.glintY : 0.5);
+  return g;
+}
+// ---- brilho âmbar nas pistas não vistas ----
+const glintTex = canvasTex(64, 64, (c) => { const g = c.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,220,150,1)'); g.addColorStop(0.25, 'rgba(232,163,61,0.8)'); g.addColorStop(1, 'rgba(232,163,61,0)'); c.fillStyle = g; c.fillRect(0, 0, 64, 64); });
+function addGlint(g, y) {
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glintTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 }));
+  s.scale.set(0.13, 0.13, 1); s.position.set(0, y, 0); g.add(s); glints.push({ sprite: s, owner: g, ph: rng() * 6 });
+}
+
+// ---- modelos do Blender (assets/models.js): parse uma vez, clonados em cada uso ----
+const modelCache = {};
+function loadModel(name) {
+  if (modelCache[name]) return modelCache[name];
+  modelCache[name] = new Promise((resolve, reject) => {
+    const b64 = window.BRUMAS_MODELS && window.BRUMAS_MODELS[name];
+    if (!b64 || !THREE.GLTFLoader) { reject(new Error('sem modelo ' + name)); return; }
+    const bin = atob(b64); const buf = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+    new THREE.GLTFLoader().parse(buf.buffer, '', (gltf) => {
+      gltf.scene.traverse((o) => { if (o.isMesh) { o.castShadow = !CHEAP; o.receiveShadow = true; if (o.material) o.material.roughness = Math.max(0.45, o.material.roughness); } });
+      resolve(gltf.scene);
+    }, reject);
+  });
+  return modelCache[name];
+}
+const modelStats = { loaded: 0, errors: [] };
+/** Põe o modelo `name` dentro do grupo `g`; se falhar, chama `fallback(g)` (as formas simples). */
+function fillModel(g, name, fallback) {
+  loadModel(name).then((scene) => { scene.traverse(o => { if (o.isMesh && o.material.name === 'couro_vinho') o.material.color.set(0x4c2224); }); g.add(scene.clone(true)); modelStats.loaded++; vistaDe = null; })
+    .catch((e) => { modelStats.errors.push(name + ': ' + e.message); if (fallback) fallback(g); });
+}
+
+</script>
+<script src="casa.js"></script>
+<script>
+'use strict';
+// ---- pessoas no mundo ----
+const SPOTS = {
+  rafael: { x: 10.9, z: 9.6, ry: -Math.PI / 2 }, clarice: { x: 18.6, z: 6.0, ry: Math.PI },
+  otavio: { x: 1.3, z: 13.9, ry: 0.6 }, marina: { x: 2.9, z: 15.2, ry: -0.6 },
+  vicente: { x: 17.6, z: 13.4, ry: Math.PI },
+};
+const people = {};
+for (const s of C.suspects) {
+  const sp = SPOTS[s.id]; const g = pessoa(s.shape);
+  const holder = inter(s.name, sp.x, sp.z, { ry: sp.ry, glintY: 2.1, data: { suspect: s.id } });
+  holder.add(g); holder.userData.figure = g; holder.userData.baseRy = sp.ry;
+  people[s.id] = holder;
+  addCollider(sp.x - 0.3, sp.x + 0.3, sp.z - 0.3, sp.z + 0.3);
+}
+const tonico = inter('Tonico', 7.55, 4.0, { ry: -Math.PI / 2, glint: false, data: { tonico: true } });
+tonico.add(pessoa('tonico'));
+const tonicoGate = addCollider(7.7, 8.3, 3.4, 4.6, {
+  on: () => !unlocked('vestibulo'),
+  msg: () => 'Tonico se planta na porta: "Calma, Gaspar! A gente nem olhou a biblioteca direito. Examina mais umas coisas aí primeiro."',
+});
+
+// ---- o jogador, o lampião e a vela ----
+const player = { x: 5.48, z: 6.0, yaw: 0.62, pitch: -0.14, bob: 0, stepT: 0 };
+const lantern = new THREE.SpotLight(0xffc27a, 0, 14, tune.lanternAngle, 0.55, 1.6);
+lantern.castShadow = !CHEAP; lantern.shadow.mapSize.set(1024, 1024); lantern.shadow.bias = -0.0008; lantern.shadow.camera.near = 0.1;
+lantern.position.set(0.25, -0.25, -0.1); camera.add(lantern);
+const lanternTarget = new THREE.Object3D(); lanternTarget.position.set(0.05, -0.15, -3); camera.add(lanternTarget); lantern.target = lanternTarget;
+const handLight = new THREE.PointLight(0xffa64a, 0, 6, 2); handLight.position.set(0.2, -0.2, -0.3); camera.add(handLight);
+// o que se vê na mão: lampião (ato 1) e vela (ato 2)
+const hand = new THREE.Group(); hand.position.set(0.3, -0.34, -0.5); hand.scale.setScalar(0.36); camera.add(hand);
+const lampModel = new THREE.Group(); hand.add(lampModel);
+cyl(0.05, 0.055, 0.02, M.brass, 0, 0, 0, { parent: lampModel }); cyl(0.04, 0.045, 0.11, std({ color: 0xc08a50, emissive: 0xff9a48, emissiveIntensity: 0.75, transparent: true, opacity: 0.9 }), 0, 0.02, 0, { parent: lampModel });
+cyl(0.025, 0.05, 0.03, M.brass, 0, 0.13, 0, { parent: lampModel });
+const handle = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.005, 6, 16, Math.PI), M.brass); handle.position.y = 0.16; lampModel.add(handle);
+const candleModel = new THREE.Group(); candleModel.position.y = -0.06; candleModel.scale.setScalar(0.85); hand.add(candleModel); candleModel.visible = false;
+cyl(0.06, 0.07, 0.015, M.brass, 0, 0, 0, { parent: candleModel }); cyl(0.018, 0.02, 0.12, M.wax, 0, 0.015, 0, { parent: candleModel });
+// no apagão a sala de jantar ficava quase preta: uma luz fraca ao lado de Marina, longe da toalha branca
+const luzJantar = new THREE.PointLight(0xffb06a, 0, 4.5, 2); world.add(luzJantar);
+const handFlame = new THREE.Mesh(new THREE.ConeGeometry(0.012, 0.04, 8), M.flame); handFlame.position.y = 0.155; candleModel.add(handFlame);
+hand.traverse(m => { if (m.isMesh) { m.castShadow = false; m.renderOrder = 10; } });
+const hemi = new THREE.HemisphereLight(0x5a6a8c, 0x1a1410, 0);
+world.add(hemi);
+const moon = new THREE.DirectionalLight(0x8aa8d8, 0); moon.position.set(-6, 10, -14); moon.target.position.set(10, 0, -4); world.add(moon); world.add(moon.target);
+
+function applyAct() {
+  const act2 = state.act === 2;
+  luzDoAto(state.act); for (const g of velas) g.visible = act2;
+  const m = people.marina.position; luzJantar.position.set(m.x + (4 - m.x) * 0.25, 2.1, m.z + (12 - m.z) * 0.25); luzJantar.intensity = act2 ? tune.diningLight : 0;
+  lampModel.visible = !act2; candleModel.visible = act2;
+  cesto.visible = act2;
+  if (act2) {
+    people.vicente.position.set(16.9, 0, 12.9); people.vicente.userData.baseRy = Math.PI * 0.8; moveCollider('vicente', 16.9, 12.9);
+    // no escuro, Rafael some do vestíbulo e reaparece no corredor dos quartos
+    people.rafael.position.set(13.2, 0, 17.6); people.rafael.userData.baseRy = -Math.PI / 2; moveCollider('rafael', 13.2, 17.6);
+    embers.visible = burnt.visible = true; capaDrip.visible = true;
+  }
+  vistaDe = null;
+}
+function moveCollider(id, x, z) {
+  const c = colliders.find(c => c.who === id); if (c) Object.assign(c, { x0: x - 0.3, x1: x + 0.3, z0: z - 0.3, z1: z + 0.3 });
+}
+// marca os colisores das pessoas para poder movê-los
+for (const s of C.suspects) { const sp = SPOTS[s.id]; const c = colliders.find(c => Math.abs(c.x0 - (sp.x - 0.3)) < 1e-6 && Math.abs(c.z0 - (sp.z - 0.3)) < 1e-6); if (c) c.who = s.id; }
+
+// ---- teleportes: a passagem, a adega e o jardim ----
+let fadeT = 0, fadeTo = null;
+function teleport(x, z, yaw, msg) {
+  fadeTo = { x, z, yaw, msg }; fadeT = 0.5; $('fade').style.opacity = 1; SFX.door();
+}
+function descend() {
+  events.push({ type: 'descend' });
+  if (!state.tonicoBrave) { state.tonicoBrave = true; say('Deixa que eu vou na frente. Se for fantasma, ele me leva. Se for gente, eu quero ver a cara.'); }
+  teleport(42.6, -2.0, Math.PI * 1.25, 'Tonico desce primeiro, tremendo. Você vem atrás pela escada estreita e úmida. Lá embaixo, a adega. Há barro vermelho nos degraus.');
+  cellarGhost();
+}
+// segunda aparição: no ato 2, a primeira vez na adega, uma capa farfalha e a vela apaga
+function cellarGhost() {
+  if (state.act !== 2 || state.ghost2) return;
+  state.ghost2 = true;
+  setTimeout(() => {
+    if (scene !== 'play') return;
+    state.candleOutT = 2.2; noiseHit(1.4, 900, 'bandpass', 0.35, 'pink'); SFX.thunder(false);
+    say('Gaspar... você ouviu? Uma capa. Arrastando. Na escada.');
+    events.push({ type: 'ghost', where: 'adega' });
+  }, 1400);
+}
+function ascend() { teleport(1.0, 3.0, -Math.PI / 2, 'Você sobe a escada em caracol e sai atrás da estante da biblioteca.'); }
+function exitCellar() { teleport(5.2, -6.9, Math.PI / 2 + 0.4, 'A porta da adega abre por dentro com um trinco simples. Você sai na chuva, no jardim.'); state.cellarDoorOpen = true; }
+function enterCellarFromGarden() {
+  if (!ligou('l_capa') && !state.cellarDoorOpen && !state.passageOpen) { openBox('Tonico', 'Tonico segura a sua manga com as duas mãos. "Aí dentro, no escuro, com o Coronel solto? Nem pensar. Primeiro você me prova que ele é gente!"', []); return; }
+  const first = !state.cellarDoorOpen; state.cellarDoorOpen = true;
+  teleport(47.2, -2.0, -Math.PI / 2 - 0.3, first ? 'A porta da adega não está trancada: está só no trinco. Quem deixou assim, numa noite de tempestade? Você desce para o escuro.' : 'Você desce para a adega.');
+  cellarGhost();
+}
+
+// ---- entrada ---------------------------------------------------------------------------------
+const down = new Set(), andar = { f: 0, s: 0, corre: false }; // teclas e alavanca de toque
+let locked = false;
+addEventListener('keydown', e => {
+  startAudio();
+  if ((e.code === 'Enter' || e.code === 'Space') && apertaFoco()) { e.preventDefault(); return; }
+  if (!e.repeat || (e.code.startsWith('Arrow') && telaDeBotoes())) onKey(e.code);
+  down.add(e.code);
+  if (e.code === 'Space' || e.code.startsWith('Arrow') || (e.code === 'Tab' && scene === 'play')) e.preventDefault();
+});
+addEventListener('keyup', e => down.delete(e.code));
+addEventListener('blur', () => down.clear());
+function lockMouse() { if (!TOQUE && canvas.requestPointerLock) try { const p = canvas.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch (e) { } }
+function unlockMouse() { if (document.pointerLockElement) document.exitPointerLock(); }
+document.addEventListener('pointerlockchange', () => {
+  locked = document.pointerLockElement === canvas;
+  if (locked && (scene !== 'play' || state.panel || state.mode)) { unlockMouse(); return; } // o pedido chegou atrasado, com uma tela já aberta
+  refreshLockTip();
+});
+document.addEventListener('mousemove', e => {
+  if (!locked || scene !== 'play' || state.panel || state.mode) return;
+  player.yaw -= e.movementX * tune.mouseSens; player.pitch -= e.movementY * tune.mouseSens;
+  player.pitch = Math.max(-1.35, Math.min(1.35, player.pitch));
+});
+canvas.addEventListener('mousedown', () => {
+  if (TOQUE) return; // o toque tem o próprio caminho, em toque.js
+  startAudio();
+  if (scene === 'accuse') { avancaFala(); return; }
+  if (scene !== 'play' || state.panel || state.mode === 'exame') return; // clicar fora do papel não pode prender o mouse
+  if (state.mode === 'conversa') { avancaFala(); return; }
+  if (state.box) { closeBox(); return; }
+  if (!locked) { lockMouse(); return; }
+  interact();
+});
+function refreshLockTip() { show('lockTip', !TOQUE && scene === 'play' && !locked && !state.panel && !state.box && !state.mode); }
+function onKey(code) {
+  if (navega(code) || (code === 'KeyE' && apertaFoco())) return;
+  if (code === 'KeyO' && (scene === 'title' || scene === 'play') && !state.mode) { openPanel('opcoes'); return; }
+  if (state.panel === 'opcoes' && code === 'Escape') { closeAll(); return; }
+  if (scene === 'title') { if (!state.panel && (code === 'Enter' || code === 'Space')) continuaCaso(); return; }
+  if (scene === 'intro') { if (code === 'Enter' || code === 'Space') startGame(); return; }
+  if (scene === 'accuse') { if (code !== 'Escape') teclaConversa(code); return; }
+  if (scene === 'results') {
+    // recomeçar apaga o caso: Enter só passa o reconto; o botão final pede clique ou toque
+    if (code === 'Enter') { const b = $('nextStep'); if (b) b.click(); else mostraFim(); }
+    return;
+  }
+  if (code === 'KeyM') { setMuted(!muted); guardaAjustes(); if (state.panel === 'opcoes') renderOpcoes(); return; }
+  if (state.mode === 'exame') { if (code === 'Escape') larga(); else if (code === 'KeyE' || code === 'Enter' || code === 'Space') exTecla(); else if (code === 'KeyL' && exCompleto()) levar(exame.id); else if (/Equal|Add/.test(code)) exame.alvo = Math.max(1.5, exame.alvo * 0.85); else if (/Minus|Subtract/.test(code)) exame.alvo = Math.min(5, exame.alvo * 1.18); return; }
+  if (state.mode === 'conversa') { teclaConversa(code); return; }
+  if (state.mode === 'liga') { if (code === 'KeyE' || code === 'Enter' || code === 'Space' || code === 'Escape') fechaLiga(); return; }
+  if (code === 'KeyG' && state.levando) { guarda1(); refreshHud(); return; }
+  if (state.box && (code === 'KeyE' || code === 'Enter' || code === 'Space' || code === 'Escape')) { closeBox(); return; }
+  if (state.panel === 'solve' && teclaSolucao(code)) return;
+  if (code === 'KeyX' && temAviso()) { fechaAvisos(); return; }
+  if (code === 'KeyJ' && !licaoAcabou()) { pulaLicoes(); return; }
+  if (code === 'KeyC') { openPanel('notes'); return; }
+  if (code === 'KeyS' && state.panel) { openPanel('solve'); return; }
+  if (code === 'KeyP') { openPanel('mapPanel'); return; }
+  if (code === 'KeyH') { hint(); return; }
+  if (code === 'Escape') { if (state.panel) closeAll(); else openPanel('pausa'); return; }
+  if (code === 'Tab') { if (state.found.length >= 3 || state.panel === 'solve') openPanel('solve'); return; }
+  if (!state.panel && (code === 'KeyE' || code === 'Enter')) interact();
+}
+// S anda para trás; a solução abre pelo botão, Tab ou S com o caderno aberto
+const PAINEIS = ['notes', 'solve', 'mapPanel', 'opcoes', 'pausa'];
+/** Com um painel aberto, o que está atrás não recebe foco nem clique (Tab e Enter não chegam lá). */
+function isolaFundo(sim) { for (const id of ['title', 'intro', 'end']) if ($(id)) $(id).inert = sim; }
+let focoAntes = null;
+function closeAll(segue = false) { if (document.activeElement) document.activeElement.blur(); PAINEIS.forEach(p => show(p, false)); const was = state.panel; state.panel = null; isolaFundo(false);
+  if (was === 'opcoes' && focoAntes && focoAntes.offsetParent) focoAntes.focus({ preventScroll: true }); if (was && scene === 'play' && !segue) lockMouse(); refreshLockTip(); }
+function openPanel(p) {
+  if (state.panel === p) { closeAll(); return; }
+  if (p === 'solve' && state.found.length < 3) return;
+  if (p === 'opcoes') focoAntes = document.activeElement;
+  isolaFundo(true); PAINEIS.forEach(q => show(q, false)); closeBox(); state.panel = p; show(p); SFX.page(); unlockMouse(); down.clear();
+  if (p === 'notes') renderNotes(); else if (p === 'solve') renderSolve(); else if (p === 'opcoes') renderOpcoes(); else if (p === 'pausa') { const salvo = state.found.length > 0; // o caso só é salvo a partir da primeira anotação
+    $('bMenu').textContent = salvo ? 'Salvar e voltar ao menu' : 'Voltar ao menu'; $('pausaSalvo').textContent = salvo ? 'O caso fica salvo neste aparelho.' : 'Ainda não há anotações: o caso só é salvo a partir da primeira.'; }
+  else if (p === 'mapPanel') { drawMap(); if (TOQUE) centraPlanta(); }
+  if (p === 'opcoes') { const b = botoesDe($(p))[0]; if (b) b.focus({ preventScroll: true }); }
+  refreshLockTip();
+}
+document.querySelectorAll('#notes [data-tab]').forEach(b => b.onclick = () => { state.tab = b.dataset.tab; SFX.page(); renderNotes(); });
+document.querySelectorAll('.fecha').forEach(f => { f.textContent = TOQUE ? 'Toque para fechar' : 'X fecha'; });
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => closeAll());
+$('bNotes').onclick = () => openPanel('notes');
+$('bPausa').onclick = () => openPanel('pausa'); $('bVolta').onclick = () => { closeAll(); lockMouse(); };
+$('bPausaOpcoes').onclick = () => openPanel('opcoes'); $('bMenu').onclick = () => { salva(); location.reload(); };
+$('bSolve').onclick = () => openPanel('solve');
+$('bMap').onclick = () => openPanel('mapPanel');
+$('bHint').onclick = () => hint();
+$('box').onclick = () => closeBox();
+$('bStart').onclick = () => mostraIntro(); $('bEntrar').onclick = () => startGame();
+$('bCtl').onclick = () => { $('ctl').classList.toggle('hidden'); $('bCtl').classList.toggle('here'); };
+let flashOn = true;
+$('versao').textContent = `Versão ${VERSAO.numero} · ${VERSAO.data}`;
+$('introText').innerHTML = C.intro.map(p => `<p>${esc(p)}</p>`).join('');
+
+function mostraIntro() { startAudio(); scene = 'intro'; show('title', false); show('intro'); }
+function startGame(chegada = C.partnerIntro) {
+  startAudio(); scene = 'play'; show('title', false); show('intro', false);
+  ['top', 'bottom', 'cross'].forEach(e => show(e)); say(chegada);
+  refreshHud(); lockMouse(); refreshLockTip();
+  events.push({ type: 'start' });
+}
+
+// ---- HUD e planta ----------------------------------------------------------------------------
+function currentRoom() { return roomAt(player.x, player.z); }
+function refreshHud() {
+  const r = currentRoom();
+  $('roomName').textContent = r ? r.name : '';
+  let obj;
+  if (state.found.length < 3) obj = 'Examine a biblioteca: procure o brilho âmbar.';
+  else if (podeAcusar()) obj = 'Você sabe o que aconteceu. Reúna todos e acuse, em O caso (Tab).';
+  else if (state.levando) obj = '';
+  else if (!state.ligadas.length && ligacaoDaVez()) obj = 'Pegue uma pista no Caderno (C) e leve até a outra que explica ela.';
+  else if (state.act === 1) obj = unlocked('quartos') ? 'Reviste os quartos, ouça cada suspeito e ligue as pistas.' : 'Reviste a casa e ouça cada suspeito.';
+  else if (!isFound('vela')) obj = 'A luz caiu. Volte aos cômodos com a vela: algo mudou.';
+  else obj = 'Ligue as pistas que faltam. As dúvidas estão em O caso (Tab).';
+  $('objective').textContent = semTeclas(obj);
+  $('time').textContent = state.act === 1 ? 'madrugada, 0h' : 'madrugada, 1h';
+  $('bSolve').disabled = state.found.length < 3; contaLigacoes();
+}
+function drawMap() {
+  const cv = $('mapCanvas'), c = cv.getContext('2d'), W = cv.width, H = cv.height, T = '#2a2320', V = '#8e2a2a';
+  c.clearRect(0, 0, W, H);
+  const k = Math.min((W - 80) / 30, (H - 60) / 34), ox = (W - 30 * k) / 2 + k, oz = 30 + 10 * k; // metros -> px; jardim no topo
+  const X = x => ox + x * k, Z = z => oz + z * k;
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  const risca = (x, y, w, h, passo, cor) => { c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); c.strokeStyle = cor; c.lineWidth = 1.5; for (let i = -h; i < w; i += passo) { c.beginPath(); c.moveTo(x + i, y + h); c.lineTo(x + i + h, y); c.stroke(); } c.restore(); };
+  for (const r of ROOMS3D) {
+    if (r.id === 'adega' || r.id === 'alcova') continue;
+    if (r.id === 'jardim') { c.strokeStyle = '#5b6b4c'; c.lineWidth = 2; c.setLineDash([9, 7]); c.strokeRect(X(-0.5), Z(-9.5), 21 * k, 9.3 * k); c.setLineDash([]); c.fillStyle = '#4c5c3e'; c.font = `italic 30px ${FONT}`; c.fillText('Jardim', X(12), Z(-3)); c.font = `italic 22px ${FONT}`; c.fillText('adega', X(3), Z(-7)); c.fillText('estátua', X(15), Z(-7.6)); c.beginPath(); c.arc(X(15), Z(-6), 9, 0, 7); c.fill(); c.strokeRect(X(2), Z(-6.3), 2 * k, 1.6 * k); continue; }
+    const open = unlocked(r.caseRoom), here = currentRoom() === r, x = X(r.x0), y = Z(r.z0), w = (r.x1 - r.x0) * k, h = (r.z1 - r.z0) * k;
+    c.fillStyle = here ? '#f2e8ce' : '#e3d5b0'; c.fillRect(x, y, w, h); if (!open) risca(x, y, w, h, 15, '#2a232030');
+    c.strokeStyle = T; c.lineWidth = 6; c.strokeRect(x, y, w, h);
+    const left = open && C.clues.some(cl => cl.room === r.caseRoom && available(cl) && !isFound(cl.id));
+    c.fillStyle = open ? T : '#7d6f58'; const quarto = r.id.startsWith('q_');
+    const label = quarto ? r.name.replace('Quarto de ', '') : r.name; c.font = `${here ? '600 ' : ''}${quarto ? 20 : 27}px ${FONT}`;
+    const cx = X((r.x0 + r.x1) / 2), cz = Z((r.z0 + r.z1) / 2);
+    if (r.id === 'vestibulo') { c.save(); c.translate(cx, cz); c.rotate(-Math.PI / 2); c.fillText(label, 0, 0); if (!open) { c.font = `italic 20px ${FONT}`; c.fillText('trancado', 0, 28); } c.restore(); } // o corredor é estreito: os dois textos correm ao longo dele
+    else c.fillText(label, cx, cz);
+    if (!open && !quarto && r.id !== 'vestibulo') { c.font = `italic 20px ${FONT}`; c.fillText('trancado', cx, cz + 28); }
+    if (left) { c.fillStyle = V; c.beginPath(); c.arc(cx, cz + (r.id === 'vestibulo' ? 96 : 30), 7, 0, 7); c.fill(); }
+  }
+  // portas: um vão claro na parede
+  c.strokeStyle = '#e3d5b0'; c.lineWidth = 8;
+  for (const g of gaps) { if (g.at === 0 && g.axis === 'z') continue; c.beginPath(); if (g.axis === 'z') { c.moveTo(X(g.at), Z(g.a)); c.lineTo(X(g.at), Z(g.b)); } else { c.moveTo(X(g.a), Z(g.at)); c.lineTo(X(g.b), Z(g.at)); } c.stroke(); }
+  c.font = `20px ${FONT}`; c.textAlign = 'left'; c.fillStyle = V; c.beginPath(); c.arc(X(21.6), Z(-8.6), 7, 0, 7); c.fill(); c.fillStyle = T; c.fillText('ainda há o que ver', X(22), Z(-8.6)); c.fillText('você', X(22), Z(-7.4));
+  const seta = (x, y, g) => { c.save(); c.translate(x, y); c.rotate(g); c.fillStyle = V; c.strokeStyle = '#f2e8ce'; c.lineWidth = 3; c.beginPath(); c.moveTo(0, -19); c.lineTo(12, 13); c.lineTo(0, 7); c.lineTo(-12, 13); c.closePath(); c.stroke(); c.fill(); c.restore(); };
+  seta(X(21.6), Z(-7.4), 0);
+  if (currentRoom() && currentRoom().id === 'adega') { c.font = `italic 24px ${FONT}`; c.textAlign = 'center'; c.fillStyle = V; c.fillText('Você está na adega, embaixo do jardim.', X(3), Z(-8.6)); }
+  else seta(X(player.x), Z(player.z), -player.yaw);
+}
+
+// ---- mira: o que está à frente ------------------------------------------------------------
+const ray = new THREE.Raycaster(); const centre = new THREE.Vector2(0, 0);
+let target = null;
+function findTarget(ponto = centre) {
+  camera.updateMatrixWorld(); ray.setFromCamera(ponto, camera); ray.far = tune.reach;
+  const list = interactables.filter(o => o.visible);
+  const hits = ray.intersectObjects(list.concat(rayBlockers), true);
+  for (const h of hits) {
+    let o = h.object; while (o && !(o.userData && o.userData.inter)) o = o.parent;
+    if (o && o.visible) return o;
+    if (rayBlockers.includes(h.object)) return null;
+  }
+  return null;
+}
+let promptAtual = '';
+const kE = TOQUE ? '' : '<kbd>E</kbd>';
+const raioVela = new THREE.Raycaster(), rumos = [-0.6, 0, 0.6].map(x => new THREE.Vector2(x, 0)); let abafado = 1;
+/** De 1 (longe de tudo) a tune.candleNear (cara na parede), mudando aos poucos. */
+function abafaPertoDaParede(dt) {
+  let perto = tune.candleReach; raioVela.far = tune.candleReach; camera.updateMatrixWorld();
+  for (const r of rumos) { raioVela.setFromCamera(r, camera); const h = raioVela.intersectObjects(rayBlockers, false)[0]; if (h) perto = Math.min(perto, h.distance); }
+  const alvo = lerp(tune.candleNear, 1, Math.max(0, Math.min(1, (perto - 0.4) / (tune.candleReach - 0.4))));
+  return abafado += (alvo - abafado) * Math.min(1, dt * 6);
+}
+function promptFor(o) {
+  const d = o.userData, j = juntarCom(o); if (j) return `${kE}${esc(j.rotulo)}${j.ids && jaTentou.has(state.levando + '|' + j.ids.join()) ? ' <span style="color:#8e8470">(já tentou, não combina)</span>' : ''}`;
+  if (d.suspect) { const s = susById[d.suspect]; const news = C.talks.some(t => t.suspect === s.id && !isFound(t.id) && (!t.after || sabe(t.after))); return `${kE}Falar com ${esc(s.name)}${news ? '' : ' <span style="color:#8e8470">(nada novo)</span>'}`; }
+  if (d.tonico) return `${kE}Falar com Tonico`;
+  if (d.action) return `${kE}${esc(d.label)}`;
+  const vale = d.clues.map(id => clueById[id]).filter(available), done = vale.length > 0 && vale.every(c => isFound(c.id));
+  return `${kE}Examinar: ${esc(d.label)}${done ? ' <span style="color:#8e8470">(anotado)</span>' : faltaVer(d)}`;
+}
+/** Pista largada no meio: a mira lembra quanto falta. */
+function faltaVer(d) { const c = d.clues.map(id => clueById[id]).find(c => available(c) && !isFound(c.id)), v = c && exVistos[c.id]; return v && v.size ? ` <span style="color:#e8a33d">(${faltamDetalhes(C.exames[c.id].d.length - v.size)})</span>` : ''; }
+let highlighted = null;
+function setHighlight(o) {
+  if (highlighted === o) return;
+  const paint = (obj, on) => obj && obj.traverse(m => {
+    if (!m.isMesh || !m.material || !m.material.emissive) return;
+    if (!m.userData.ownMat) { m.material = m.material.clone(); m.userData.ownMat = true; m.userData.em = m.material.emissive.getHex(); m.userData.ei = m.material.emissiveIntensity; }
+    if (on) { m.material.emissive.setHex(0x6a4010); m.material.emissiveIntensity = 0.6; } else { m.material.emissive.setHex(m.userData.em); m.material.emissiveIntensity = m.userData.ei; }
+  });
+  if (highlighted && !highlighted.userData.suspect) paint(highlighted, false);
+  highlighted = o;
+  if (o && !o.userData.suspect && !o.userData.tonico) paint(o, true);
+}
+function interact() {
+  if (!target || state.box || state.panel || state.mode) return;
+  const d = target.userData, j = juntarCom(target);
+  if (j) encosta(j);
+  else if (d.suspect) abreConversa(d.suspect);
+  else if (d.tonico) abreConversa('tonico');
+  else examineObj(target);
+  refreshLockTip();
+}
+
+// ---- movimento com colisão ------------------------------------------------------------------
+function blocked(x, z) {
+  for (const c of colliders) {
+    if (c.on && !c.on()) continue;
+    if (x + PR > c.x0 && x - PR < c.x1 && z + PR > c.z0 && z - PR < c.z1) return c;
+  }
+  return null;
+}
+let bumpMsgT = 0;
+/** Bateu só de quina (batente de porta, pé de móvel): escorrega para o lado que está livre. */
+function contorna(eixo, x, z, passo) {
+  for (let d = 0.08; d <= tune.cornerSlip; d += 0.08) for (const s of [-d, d]) {
+    const [ax, az] = eixo === 'x' ? [s, 0] : [0, s];
+    if (blocked(x + ax, z + az)) continue;
+    const k = Math.min(passo, d) / d; if (!blocked(player.x + ax * k, player.z + az * k)) { player.x += ax * k; player.z += az * k; }
+    return;
+  }
+}
+function move(dx, dz) {
+  let hitC = null;
+  const nx = player.x + dx; const c1 = blocked(nx, player.z); if (!c1) player.x = nx; else { hitC = c1; contorna('z', nx, player.z, Math.abs(dx)); }
+  const nz = player.z + dz; const c2 = blocked(player.x, nz); if (!c2) player.z = nz; else { hitC = hitC || c2; contorna('x', player.x, nz, Math.abs(dz)); }
+  if (hitC && hitC.msg && bumpMsgT <= 0) { openBox('', esc(hitC.msg()), []); SFX.bump(); bumpMsgT = 4; down.clear(); }
+}
+
+// ---- relâmpagos ------------------------------------------------------------------------------
+let flash = 0, nextFlash = 5, tempoSala = 0;
+
+// ---- laço principal --------------------------------------------------------------------------
+let last = clock.now(), lastRoomId = 'biblioteca';
+const tmpV = new THREE.Vector3();
+/** O que a tempestade muda de um quadro para o outro: clarão (fl, 0 a 1), lua, chuva, céu, fachos e poeira. */
+function clima(r, fl, dt) {
+  const fora = r && r.outdoor;
+  hemi.intensity = (state.act === 2 ? tune.ambientBlackout : tune.ambient) + fl * (fora ? 6 : 2.2);
+  moon.intensity += ((fora ? tune.moon + fl * 4 : 0) - moon.intensity) * Math.min(1, dt * 4);
+  chuvaMat.emissiveIntensity = 0.5 + fl * 5; M.window.emissiveIntensity = 0.5 + fl * 4; M.window.map.offset.y = (state.t * 0.25) % 1;
+  ceu.material.uniforms.fl.value = chuvaU.fl.value = fl; fachoMat.uniforms.k.value = tune.shafts * (1 + fl * 5);
+  chuvaU.t.value = ceu.material.uniforms.t.value = poeira.material.uniforms.t.value = state.t;
+  const p = poeira.material.uniforms; p.olho.value.copy(camera.position); p.k.value = fora ? 0 : tune.dust; p.px.value = renderer.domElement.height / 1080 * 2;
+}
+function update(dt) {
+  if (state.panel === 'pausa') return; // pausado: o relógio do caso, a chuva e os avisos param
+  state.t += dt;
+  if (bumpMsgT > 0) bumpMsgT -= dt;
+  // fade dos teleportes
+  if (fadeT > 0) {
+    fadeT -= dt;
+    if (fadeT <= 0 && fadeTo) {
+      player.x = fadeTo.x; player.z = fadeTo.z; player.yaw = fadeTo.yaw; player.pitch = -0.05;
+      $('fade').style.opacity = 0; if (fadeTo.msg) openBox('', esc(fadeTo.msg), []); fadeTo = null;
+    }
+  }
+  // andar
+  if (scene === 'play' && !state.panel && !state.box && !state.mode && fadeT <= 0) {
+    const turnL = down.has('ArrowLeft') || down.has('KeyQ'), turnR = down.has('ArrowRight'), sobe = down.has('ArrowUp') - down.has('ArrowDown');
+    if (turnL) player.yaw += tune.turnSpeed * dt; if (turnR) player.yaw -= tune.turnSpeed * dt;
+    if (sobe) player.pitch = Math.max(-1.35, Math.min(1.35, player.pitch + sobe * tune.turnSpeed * 0.55 * dt));
+    let f = 0, s = 0;
+    if (down.has('KeyW')) f += 1;
+    if (down.has('KeyS')) f -= 1;
+    if (down.has('KeyA')) s -= 1; if (down.has('KeyD')) s += 1;
+    f += andar.f; s += andar.s;
+    const len = Math.hypot(f, s), corre = down.has('ShiftLeft') || down.has('ShiftRight') || andar.corre;
+    if (len > 0) {
+      const sp = (corre ? tune.runSpeed : tune.walkSpeed) * Math.min(1, len) * dt / len;
+      const sin = Math.sin(player.yaw), cos = Math.cos(player.yaw);
+      move((-sin * f + cos * s) * sp, (-cos * f - sin * s) * sp);
+      if (!opc.menosMov) player.bob += dt * (sp / dt) * 2.6;
+      player.stepT -= dt * (sp / dt) / tune.walkSpeed;
+      if (player.stepT <= 0) { player.stepT = 0.5; const r = currentRoom(); SFX.step(r && r.outdoor); }
+    }
+  }
+  // câmera
+  camera.position.set(player.x, EYE + Math.sin(player.bob) * tune.headBob, player.z);
+  camera.rotation.set(player.pitch, player.yaw, 0, 'YXZ');
+  if (state.mode === 'exame') exameTick(dt);
+  conversaTick(dt);
+  hand.position.y = -0.31 + Math.sin(player.bob * 0.5) * 0.006; hand.position.x = 0.34 + Math.cos(player.bob * 0.5) * 0.005;
+  // cômodo atual
+  const r = currentRoom();
+  if (r && r.id !== lastRoomId) {
+    lastRoomId = r.id; tempoSala = 0; state.room = r.caseRoom; state.visited.add(r.id); refreshHud();
+    if (rainGain && audio) { rainGain.gain.setTargetAtTime(r.outdoor ? tune.rainVolume * 2.2 : tune.rainVolume, audio.ac.currentTime, 0.3); rainFilter.frequency.setTargetAtTime(r.outdoor ? 3000 : 700, audio.ac.currentTime, 0.3); }
+    events.push({ type: 'room', id: r.id });
+  }
+  // luzes
+  const act2 = state.act === 2;
+  const flick = 0.85 + Math.sin(state.t * 13.1) * 0.06 + Math.sin(state.t * 7.3) * 0.05 + Math.sin(state.t * 23.7) * 0.04;
+  lantern.intensity = act2 ? 0 : tune.lanternIntensity * (0.96 + Math.sin(state.t * 9) * 0.02) * lerp(1, tune.talkLight, luzLado);
+  lantern.angle = tune.lanternAngle;
+  if (state.candleOutT > 0) state.candleOutT -= dt;
+  const out = state.candleOutT > 0 ? Math.max(0, 1 - Math.min(1, state.candleOutT, 2.2 - state.candleOutT) * 3) : 1;
+  const abafa = act2 ? abafaPertoDaParede(dt) : 1; // encostado numa parede a vela estourava a tela
+  handLight.intensity = act2 ? tune.candleIntensity * flick * out * lerp(1, scene === 'accuse' ? tune.accuseLight : tune.talkLight, luzLado) * abafa : 0.35 * (1 - luzLado);
+  handFlame.scale.y = flick * 1.1 * out; handFlame.visible = out > 0.05;
+  lightsTick(act2, flick);
+  // relâmpagos
+  nextFlash -= dt;
+  if (nextFlash <= 0) { flash = 1; nextFlash = tune.lightningMin + rng() * (tune.lightningMax - tune.lightningMin); setTimeout(() => SFX.thunder(rng() < 0.3), 600 + rng() * 1400); }
+  if (flash > 0) flash = Math.max(0, flash - dt * 2.2);
+  let fl = flashOn ? (flash > 0.75 || (flash > 0.35 && flash < 0.5) ? flash : flash * 0.15) : 0;
+  if (state.ghostT > 0 && flashOn) fl = Math.max(fl, Math.min(0.9, state.ghostT));
+  clima(r, fl, dt);
+  mostraCasa(r ? r.id : lastRoomId); neblina(r, dt);
+  // primeira aparição: na sala de jantar, depois do apagão, um relâmpago mostra a capa lá fora
+  if (scene === 'play' && state.act === 2 && !state.ghost1 && r && r.id === 'jantar' && fadeT <= 0) {
+    state.ghost1 = true; state.ghostT = 1.6; flash = 1; nextFlash = Math.max(nextFlash, 10);
+    setTimeout(() => { SFX.thunder(true); say('Gaspar... você viu? Na janela! Diz que você viu também.'); }, 500);
+    events.push({ type: 'ghost', where: 'jantar' });
+  }
+  if (state.ghostT > 0) state.ghostT -= dt;
+  ghost.material.opacity = state.ghostT > 0 ? Math.min(1, state.ghostT * 1.5) : 0;
+  // passagem secreta: a estante gira
+  if (state.passageOpen > 0 && state.passageOpen < 1) {
+    state.passageOpen = Math.min(1, state.passageOpen + dt * 0.5);
+    estantePivot.rotation.y = state.passageOpen * 1.45;
+    alcovaLuz.intensity = state.passageOpen * 4;
+    if (state.passageOpen >= 1) { estanteAberta(); events.push({ type: 'passage-open' }); }
+  }
+  // pessoas olham para você quando chega perto
+  for (const id in people) {
+    const p = people[id]; const dx = player.x - p.position.x, dz = player.z - p.position.z; const dist = Math.hypot(dx, dz);
+    const want = scene === 'accuse' ? olhaNaAcusacao(id) : dist < 4.5 ? Math.atan2(dx, dz) : p.userData.baseRy;
+    let diff = want - p.rotation.y; diff = Math.atan2(Math.sin(diff), Math.cos(diff));
+    p.rotation.y += diff * Math.min(1, dt * 3);
+    p.userData.figure.position.y = Math.sin(state.t * 1.6 + p.position.x) * 0.006;
+    p.userData.figure.scale.y = 1 + Math.sin(state.t * 1.8 + p.position.z) * 0.006;
+    poseTick(id, p.userData.figure, dt);
+  }
+  // Tonico: sai da porta quando a casa abre e vai para o vestíbulo
+  if (unlocked('vestibulo') && !state.tonicoMoved) { state.tonicoMoved = true; tonico.position.set(8.7, 0, 1.2); tonico.rotation.y = 0.6; }
+  { const dx = player.x - tonico.position.x, dz = player.z - tonico.position.z; if (scene === 'accuse') tonico.rotation.y = olhaNaAcusacao('tonico'); else if (Math.hypot(dx, dz) < 4) tonico.rotation.y = Math.atan2(dx, dz); tonico.children[0].position.y = Math.abs(Math.sin(state.t * 20)) * 0.004; poseTick('tonico', tonico.children[0], dt); }
+  portaQuartos.rotation.y += ((unlocked('quartos') ? -1.6 : 0) - portaQuartos.rotation.y) * Math.min(1, dt * 2);
+  quartosDoorInter.visible = !unlocked('quartos');
+  // brilho das pistas
+  for (const g of glints) {
+    const d = g.owner.userData; let live;
+    if (d.suspect) live = C.talks.some(t => t.suspect === d.suspect && !isFound(t.id) && (!t.after || sabe(t.after)));
+    else live = d.clues.some(id => available(clueById[id]) && !isFound(id));
+    g.owner.getWorldPosition(tmpV); const dist = Math.hypot(tmpV.x - player.x, tmpV.z - player.z);
+    const vis = live && scene !== 'accuse' && g.owner.visible && dist < 6.5 ? tune.glint : 0;
+    g.sprite.material.opacity = vis * (0.55 + Math.sin(state.t * 3 + g.ph) * 0.35) * Math.min(1, (6.5 - dist) / 2);
+    g.sprite.position.y += 0;
+  }
+  // mira
+  if (scene === 'play' && !state.panel && !state.box && !state.mode && fadeT <= 0) {
+    target = TOQUE ? miraDeToque() : locked ? findTarget() : miraDeTeclado();
+    setHighlight(target);
+    $('cross').classList.toggle('hot', !!target);
+    $('cross').classList.toggle('juntar', !!(state.levando && target && juntarCom(target)));
+    if (target) { const h = promptFor(target); if (h !== promptAtual) $('prompt').innerHTML = promptAtual = h; show('prompt'); } else show('prompt', false);
+  } else { show('prompt', false); setHighlight(null); target = null; }
+  // textos temporários
+  tempoSala += dt; $('top').classList.toggle('quieto', tempoSala > 4 && !state.panel); $('bottom').classList.toggle('quieto', locked && state.t > 14 && !$('bSolve').classList.contains('pulse'));
+  if (scene === 'play') { avisaLigacao(); maoTick(); licaoTick(); salvaTick(); }
+  if (state.partnerT > 0 && !state.box && !(state.hintT > 0)) { state.partnerT -= dt; if (state.partnerT <= 0) show('partner', false); }
+  if (state.banner && !state.panel && !state.mode) { state.banner.sec -= dt; state.banner.t0 += dt; if (state.banner.t0 > 7) $('banner').classList.add('menor'); if (state.banner.sec <= 0) fechaBanner(); }
+  if (state.hintT > 0) { state.hintT -= dt; if (state.hintT <= 0) show('hint', false); }
+  $('bHint').classList.toggle('pulse', state.t - state.lastFind > tune.hintPulseAfter);
+  for (const m of state.maskFall) m.t += dt;
+  if (state.panel === 'solve' && state.maskFall.some(m => m.t < 1.3)) drawMask($('maskCanvas'), state.solved.size, false);
+}
+function estanteAberta() {
+  estantePivot.rotation.y = 1.45; alcovaLuz.intensity = 4; escada.visible = true;
+  estanteCol.x0 = 0.1; estanteCol.x1 = 3.1; estanteCol.z0 = 1.3; estanteCol.z1 = 1.85; alcoveCol.x1 = -0.75;
+}
+function lightsTick(act2, flick) {
+  const perto = camera.position.x < 8.5 && camera.position.z < 8.5 && camera.position.x > -2; // a lareira treme por cima da luz assada
+  fogoLuz.intensity = perto ? tune.fire * (flick - 0.7) * 3 : 0; fogoMat.uniforms.t.value = state.t;
+  chamas.forEach((f, i) => { f.scale.y = 0.95 + Math.sin(state.t * (9 + i % 5) + i) * 0.14; });
+}
+// a névoa acompanha o lugar: rala dentro de casa, azul e densa no jardim, parda na adega
+const NEVOA = { dentro: [new THREE.Color(0x0a0e15), 0.02], jardim: [new THREE.Color(0x0c131c), 0.055], adega: [new THREE.Color(0x0d0b09), 0.05] };
+function neblina(r, dt) {
+  const [cor, d] = NEVOA[r && r.outdoor ? 'jardim' : r && r.id === 'adega' ? 'adega' : 'dentro'], k = Math.min(1, dt * 3);
+  world.fog.color.lerp(cor, k); world.fog.density += (d * tune.fog - world.fog.density) * k;
+}
+function render() {
+  if (state.mode !== 'exame') { tela.desenha(world, camera); return; }
+  const k = uSonda.uSondaK.value; uSonda.uSondaK.value = 0; tela.desenha(exScene, exCam, 0.62); uSonda.uSondaK.value = k; // o exame tem luz própria
+}
+const ABERTURA = { de: [16.7, 0.85, -9.5], ate: [16.4, 1.0, -8.9], olho: [17.6, 2.3, 0] };
+/** Abertura: a fachada na chuva, a estátua do Coronel na frente, um passo lento para dentro. */
+function tituloTick(dt) {
+  state.t += dt; const k = 0.5 - 0.5 * Math.cos((opc.menosMov ? 1 : Math.min(1, state.t / 40)) * Math.PI), { de, ate, olho } = ABERTURA;
+  camera.position.set(...de.map((v, i) => lerp(v, ate[i], k))); camera.lookAt(...olho);
+  nextFlash -= dt; if (nextFlash <= 0) { flash = 1; nextFlash = 9; } flash = Math.max(0, flash - dt * 1.4);
+  const fora = { outdoor: true }; clima(fora, flashOn ? flash : 0, dt); lantern.intensity = handLight.intensity = 0; hand.visible = false; lightsTick(false, 1); mostraCasa('jardim'); neblina(fora, dt);
+}
+/** Se o aparelho engasga por alguns segundos, desenha com menos pontos; se sobra folga, tenta voltar uma vez. */
+const medida = { n: 0, soma: 0, boas: 0, voltas: 1 };
+function ritmo(d) {
+  if (d > 0.5 || scene === 'title') { medida.n = medida.soma = 0; return; } // aba escondida ou casa ainda carregando
+  medida.n++; medida.soma += d; if (medida.n < 60) return;
+  const media = medida.soma / medida.n; medida.n = medida.soma = 0;
+  if (media > 1 / tune.minFps && folego > 0.5) { folego = Math.max(0.5, folego * 0.84); medida.boas = 0; resize(); }
+  else if (media < 1 / 55 && folego < 1 && medida.voltas && ++medida.boas > 12) { folego = Math.min(1, folego / 0.84); medida.voltas--; medida.boas = 0; resize(); }
+}
+function frame() {
+  const now = clock.now(); const dt = Math.min(0.05, now - last); ritmo(now - last); last = now;
+  if (scene === 'play') update(dt);
+  else if (scene === 'accuse') { accuseTick(dt); update(dt); }
+  else tituloTick(dt);
+  render();
+  requestAnimationFrame(frame);
+}
+
+// ---- o que um teste pode ler e mexer (os jogadores nunca veem) ------------------------------
+window.game = {
+  get models() { return modelStats; }, get pronto() { return prontas >= esperadas; }, get info() { return renderer.info.render; }, tudo() { mostraCasa('', true); },
+  get scene() { return scene; }, get state() { return state; }, get events() { return events; },
+  get player() { return player; }, get target() { return target && target.userData.label; },
+  start() { startGame(); },
+  hold(code, on) { on ? down.add(code) : down.delete(code); },
+  place(x, z, yaw, pitch = -0.1) { player.x = x; player.z = z; player.yaw = yaw; player.pitch = pitch; },
+  lookAt(name) { const o = interactables.find(i => i.userData.label === name || i.userData.suspect === name); if (!o) return false; o.getWorldPosition(tmpV); const box3 = new THREE.Box3().setFromObject(o); const c = box3.getCenter(new THREE.Vector3()); const dx = c.x - player.x, dz = c.z - player.z; player.yaw = Math.atan2(-dx, -dz); player.pitch = Math.atan2(c.y - EYE, Math.hypot(dx, dz)); return true; },
+  interact() { update(0.001); interact(); }, close() { closeBox(); },
+  find(id) { addFound(id); afterFind(); }, key(code) { onKey(code); }, 
+  detalhes() { return exame ? exame.def.d.map((_, i) => exVisivel(i)) : null; },
+  vira(yaw, pitch) { if (exame) { exame.yaw = yaw; exame.pitch = pitch; exame.vy = exame.vp = 0; } },
+  veTudo() { while (exame && !exCompleto()) veDetalhe(exame.def.d.findIndex((d, i) => !exame.vistos.has(i) && (d.depois == null || exame.vistos.has(d.depois)))); },
+  get conversa() { return cv && { quem: cv.sid, fila: cv.fila.length, opcoes: cv.ops.map(o => o.rotulo) }; },
+  escolhe(rotulo) { const o = cv.ops.find(o => o.rotulo === rotulo); if (o) o.faz(); return !!o; }, pulaFalas() { while (cv && !cv.ops.length && !(state.accuse && state.accuse.escuro > 0)) avancaFala(); },
+  falasAteFim() { for (let i = 0; cv && i < 400; i++) { game.pulaFalas(); game.step(2, 0.05); } },
+  step(n = 1, dt = 1 / 60) { for (let i = 0; i < n; i++) { if (scene === 'accuse') accuseTick(dt); update(dt); } render(); },
+};
+
+</script>
+<script src="exame.js"></script>
+<script src="pistas.js"></script>
+<script src="tela.js"></script>
+<script src="conversa.js"></script>
+<script src="ligar.js"></script>
+<script src="aprender.js"></script>
+<script src="opcoes.js"></script>
+<script src="acusacao.js"></script>
+<script src="toque.js"></script>
+<script src="salvar.js"></script>
+<script>
+reset(); applyAct(); refreshHud();
+// ?scene=play pula o título (para testes)
+if (params.get('scene') === 'play') startGame();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

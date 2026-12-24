@@ -1,0 +1,20 @@
+L1	pass	evidence/rooms.png	6 cômodos renderizados no Blender 5.3 (Cycles) com luz quente contra azul-chuva; âmbar só nos contornos clicáveis; vinho no Quadro; cursor-lampião e relâmpagos (index.html:760); silhuetas distintas em evidence/figures.png
+L2	pass	evidence/end.png	valores só: dedução em lacunas por blocos; casa isolada e quarto trancado; o fantasma desmascarado na máscara do Quadro (index.html:583)
+L3	pass	evidence/play.png	cena estática por cômodo + botões da planta na barra de baixo
+F1	pass	cases/pousada-das-brumas.js	window.CASE com cômodos, pistas, suspeitos, falas, blocos e reconto; o motor só lê dados
+F2	pass	evidence/examine.png	6 cômodos, hotspots gerados do Blender (assets/hotspots.js), lampião, botões 1-6
+F3	pass	evidence/notebook.png	abas Pistas (comparar 2 lado a lado), Linha do tempo, Suspeitos com marcação (index.html:505)
+F4	pass	evidence/rooms.png	suspeitos clicáveis com depoimentos fixos e falas novas após pistas (index.html:438); Tonico comenta (cases/pousada-das-brumas.js partner)
+F5	pass	evidence/end.png	fichas do caderno nas lacunas, confirmação por bloco, máscara cai em 4 pedaços, reconto com provas (index.html:583, index.html:636)
+F6	pass	evidence/hint.png	onde olhar, o que comparar, a pergunta certa (index.html:473)
+F7	not_assessed	index.html:284	chuva, trovão, tique-taque, plim, rabisco, erro, eureka e desmascaramento sintetizados, mudo em M; som não pode ser ouvido aqui
+M1	pass	evidence/play.png	ao sair da introdução um relâmpago e trovão abrem a biblioteca (index.html, cena intro)
+M2	pass	evidence/play.png	Tonico: "Foi o Coronel de Capa, eu te disse!" (index.html:382)
+M3	pass	evidence/examine.png	clique no ponto, plim, e a ficha voa para o botão Caderno (index.html:411)
+M4	pass	index.html:455	com 3 pistas a planta abre os 4 cômodos do térreo e aparece a pergunta em aberto (firstQuestion no caso)
+C1	pass	index.html:583	sem relógio e sem derrota; tentativas ilimitadas
+C2	pass	cases/pousada-das-brumas.js	depoimentos contradizem pistas (Clarice deitada x registro do telefone; Rafael no quarto x sapatos úmidos e chuva às 21h)
+C3	pass	index.html:594	erro mostra só "algo não fecha."
+C4	pass	evidence/hint.png	dicas em 3 níveis
+C5	pass	evidence/blackout.png	apagão com 13 anotações: tela mais escura, vela, novas pistas na biblioteca e na copa, segredo de Vicente
+C6	pass	evidence/hint.png	marca provisional da linha anterior, sem item próprio

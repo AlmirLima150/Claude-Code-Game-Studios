@@ -1,0 +1,121 @@
+# The one-shot's small check (check-run/1).
+# Written by one-shot-check.sh --record: the results are /prototype's reading of
+# evidence/self-check.tsv; never edited by hand.
+kind: check-run/1
+engine: web
+browser: "unknown"
+time: "2026-12-15 03:00:57"
+checks:
+  - id: boots
+    result: not_run
+    mark: not assessed
+    why: "the scripted run stopped before its done row; the game boots with 0 uncaught in page-shot and plays to the end in a browser"
+    evidence:
+      - "evidence/self-check.tsv"
+  - id: shot
+    result: not_run
+    mark: not assessed
+    why: "no check-run play shot; evidence/play.png from page-shot was looked at"
+    evidence:
+  - id: outlines
+    result: pass
+    evidence:
+      - "evidence/figures.png"
+  - id: brief-words
+    result: pass
+    evidence:
+      - "evidence/brief-words.tsv"
+  - id: emoji
+    result: pass
+    evidence:
+      - "evidence/self-check.tsv"
+  - id: nearest-game
+    result: pass
+    evidence:
+      - "evidence/nearest-game.txt"
+brief_checklist:
+  - id: L1
+    result: pass
+    evidence: "evidence/rooms.png"
+    item: "Look: \"Noir da Serra\": cada cômodo modelado e renderizado no Blender, luz de lampião quente contra sombra azul-chuva; carvão-azulado (sombra), sépia-papel (luz e texto), âmbar só no que é clicável, vinho só na acusação; suspeitos em retratos de silhueta distintos; o fantasma como gravura de jornal antigo. Assinatura: o cursor-lampião que ilumina a cena no escuro, e relâmpagos que clareiam tudo por um instante. Toda figura é desenhada: sem emoji, sem círculos simples. *(inferred (strong))*"
+  - id: L2
+    result: pass
+    evidence: "evidence/end.png"
+    item: "References: Return of the Obra Dinn e The Case of the Golden Idol (dedução em lacunas, só os valores); Agatha Christie (casa isolada, quarto trancado); turmas de detetive de desenho animado (desmascarar o fantasma, só a vibe) *(inferred (strong))*"
+  - id: L3
+    result: pass
+    evidence: "evidence/play.png"
+    item: "View: 2D (cenas pré-renderizadas 3D) · Camera: uma cena estática por cômodo + planta da casa *(provisional)*"
+  - id: F1
+    result: pass
+    evidence: "cases/pousada-das-brumas.js"
+    item: "Motor que carrega um caso de um arquivo de dados (cômodos, pistas, suspeitos, falas, solução)"
+  - id: F2
+    result: pass
+    evidence: "evidence/examine.png"
+    item: "Cenas por cômodo com pontos examináveis, cursor-lampião e planta para navegar (6 cômodos) *(provisional)*"
+  - id: F3
+    result: pass
+    evidence: "evidence/notebook.png"
+    item: "Caderno com Pistas, Linha do tempo (22h–00h) e Suspeitos"
+  - id: F4
+    result: pass
+    evidence: "evidence/rooms.png"
+    item: "Depoimentos fixos por suspeito; o parceiro comenta as descobertas"
+  - id: F5
+    result: pass
+    evidence: "evidence/end.png"
+    item: "Solução em lacunas com fichas do caderno, confirmação em blocos, máscara que se desfaz e reconto final"
+  - id: F6
+    result: pass
+    evidence: "evidence/hint.png"
+    item: "Dicas em 3 níveis"
+  - id: F7
+    result: not_run
+    mark: not assessed
+    why: "chuva, trovão, tique-taque, plim, rabisco, erro, eureka e desmascaramento sintetizados, mudo em M; som não pode ser ouvido aqui"
+    evidence: "index.html:284"
+    item: "Som sintetizado: chuva, trovão, relógio, \"plim\" e eureka, com botão de mudo"
+  - id: M1
+    result: pass
+    evidence: "evidence/play.png"
+    item: "Relâmpago: a biblioteca aparece no escuro."
+  - id: M2
+    result: pass
+    evidence: "evidence/play.png"
+    item: "O parceiro sussurra que foi o Coronel de Capa."
+  - id: M3
+    result: pass
+    evidence: "evidence/examine.png"
+    item: "Você passa o lampião pela sala, clica no relógio caído: \"plim\", e a pista voa para o caderno."
+  - id: M4
+    result: pass
+    evidence: "index.html:455"
+    item: "Mais pistas na biblioteca, o caderno abre a primeira pergunta em aberto, e a planta da casa se acende para o primeiro depoimento."
+  - id: C1
+    result: pass
+    evidence: "index.html:583"
+    item: "Sem relógio e sem penalidade."
+  - id: C2
+    result: pass
+    evidence: "cases/pousada-das-brumas.js"
+    item: "Pelos 10 minutos chegam as contradições entre depoimentos e pistas."
+  - id: C3
+    result: pass
+    evidence: "index.html:594"
+    item: "Errar a solução só diz \"algo não fecha\", sem dizer onde."
+  - id: C4
+    result: pass
+    evidence: "evidence/hint.png"
+    item: "Dicas em 3 níveis."
+  - id: C5
+    result: pass
+    evidence: "evidence/blackout.png"
+    item: "À 1h a luz cai: um evento novo muda cômodos e expõe segredos."
+  - id: C6
+    result: pass
+    evidence: "evidence/hint.png"
+    item: "*(provisional)*"
+not_assessed:
+  - what: "scripted run"
+    why: "the run did not finish (one-shot-run.sh exit 0, no done row)"
