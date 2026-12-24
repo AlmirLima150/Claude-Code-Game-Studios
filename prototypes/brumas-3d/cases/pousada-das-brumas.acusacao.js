@@ -17,6 +17,14 @@ window.CASE.acusacao = {
     '> Reuni todos aqui porque o Coronel de Capa não existe. Quem matou o Sr. Augusto está nesta sala.',
     '@clarice *recua* Clarice aperta as mãos e olha para um rosto de cada vez.',
   ],
+  // quando Gaspar aponta a pessoa errada
+  engano: {
+    clarice: ['@clarice *recua* Eu? Gaspar, era o meu tio.', '@tonico A sala inteira olhou torto pra gente.'],
+    otavio: ['@otavio *nervoso* Trinta anos cuidando desta família, detetive. Pense outra vez.', '@tonico A sala inteira olhou torto pra gente.'],
+    marina: ['@marina *inclina* Que reviravolta. Fraca, mas que reviravolta.', '@tonico A sala inteira olhou torto pra gente.'],
+    vicente: ['@vicente *recua* O mordomo, senhor? Francamente.', '@tonico A sala inteira olhou torto pra gente.'],
+  },
+  avisoErro: '@tonico Ele viu que você errou, Gaspar. Agora duvido que confesse. Mais um e vão dizer que é armação.',
   // um momento para cada bloco da solução
   blocos: {
     quem: { olha: 'rafael', falas: ['> Rafael Torres matou Augusto por causa de uma carta. A carta que ia entregar a fraude à polícia.', '@rafael *calmo* Rafael não se mexe. Só ajeita o punho da camisa.', '@clarice Você apertou a minha mão no jantar.'] },
@@ -159,7 +167,7 @@ window.CASE.acusacao = {
   ],
   fuga: { rafael: [1.65, 2.75], tonico: [0.55, 3.05] },
   // O peso dos erros: o final muda conforme quantas vezes uma testemunha teve de falar por Gaspar.
-  avisoAjuda: '@tonico Salvaram a gente, Gaspar. Mas ele viu que você hesitou. Agora é que não confessa.',
+  avisoAjuda: '@tonico Salvaram a gente, Gaspar. Mas ele viu que você hesitou.',
   avisoContestado: '@tonico Isso tá mais com cara de vaquinha que de acusação. Vão dizer que a casa toda armou pra ele.',
   finais: {
     confessa: { epilogo: 'Rafael confessou diante de todos, e a carta queimada só confirmou.', outro: 'Você chegou ao melhor final.' },

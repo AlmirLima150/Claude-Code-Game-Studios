@@ -407,7 +407,7 @@ function drawMask(cv, solved, revealName) {
   c.font = `${w * 0.042}px ${FONT}`; c.fillText('visto na Pousada das Brumas', w / 2, h * 0.135);
   const figura = (im, k, y) => { const fh = area * k, fw = fh * im.width / im.height; if (im.width) c.drawImage(im, (w - fw) / 2, topo + y * area, fw, fh); };
   const luzDeFundo = (cor1, cor2) => { const g = c.createRadialGradient(w / 2, h * 0.45, 10, w / 2, h * 0.5, h * 0.62); g.addColorStop(0, cor1); g.addColorStop(1, cor2); c.fillStyle = g; c.fillRect(w * 0.06, topo, w * 0.88, area * 0.95); };
-  c.save(); c.beginPath(); c.rect(w * 0.06, topo, w * 0.88, area * 0.95); c.clip(); luzDeFundo('#7d3a34', '#24100f'); figura(solved < 4 ? sombraDe(imagens.rafael) : imagens.rafael, 0.98, 0.0); c.restore();
+  c.save(); c.beginPath(); c.rect(w * 0.06, topo, w * 0.88, area * 0.95); c.clip(); luzDeFundo('#7d3a34', '#24100f'); if (revealName) figura(imagens.rafael, 0.98, 0.0); else { c.fillStyle = '#d9c9a3'; c.textBaseline = 'middle'; c.font = `${w * 0.5}px ${CARTAZ}`; c.fillText('?', w / 2, topo + area * 0.48); } c.restore(); // o rosto só aparece depois da acusação
   if (revealName) { c.save(); c.translate(w / 2, h * 0.86); c.rotate(-4 * Math.PI / 180); c.font = `${w * 0.1}px ${CARTAZ}`; const t = susById[C.culprit].name, tw = c.measureText(t).width; c.fillStyle = '#d9c9a3f0'; c.fillRect(-tw / 2 - w * 0.04, -h * 0.05, tw + w * 0.08, h * 0.085); c.strokeStyle = c.fillStyle = '#8e2a2a'; c.lineWidth = w * 0.008; c.strokeRect(-tw / 2 - w * 0.03, -h * 0.044, tw + w * 0.06, h * 0.073); c.fillText(t, 0, h * 0.013); c.restore(); }
   for (let i = 0; i < 4; i++) {
     const fall = state.maskFall.find(m => m.piece === i);
@@ -436,7 +436,7 @@ function renderEnd() {
     h += `<div class="step">${esc(s.text)}<div class="pr">Provas: ${s.proof.map(id => isFound(id) ? `<span>${esc(entry(id).name)}</span>` : `<i>${esc(entry(id).name)} (você não chegou a ver)</i>`).join(' · ')}</div></div>`;
   });
   h += n < C.retell.length ? '<button class="btn big" id="nextStep">Continuar o reconto (Enter)</button>'
-    : `<p>${esc(fim.epilogo)} ${esc(fim.custo)}</p><p style="color:#a9b8ca">${esc(resumoDaAcusacao())} Caso encerrado em ${Math.round(state.t / 60)} minutos, com ${state.found.length} anotações no caderno. ${esc(fim.outro)}</p><button class="btn big" id="again">Jogar de novo</button>`;
+    : `<p>${esc(fim.erros)} ${esc(fim.epilogo)} ${esc(fim.custo)}</p><p style="color:#a9b8ca">${esc(resumoDaAcusacao())} Caso encerrado em ${Math.round(state.t / 60)} minutos, com ${state.found.length} anotações no caderno. ${esc(fim.outro)}</p><button class="btn big" id="again">Jogar de novo</button>`;
   $('endText').innerHTML = semTeclas(h);
   const nb = $('nextStep'); if (nb) nb.onclick = () => { state.retellN++; SFX.page(); renderEnd(); };
   const ag = $('again'); if (ag) ag.onclick = () => location.reload();
