@@ -71,7 +71,7 @@ window.CONFIG = {
   accuseLight: { value: 0.34, min: 0.03, max: 1, step: 0.01 },      // quanto da vela ilumina o rosto de quem fala na acusação
   endContested: { value: 4, min: 2, max: 5, step: 1 },              // socorros a partir dos quais o caso termina contestado
   endSilentErr: { value: 1, min: 1, max: 5, step: 1 },               // erros (suspeito ou prova) que já custam a confissão
-  endContestedErr: { value: 5, min: 2, max: 12, step: 1 },           // erros que deixam o caso contestado
+  endContestedErr: { value: 2, min: 2, max: 12, step: 1 },           // erros que deixam o caso contestado
   accuseMiss: { value: 2, min: 1, max: 4, step: 1 },               // provas erradas até uma testemunha salvar a acusação
   // ---- opções do jogador ----
   textScale: { value: 1, min: 0.8, max: 1.6, step: 0.1 },          // tamanho do texto

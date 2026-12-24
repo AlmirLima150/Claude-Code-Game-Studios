@@ -48,7 +48,9 @@ function aponta(id) {
   fala([...falas, ...A.virada], proximaRodada);
 }
 /** Conta o erro; no primeiro, Tonico avisa o que ele custa. */
-function errou(linhas) { return ++state.accuse.falhas === 1 ? [...linhas, A.avisoErro] : linhas; }
+function errou(linhas) {
+  const f = ++state.accuse.falhas; return f === 1 ? [...linhas, A.avisoErro] : f === tune.endContestedErr ? [...linhas, A.avisoContestado] : linhas;
+}
 
 function proximaRodada() {
   const a = state.accuse; a.rodada++; a.erros = 0; a.limpa = true; a.fora.clear();

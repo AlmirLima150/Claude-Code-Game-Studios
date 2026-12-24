@@ -24,7 +24,7 @@ window.CASE.acusacao = {
     marina: ['@marina *inclina* Que reviravolta. Fraca, mas que reviravolta.', '@tonico A sala inteira olhou torto pra gente.'],
     vicente: ['@vicente *recua* O mordomo, senhor? Francamente.', '@tonico A sala inteira olhou torto pra gente.'],
   },
-  avisoErro: '@tonico Ele viu que você errou, Gaspar. Agora duvido que confesse.',
+  avisoErro: '@tonico Ele viu que você errou, Gaspar. Agora duvido que confesse. Mais um e vão dizer que é armação.',
   // um momento para cada bloco da solução
   blocos: {
     quem: { olha: 'rafael', falas: ['> Rafael Torres matou Augusto por causa de uma carta. A carta que ia entregar a fraude à polícia.', '@rafael *calmo* Rafael não se mexe. Só ajeita o punho da camisa.', '@clarice Você apertou a minha mão no jantar.'] },
