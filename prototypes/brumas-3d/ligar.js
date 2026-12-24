@@ -51,13 +51,14 @@ function juntarCom(o) {
   const ids = d.clues.filter(isFound); if (!ids.length) return null;
   return ids.includes(state.levando) ? { devolve: true, rotulo: 'Devolver ao lugar' } : { ids, rotulo: `Juntar com: ${d.label}` };
 }
+const jaTentou = new Set(); // 'pista na mão|pistas do objeto' que já não combinaram
 function encosta(j) {
   const id = state.levando;
   if (j.devolve) { guarda1(); return; }
   if (j.pessoa) { abreConversa(j.pessoa, id); return; }
   const l = C.ligacoes.find(l => casa(l, id, j.ids) && !ligou(l.id));
   if (l) { const falta = (l.pede || []).find(p => !isFound(p)); if (falta) { SFX.toque(); say(l.falta); return; } liga(l, id, j.ids.find(x => l.a.includes(x) || l.b.includes(x))); return; }
-  erra(id, j.ids);
+  jaTentou.add(id + '|' + j.ids.join()); promptAtual = ''; erra(id, j.ids);
 }
 /** Não combina: Tonico comenta; perto do certo, ele sente; insistindo, Gaspar guarda a pista. */
 function erra(id, ids) {
@@ -65,8 +66,12 @@ function erra(id, ids) {
   const lados = l => [...l.a, ...l.b];
   if (C.ligacoes.some(l => ligou(l.id) && casa(l, id, ids))) { say(T.jaFoi); return; }
   if (n >= tune.joinMiss) { guarda1(); say(T.forcando); return; }
-  const perto = C.blocks.some(b => { const t = daParte(b).filter(l => !ligou(l.id)).flatMap(lados); return t.includes(id) && ids.some(x => t.includes(x) || (T.perto[x] || []).includes(b.id)); });
-  say(perto ? T.quase[n % T.quase.length].replace('{pista}', entry(id).name) : T.nada[state.nadas++ % T.nada.length]);
+  let certa = null; // a pista do par que entra numa resposta aberta, venha ela na mão ou do outro lado
+  for (const b of C.blocks) {
+    const t = daParte(b).filter(l => !ligou(l.id)).flatMap(lados), serve = x => t.includes(x) || (T.perto[x] || []).includes(b.id);
+    const outro = ids.find(serve); if (serve(id) && outro) { certa = t.includes(id) ? id : t.includes(outro) ? outro : null; if (certa) break; }
+  }
+  say(certa ? T.quase[n % T.quase.length].replace('{pista}', entry(certa).name) : T.nada[state.nadas++ % T.nada.length]);
 }
 /** Ligação que esta pista faz com o que a pessoa contou. */
 function ligacaoCom(sid, id) { return C.ligacoes.find(l => !ligou(l.id) && l.pessoa && l.pessoa.quem === sid && l.a.includes(id) && isFound(l.pessoa.sabe)); }
@@ -109,14 +114,16 @@ function dicaDeLigacao(l, nivel) {
 function renderSolve() {
   const n = state.ligadas.length, total = C.ligacoes.length, el = $('blocks');
   $('solveNota').textContent = `Para responder, pegue uma pista no Caderno, leve até a outra que explica ela e encoste. Respondidas: ${n} de ${total}.`;
+  // com o caso fechado, o botão vem antes dos cartões: à vista no celular e sem tampar texto
   let h = '<div class="casos">';
+  const fecho = state.solved.size !== C.blocks.length ? '' : podeAcusar() ? `<button class="btn big forte acusar" id="bAcusar">${semTeclas('Reunir todos e acusar (Enter)')}</button>` : '<p class="acusar">Falta achar como a estante da biblioteca abre. Volte lá com a vela.</p>';
+  if (fecho) h += `<div class="fecho">${fecho}</div>`;
   for (const b of [...C.blocks].sort((x, y) => x.por - y.por)) {
     h += `<div class="caso ${state.solved.has(b.id) ? 'ok' : ''}"><b>${esc(b.title)}</b>`;
     for (const l of daParte(b)) h += ligou(l.id) ? `<p class="sabe">✓ ${esc(l.frase)}</p>` : levantada(l) ? `<p class="duvida">${esc(l.q)}</p>` : '<p class="nada">Procure mais pistas.</p>';
     h += '</div>';
   }
   h += '</div>';
-  if (state.solved.size === C.blocks.length) h += podeAcusar() ? `<button class="btn big forte acusar" id="bAcusar">${semTeclas('Reunir todos e acusar (Enter)')}</button>` : '<p class="acusar">Falta achar como a estante da biblioteca abre. Volte lá com a vela.</p>';
   el.innerHTML = h; if ($('bAcusar')) $('bAcusar').onclick = () => finish();
   el.parentNode.scrollTop = 0; drawMask($('maskCanvas'), state.solved.size, false);
 }

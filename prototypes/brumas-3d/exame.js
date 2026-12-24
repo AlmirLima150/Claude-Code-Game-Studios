@@ -373,6 +373,16 @@ function exVisivel(i) {
   const p = exame.mod.pontos[d.s]; p.getWorldPosition(exTmp); exN.copy(p.userData.n).transformDirection(p.matrixWorld);
   return exN.dot(exTmp.clone().sub(exCam.position).normalize()) < -0.22;
 }
+/** O giro mais curto que põe um detalhe ainda não visto de frente para a câmera: [giro, inclinação]. */
+function ladoDoPonto() {
+  const e = exame, guarda = exPivot.rotation.clone(); let melhor = null, menor = 1e9;
+  for (let dy = -Math.PI; dy <= Math.PI; dy += 0.25) for (let p = -1.65; p <= 1.65; p += 0.3) {
+    const custo = Math.abs(dy) + Math.abs(p - e.pitch); if (custo >= menor) continue;
+    exPivot.rotation.set(p, e.yaw + dy, 0, 'XYZ'); exPivot.updateMatrixWorld(true);
+    if (e.def.d.some((_, i) => exVisivel(i))) { menor = custo; melhor = [e.yaw + dy, p]; }
+  }
+  exPivot.rotation.copy(guarda); exPivot.updateMatrixWorld(true); return melhor;
+}
 /** Posição do detalhe i na tela, em pixels. */
 function exTela(i) { exame.mod.pontos[exame.def.d[i].s].getWorldPosition(exTmp); exTmp.project(exCam); return [(exTmp.x + 1) / 2 * telaL(), (1 - exTmp.y) / 2 * telaA()]; }
 function exPerto(x, y, raio) { let m = -1, md = raio; exame.def.d.forEach((_, i) => { if (!exVisivel(i)) return; const [px, py] = exTela(i), d = Math.hypot(px - x, py - y); if (d < md) { md = d; m = i; } }); return m; }
@@ -438,6 +448,9 @@ function exameTick(dt) {
   e.semVista = exCompleto() || e.avisou || e.def.d.some((_, i) => exVisivel(i)) ? 0 : (e.semVista || 0) + dt;
   if (e.semVista > tune.examBehind && !$('exNota').textContent) $('exNota').textContent = 'Nada deste lado. Gire para ver o resto.';
   else if (e.semVista === 0 && /^Nada deste lado/.test($('exNota').textContent) && !(e.dica > 0)) $('exNota').textContent = '';
+  if (e.drag || ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].some(k => down.has(k))) e.mira = null;
+  else if (!e.mira && e.semVista > tune.examTurn) e.mira = ladoDoPonto();
+  if (e.mira) { const k = Math.min(1, dt * 2); e.yaw += (e.mira[0] - e.yaw) * k; e.pitch += (e.mira[1] - e.pitch) * k; if (Math.hypot(e.mira[0] - e.yaw, e.mira[1] - e.pitch) < 0.03) e.mira = null; }
 }
 // ---- mouse e toque: arrastar gira, roda aproxima, clique curto examina ----
 canvas.style.touchAction = 'none'; const TREMOR = TOQUE ? 12 : 5; // px que ainda contam como clique parado

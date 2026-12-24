@@ -17,6 +17,7 @@ window.CONFIG = {
   examTurn: { value: 0.0085, min: 0.002, max: 0.02, step: 0.0005 }, // radianos por pixel ao arrastar a pista
   examRadius: { value: 48, min: 16, max: 100, step: 2 },            // quão perto do detalhe o clique precisa cair (px)
   examBehind: { value: 3, min: 1, max: 10, step: 1 },                // segundos sem ponto à vista até pedir para girar
+  examTurn: { value: 7, min: 3, max: 20, step: 1 },                 // segundos sem ponto à vista até o objeto girar sozinho
   examMark: { value: 0.9, min: 0, max: 1, step: 0.05 },             // força dos pontos âmbar (0 = achar sem ajuda)
   // ---- ligar pistas ----
   carrySize: { value: 0.27, min: 0.1, max: 0.5, step: 0.01 },       // tamanho da pista na mão (m)
@@ -25,11 +26,12 @@ window.CONFIG = {
   talkSpeed: { value: 46, min: 10, max: 200, step: 2 },             // letras por segundo
   talkFov: { value: 44, min: 30, max: 70, step: 1 },                // aproximação da câmera ao conversar
   talkLight: { value: 0.16, min: 0.03, max: 1, step: 0.01 },        // quanto da luz sobra na conversa (rosto na meia-luz)
-  storyFov: { value: 58, min: 40, max: 75, step: 1 },               // aproximação da câmera na história do Tonico
-  storyHold: { value: 0.6, min: 0, max: 2, step: 0.1 },             // segundos até dar para passar uma fala que importa
   // ---- luz ----
   lanternIntensity: { value: 14, min: 0, max: 80, step: 1 },       // o lampião na mão, ato 1
   lanternAngle: { value: 0.75, min: 0.2, max: 1.2, step: 0.02 },   // abertura do facho (rad)
+  diningLight: { value: 5, min: 0, max: 15, step: 0.5 },             // luz extra da sala de jantar no apagão
+  candleReach: { value: 1.6, min: 0.8, max: 3, step: 0.1 },          // a partir desta distância da parede a vela começa a abafar
+  candleNear: { value: 0.35, min: 0.1, max: 1, step: 0.05 },         // força da vela com a cara na parede
   candleIntensity: { value: 7, min: 0, max: 25, step: 0.5 },       // a vela na mão, ato 2
   bakeGain: { value: 2.8, min: 0.2, max: 5, step: 0.1 },           // força da luz assada no Blender (cenário e pessoas)
   fire: { value: 3, min: 0, max: 12, step: 0.5 },                  // tremor da lareira por cima da luz assada

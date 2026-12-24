@@ -122,10 +122,10 @@ function teclaConversa(code) {
   if (code === 'KeyE' || code === 'Enter' || code === 'Space') avancaFala();
 }
 function conversaTick(dt) {
-  const fov = cv ? tune.talkFov : scene === 'historia' ? tune.storyFov : FOV;
+  const fov = cv ? tune.talkFov : FOV;
   const suave = opc.menosMov ? 1 : Math.min(1, dt * 5); // com menos movimento, a câmera corta em vez de deslizar
   if (Math.abs(camera.fov - fov) > 0.02) { camera.fov += (fov - camera.fov) * suave; camera.updateProjectionMatrix(); }
-  hand.visible = !cv && scene !== 'historia';
+  hand.visible = !cv;
   // meia-luz: o lampião vai para o lado e metade do rosto fica na sombra (rostos só em silhueta)
   luzLado += ((cv ? 1 : 0) - luzLado) * Math.min(1, dt * 5);
   lantern.position.set(lerp(0.25, -1.0, luzLado), lerp(-0.25, 0.35, luzLado), lerp(-0.1, -1.25, luzLado));

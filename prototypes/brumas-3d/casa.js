@@ -102,6 +102,7 @@ const chuvaMat = std({ map: M.window.map, color: 0x3a4a60, emissive: 0x2a3a52, e
 const COR_FINA = { vinho: '5C2C34', couro_vinho: '5E2A2C', 'jardim:pedra': '4C5054', 'jardim:laje': '4A4E4E' };
 const TEX_FINA = { jardim: { pedra: 'reboco', laje: 'reboco' } };
 const PASSO_FINO = { damasco: 0.6, medalhao: 0.6, samambaia: 0.62 }; // desenho do papel de parede mais miúdo
+const SEM_PECA = new Set(['clarice:g_xale']); // o xale, da cor da pele, furava as mangas do vestido
 /** Monta a malha de um cômodo, ou de uma pessoa quando `gente` vem com os dados dela. */
 function montaSala(id, pai, gente) {
   const d = gente || CENARIO.salas[id], b = bytes(d.bin).buffer; let o = 0; const n = d.verts;
@@ -111,6 +112,7 @@ function montaSala(id, pai, gente) {
   for (let i = 0; i < n * 3; i++) pos[i] = p16[i] * d.esc;
   const familias = new Map(), sala = { id, mats: [], acesas: [], luz: {}, faixa: {} };
   for (const [ini, qtd, nome] of d.grupos) {
+    if (SEM_PECA.has(`${id}:${nome}`)) continue;
     const [hex, rug, metal, texBase, passo] = CENARIO.mat[nome], tex0 = (TEX_FINA[id] || {})[nome] || texBase; const esp = nome in ACESA || nome === 'chuva';
     const tex = nome === 'chuva' ? '' : nome.startsWith('tela') ? 'quadro' : tex0; const c = linear(COR_FINA[`${id}:${nome}`] || COR_FINA[nome] || hex);
     const rb = rug >= 0.75 ? 0.92 : rug >= 0.5 ? 0.6 : 0.38; const chave = esp ? nome : `${tex}|${rb}|${metal ? 1 : 0}`;

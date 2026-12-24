@@ -67,6 +67,7 @@ body { font-variant-numeric: tabular-nums; }
 #cvFala.gesto { font-style: italic; color: #b3a98f; }
 #cvOpcoes { display: grid; grid-template-columns: 1fr 1fr; gap: 0 26px; margin-top: 8px; max-height: 200px; overflow: auto; }
 .op { font-family: inherit; font-size: 18px; line-height: 1.3; text-align: left; color: #ddd0b2; background: none; border: 0; border-bottom: 1px solid #ece0c41f; padding: 8px 4px 9px; cursor: pointer; }
+.casos .fecho { grid-column: 1 / -1; } .casos .fecho .acusar { margin-top: 0; }
 .op.fim { position: sticky; bottom: 0; grid-column: 1 / -1; background: #10141c; }
 .op:hover, .op:focus-visible { background: #ece0c412; color: #fff1d6; outline: none; }
 .op i { font-style: normal; color: var(--cinza); margin-right: 10px; } .op.nova, .op.nova i { color: var(--ambar); } .op.feita { color: #9a927f; }
@@ -114,6 +115,11 @@ body { font-variant-numeric: tabular-nums; }
 .sus ul { margin: 8px 0 0; padding-left: 16px; font-size: 15px; line-height: 1.32; color: #463b30; } .sus .nada { font-size: 15px; color: #7d6f58; }
 .tag { font-family: inherit; font-size: 15px; font-weight: 600; padding: 2px 8px 3px; cursor: pointer; border: 2px solid; background: none; transform: rotate(-2deg); } .tag.s { color: var(--vinho); } .tag.d { color: #3f5a4c; } .tag.n { color: #7d6f58; border-style: dashed; transform: none; }
 #solve .pbody { display: flex; gap: 30px; }
+#cross.juntar { box-shadow: 0 0 0 7px transparent, 0 0 0 9px var(--ambar); border-radius: 50%; } /* com uma pista na mão: aqui dá para juntar */
+#pausa .btns { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+/* em pé, o jogo se desenha deitado; antes dele, uma tela de pé explica o que fazer */
+#deite { display: none; }
+@media (orientation: portrait) { #deite { display: flex; flex-direction: column; align-items: center; justify-content: center; position: fixed; inset: 0; z-index: 50; padding: 24px; text-align: center; font: 22px/1.35 Spectral, Georgia, serif; color: #fff1d6; background: #0a0d13; } #deite .menor { font-size: 16px; color: #c9bd9f; } #deite button { font: 600 18px Spectral, Georgia, serif; margin-top: 18px; padding: 14px 28px; background: var(--ambar, #e8a33d); color: #10141c; border: 0; } }
 #maskCanvas { width: 290px; height: 379px; flex: none; box-shadow: 0 4px 14px #2a232088; transform: rotate(-1deg); margin: 6px 0 0 6px; }
 /* o caso: quatro partes, duas dúvidas em cada */
 .blocks { flex: 1; min-width: 0; }
@@ -132,13 +138,6 @@ body { font-variant-numeric: tabular-nums; }
 #ligaFrase { font-family: 'Abril Fatface', Georgia, serif; font-size: 31px; line-height: 1.25; color: #fff1d6; max-width: 860px; margin-top: 16px !important; animation-delay: 1.7s !important; } #ligaAbre { font-size: 19px; line-height: 1.4; color: var(--ambar); max-width: 700px; margin-top: 18px !important; animation-delay: 2.7s !important; } #ligaMais { margin-top: 22px; font-size: 16px; color: #c9bd9f; }
 .compara.leva { background: var(--vinho); border-color: var(--vinho); color: #f6ead0; margin-right: 8px; } .compara.leva:hover, .compara.leva:focus-visible { background: #a53434; color: #fff; } #exLevar { margin-bottom: 10px; }
 /* a história do Tonico */
-#historia { position: absolute; left: 90px; right: 90px; bottom: 20px; padding: 14px 24px 16px; background: #10141ceb; border-top: 2px solid #c29a5e; box-shadow: 0 10px 34px #0009; }
-#hMeta { float: right; margin: 4px 0 0 18px; font-size: calc(16px * var(--esc)); color: var(--ambar); }
-#hQuem { font-family: 'Abril Fatface', Georgia, serif; font-size: 22px; color: #c29a5e; } #hQuem.detetive { color: #a9bdd6; } #hQuem.pista { color: var(--creme); } #hFala { font-size: calc(var(--txt) + 3px); line-height: 1.38; margin-top: 3px; color: #fff1d6; }
-#hNota { color: var(--ambar); font-size: calc(17px * var(--esc)); line-height: 1.35; margin-top: 6px; } #hNota:empty { display: none; } #hBotoes { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; margin-top: 12px; } #hBotoes .quieto { margin-right: auto; background: none; border-color: transparent; text-decoration: underline; text-underline-offset: 4px; } #hBotoes .perai { background: var(--vinho); border-color: #c96a5a; color: #fff1d6; font-weight: 600; padding-left: 34px; padding-right: 34px; } #hBotoes .perai:hover { background: #a53434; }
-#hCartas { display: flex; justify-content: center; gap: 10px; margin-top: 12px; } #hCartas:empty { display: none; } .carta { flex: 1 1 0; min-width: 0; max-width: 150px; margin: 0; padding: 6px 6px 0; border: 0; background: #f2e8ce; color: var(--tinta); font-family: inherit; cursor: pointer; text-align: center; } .carta img { display: block; width: 100%; height: 84px; object-fit: cover; } .carta.gente img { height: 118px; object-position: 50% 10%; filter: brightness(1.55); } .carta span { display: block; font-size: calc(15px * var(--esc)); line-height: 1.15; padding: 5px 0 7px; } .carta i { display: block; opacity: .75; } #hBotoes .btn[disabled] { opacity: .45; }
-.carta:hover, .carta:focus-visible { outline: 3px solid var(--ambar); } .carta.escolhida { outline: 3px solid var(--creme); transform: translateY(-5px); } .carta.fora { opacity: .42; } .carta.brilha { box-shadow: 0 0 0 3px var(--ambar), 0 0 22px var(--ambar); }
-#title .teste { margin-top: 12px; } #title .teste .btn:first-child { background: #10141ccc; color: var(--creme); border-color: var(--ambar); }
 #mapPanel .pbody { display: flex; justify-content: center; align-items: center; padding: 8px 20px 14px; } #mapCanvas { height: 100%; max-width: 100%; }
 
 /* abertura e fim */
@@ -156,10 +155,11 @@ body { font-variant-numeric: tabular-nums; }
 #endMask { width: 456px; height: 608px; margin: 56px 30px 0 70px; box-shadow: 0 16px 50px #000; transform: rotate(-1.2deg); }
 #endText { flex: 1; padding: 56px 70px 30px 24px; font-size: 19px; line-height: 1.48; overflow: auto; }
 #endText .step { margin-bottom: 16px; } #endText .pr { font-size: 16px; color: #a3997f; } #endText .pr span { color: #d9c9a3; } #endText .pr i { color: #777060; }
-#solve .acusar { position: sticky; bottom: 0; }
 #endText h1 { font-family: 'Abril Fatface', Georgia, serif; font-weight: normal; font-size: 36px; line-height: 1.12; margin: 0 0 20px; }
 @media (prefers-reduced-motion: reduce) { #ligaFotos figure, #liga p { animation-duration: .01s !important; animation-delay: 0s !important; } #intro p { animation-duration: .01s; animation-delay: 0s; } .btn.pulse { animation: none; box-shadow: 0 0 12px var(--ambar); } }
 /* com o papel aberto, o resto sai da frente */
+/* um aviso de cada vez: narração, depois a dica, depois o Tonico */
+#ui:has(#box:not(.hidden)) :is(#partner, #hint), #ui:has(#hint:not(.hidden)) #partner, #ui:has(#banner:not(.hidden, .menor)) #partner { visibility: hidden; }
 #ui:has(.panel:not(.hidden), #exame:not(.hidden), #liga:not(.hidden)) :is(#top, #bottom, #partner, #prompt, #cross, #hint, #banner, #naMao) { visibility: hidden; }
 
 /* ---- celular e tablet: a tela lógica tem 430 a 720 de altura e a largura do aparelho ---- */
@@ -194,12 +194,8 @@ body { font-variant-numeric: tabular-nums; }
 .toque #title { padding: 9% 0 0 max(44px, var(--lado)); } .toque #title h1 { font-size: 58px; } .toque #title .sub { font-size: 17px; margin: 10px 0 24px; } .toque #salvoInfo { font-size: 15px; margin: -10px 0 14px; } .toque #title .ctl { font-size: 15px; margin-top: 16px; grid-template-columns: 110px 300px; gap: 3px 12px; }
 .toque .btn.big { font-size: 18px; padding: 11px 18px 13px; }
 .toque #intro { padding: 34px 14% 0; } .toque #intro p { font-size: 20px; margin-bottom: 14px; }
-.toque #endMask { width: 252px; height: 336px; margin: 34px 14px 0 calc(var(--lado) + 14px); flex: none; } .toque #endText { padding: 26px calc(var(--lado) + 10px) 26px 18px; font-size: 16px; } .toque #solve .acusar { position: sticky; bottom: 0; }
-#endText h1 { font-size: 25px; } .toque #endText .pr { font-size: 14px; }
+.toque #endMask { width: 252px; height: 336px; margin: 34px 14px 0 calc(var(--lado) + 14px); flex: none; } .toque #endText { padding: 26px calc(var(--lado) + 10px) 26px 18px; font-size: 16px; } .toque #endText h1 { font-size: 25px; } .toque #endText .pr { font-size: 14px; }
 .toque #mapPanel .pbody { display: block; } .toque #mapCanvas { display: block; width: 640px; max-width: 100%; height: auto; margin: 0 auto; }
 .toque #versao { right: var(--lado); bottom: 12px; font-size: 14px; }
 .toque #licao { left: 27%; right: 27%; top: 74px; bottom: auto; font-size: calc(16px * var(--esc)); padding: 8px 12px 9px; gap: 10px; } .toque #licao .btn { font-size: 14px; } .toque #ui:has(#exame:not(.hidden)) #licao { left: var(--lado); right: 38%; top: auto; bottom: 34px; }
 .toque #ui:has(#banner:not(.hidden, .menor)) #licao { visibility: hidden; } .toque #banner.menor { top: 134px; left: 27%; right: 27%; font-size: 16px; } .toque #opcoes { left: 12%; right: 12%; } .toque .opl { padding: 7px 2px 8px; } .toque .opl b { font-size: 17px; } .toque .opl span { font-size: 14px; } .toque .opv { min-width: 210px; } .toque .opv > .btn:only-child { min-width: 170px; }
-.toque #historia { max-height: calc(100% - 16px); overflow-y: auto; left: 5%; right: 5%; bottom: 8px; padding: 8px 16px 10px; } .toque #hQuem { font-size: 17px; float: left; margin-right: 12px; } .toque #hFala { font-size: calc(var(--txt) + 1px); line-height: 1.3; } #hNota { clear: none; } .toque #hMeta { font-size: calc(15px * var(--esc)); margin-top: 2px; } .toque #hNota { font-size: calc(17px * var(--esc)); margin-top: 3px; } .toque #hBotoes { margin-top: 8px; } .toque #hBotoes .btn { padding: 8px 16px 9px; font-size: 17px; }
-.toque #hCartas { margin-top: 7px; gap: 6px; flex-wrap: wrap; } .toque .carta { flex: 0 1 calc(25% - 5px); max-width: none; display: flex; align-items: center; padding: 3px; text-align: left; } .toque .carta img { width: 56px; height: 42px; flex: none; margin-right: 7px; }
-.toque .carta.gente { flex-basis: calc(20% - 5px); flex-direction: column; text-align: center; padding: 4px 4px 0; } .toque .carta.gente img { width: 100%; margin: 0; } .toque .carta.gente img { height: 74px; } .toque .carta span { overflow-wrap: anywhere; min-width: 0; font-size: calc(14.5px * min(var(--esc), 1.2)); padding: 2px 0 3px; } .toque #title .teste { margin-top: 8px; }
