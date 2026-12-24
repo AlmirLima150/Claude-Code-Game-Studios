@@ -17,9 +17,9 @@ function leSalvo() { const s = podeSalvar && leGuardado(SALVO); return s && s.v 
 
 /** Um retrato do caso só com dados simples. */
 function retratoDoCaso() {
-  const { t, found, act, status, pins, lastFind, hintLevel, hintKey, tab, ligadas, juntaErros, levando, avisadas, licao, acusou, tonicoBrave, ghost1, ghost2 } = state;
+  const { t, found, act, status, pins, lastFind, hintLevel, hintKey, tab, ligadas, juntaErros, levando, avisadas, prontas, licao, acusou, tonicoBrave, ghost1, ghost2 } = state;
   return {
-    v: SALVO_VERSAO, quando: Date.now(), seed, t, found, act, status, pins, lastFind, hintLevel, hintKey, tab, ligadas, juntaErros, levando, avisadas, licao, acusou, tonicoBrave, ghost1, ghost2,
+    v: SALVO_VERSAO, quando: Date.now(), seed, t, found, act, status, pins, lastFind, hintLevel, hintKey, tab, ligadas, juntaErros, levando, avisadas, prontas, licao, acusou, tonicoBrave, ghost1, ghost2,
     solved: [...state.solved], seenRooms: [...state.seenRooms], visited: [...state.visited],
     exVistos: Object.fromEntries(Object.entries(exVistos).map(([id, s]) => [id, [...s]])),
     cvFeitas: [...cvFeitas], cvMostradas: [...cvMostradas], cvVisto: { ...cvVisto },
@@ -46,7 +46,7 @@ function salvaTick() {
 function restaura(s) {
   reset(); zeraExames(); cvFeitas.clear(); cvMostradas.clear(); for (const k in cvVisto) delete cvVisto[k];
   const conhece = id => !!(clueById[id] || talkById[id]);
-  for (const k of ['t', 'act', 'status', 'lastFind', 'hintLevel', 'hintKey', 'tab', 'ligadas', 'juntaErros', 'avisadas', 'licao', 'acusou', 'tonicoBrave', 'ghost1', 'ghost2']) if (s[k] !== undefined) state[k] = s[k];
+  for (const k of ['t', 'act', 'status', 'lastFind', 'hintLevel', 'hintKey', 'tab', 'ligadas', 'juntaErros', 'avisadas', 'prontas', 'licao', 'acusou', 'tonicoBrave', 'ghost1', 'ghost2']) if (s[k] !== undefined) state[k] = s[k];
   state.found = s.found.filter(conhece); state.pins = (s.pins || []).filter(conhece);
   state.solved = new Set(s.solved); state.seenRooms = new Set(s.seenRooms); state.visited = new Set(s.visited);
   arrumaLigacoes(); if (s.licao === undefined) state.licao = state.ligadas.length ? LICOES.length : LICOES.length - 2; // casos de antes da versão 0.7

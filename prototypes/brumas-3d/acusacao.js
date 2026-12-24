@@ -19,7 +19,7 @@ function olhaNaAcusacao(id) {
 function startAccusation() {
   guarda1(); scene = 'accuse'; unlockMouse(); down.clear(); closeBox();
   ['bottom', 'cross', 'prompt', 'lockTip', 'hint', 'banner', 'partner', 'salvo'].forEach(e => show(e, false));
-  state.accuse = { rodada: -1, erros: 0, limpa: true, usadas: new Set(), fora: new Set(), primeiras: 0, nada: 0, lado: 0, alvoLado: 0, escuro: 0, depois: null, fuga: false };
+  state.accuse = { rodada: -1, erros: 0, limpa: true, usadas: new Set(), fora: new Set(), primeiras: 0, ajudas: [], nada: 0, lado: 0, alvoLado: 0, escuro: 0, depois: null, fuga: false };
   $('objective').textContent = 'A acusação'; $('fade').style.opacity = 1; SFX.door(); events.push({ type: 'accuse' });
   setTimeout(() => {
     fadeT = 0; fadeTo = null; // se a acusação veio no meio de uma troca de lugar
@@ -36,7 +36,7 @@ function startAccusation() {
 
 function proximaRodada() {
   const a = state.accuse; a.rodada++; a.erros = 0; a.limpa = true; a.fora.clear();
-  if (a.rodada >= A.rodadas.length) { a.alvoLado = 1; fala(A.queda, encerraAcusacao); return; }
+  if (a.rodada >= A.rodadas.length) { a.alvoLado = 1; fala(finalDaAcusacao().queda || A.queda, encerraAcusacao); return; }
   const r = A.rodadas[a.rodada]; events.push({ type: 'contesta', id: r.id });
   nextFlash = Math.max(nextFlash, 6); SFX.thunder(false);
   fala(r.fala, Object.keys(r.certas).some(podeUsar) ? menuProvas : () => fala(A.semProva, socorro));
@@ -83,7 +83,16 @@ function vence(linhas) {
   SFX.eureka(); flash = 1; nextFlash = Math.max(nextFlash, 8); setTimeout(() => SFX.thunder(true), 350);
   fala(linhas, proximaRodada);
 }
-function socorro() { state.accuse.limpa = false; events.push({ type: 'socorro' }); vence(A.rodadas[state.accuse.rodada].socorro); }
+function socorro() {
+  const a = state.accuse, s = A.rodadas[a.rodada].socorro; a.limpa = false; events.push({ type: 'socorro' });
+  a.ajudas.push(s[0].match(/^@(\w+)/)[1]); // quem teve de falar pelo detetive: o final cobra isso
+  const n = a.ajudas.length; vence(n === 1 ? [...s, A.avisoAjuda] : n === tune.endContested ? [...s, A.avisoContestado] : s);
+}
+/** 'confessa' se Gaspar venceu sozinho; 'calado' com alguma ajuda; 'contestado' com ajuda em quase tudo. */
+function finalDaAcusacao() {
+  const n = state.accuse ? state.accuse.ajudas.length : 0, id = n >= tune.endContested ? 'contestado' : n ? 'calado' : 'confessa';
+  return { id, ...A.finais[id], custo: id === 'contestado' ? A.custo[state.accuse.ajudas[n - 1]] : '' };
+}
 
 /** Tudo escuro por um instante; quando a luz volta, Rafael está na escada e Tonico na frente dele. */
 function apagaTudo(depois) {

@@ -98,8 +98,10 @@ function contaLigacoes() {
   $('bSolve').classList.toggle('pulse', podeAcusar()); $('bNotes').classList.toggle('pulse', !state.ligadas.length && !!ligacaoDaVez() && !state.levando);
 }
 function avisaLigacao() {
-  if (state.avisadas || state.mode || state.panel || state.box || !ligacaoDaVez()) return;
-  state.avisadas = 1; refreshHud(); say(C.juntar.primeira); // o passo a passo fica em aprender.js
+  if (state.mode || state.panel || state.box) return;
+  const novas = C.ligacoes.filter(l => pronta(l) && !state.prontas.includes(l.id)); if (!novas.length) return;
+  state.prontas.push(...novas.map(l => l.id)); refreshHud(); // um comentário por vez, uma só vez por pergunta
+  say(state.avisadas ? C.juntar.pronta.replace('{q}', novas[0].q) : C.juntar.primeira); state.avisadas = 1; // o passo a passo fica em aprender.js
 }
 /** Dica em três níveis para uma ligação que já dá para fazer. */
 function dicaDeLigacao(l, nivel) {

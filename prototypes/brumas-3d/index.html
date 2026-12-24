@@ -206,7 +206,7 @@ function reset() {
   state = {
     t: 0, found: [], act: 1, solved: new Set(), status: {}, pins: [], lastFind: 0,
     hintLevel: 0, hintKey: '', banner: null, partnerLine: C.partnerIntro, partnerT: 0, hintT: 0, box: null, panel: null,
-    maskFall: [], tab: 'pistas', ligadas: [], juntaErros: {}, nadas: 0, levando: null, avisadas: 0, licao: 0, acusou: false, seenRooms: new Set(['biblioteca']), visited: new Set(['biblioteca']),
+    maskFall: [], tab: 'pistas', ligadas: [], juntaErros: {}, nadas: 0, levando: null, avisadas: 0, prontas: [], licao: 0, acusou: false, seenRooms: new Set(['biblioteca']), visited: new Set(['biblioteca']),
     passageOpen: 0, room: 'biblioteca', retellN: 0,
   };
 }
@@ -345,6 +345,8 @@ function renderNotes() {
   if (tab === 'pistas') {
     let h = '';
     if (state.pins.length) h += '<div class="pins">' + state.pins.map(id => card(id, true)).join('') + '</div>';
+    const abertas = C.ligacoes.filter(l => !ligou(l.id) && levantada(l)); // diz o que já dá para responder, sem dizer com quais pistas
+    if (abertas.length) h += `<div class="abertas"><b>Perguntas em aberto</b>${abertas.map(l => `<p class="${pronta(l) ? 'da' : ''}">${esc(l.q)} <span>${pronta(l) ? 'Você já tem o que precisa.' : 'Ainda falta alguma coisa.'}</span></p>`).join('')}</div>`;
     h += state.found.length ? `<div class="dica">A foto abre a pista de novo. Para responder: <b>Levar na mão</b> (você anda com a pista), mire na outra e <b>Juntar</b>. <b>Comparar</b> só põe duas lado a lado para ler.</div><div class="grid">` +
       state.found.slice().reverse().map(id => card(id, false)).join('') + '</div>' : '<p>Nada anotado ainda. Ande pela biblioteca com o lampião e examine o que brilhar.</p>';
     el.innerHTML = h;
@@ -428,12 +430,13 @@ function showEnd() {
 }
 function renderEnd() {
   const n = state.retellN;
-  let h = `<h1>${esc(C.culpritLine)}</h1>`;
+  const fim = finalDaAcusacao();
+  let h = `<h1>${esc(fim.linha || C.culpritLine)}</h1>`;
   C.retell.slice(0, n).forEach(s => {
     h += `<div class="step">${esc(s.text)}<div class="pr">Provas: ${s.proof.map(id => isFound(id) ? `<span>${esc(entry(id).name)}</span>` : `<i>${esc(entry(id).name)} (você não chegou a ver)</i>`).join(' · ')}</div></div>`;
   });
   h += n < C.retell.length ? '<button class="btn big" id="nextStep">Continuar o reconto (Enter)</button>'
-    : `<p style="color:#a9b8ca">${esc(resumoDaAcusacao())} Caso encerrado em ${Math.round(state.t / 60)} minutos, com ${state.found.length} anotações no caderno.</p><button class="btn big" id="again">Jogar de novo</button>`;
+    : `<p>${esc(fim.epilogo)} ${esc(fim.custo)}</p><p style="color:#a9b8ca">${esc(resumoDaAcusacao())} Caso encerrado em ${Math.round(state.t / 60)} minutos, com ${state.found.length} anotações no caderno. ${esc(fim.outro)}</p><button class="btn big" id="again">Jogar de novo</button>`;
   $('endText').innerHTML = semTeclas(h);
   const nb = $('nextStep'); if (nb) nb.onclick = () => { state.retellN++; SFX.page(); renderEnd(); };
   const ag = $('again'); if (ag) ag.onclick = () => location.reload();
