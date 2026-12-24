@@ -12,14 +12,14 @@ function corpoDe(id) { return id === 'tonico' ? tonico : people[id]; }
 function poeEm(id, [x, z]) { corpoDe(id).position.set(x, 0, z); if (id !== 'tonico') moveCollider(id, x, z); }
 /** Na acusação, quem fala encara Gaspar e todos os outros encaram Rafael. */
 function olhaNaAcusacao(id) {
-  const p = corpoDe(id).position, alvo = id === A.acusado || (cv && cv.sid === id) ? player : people[A.acusado].position;
+  const p = corpoDe(id).position, alvo = !state.accuse.escolhido || id === A.acusado || (cv && cv.sid === id) ? player : people[A.acusado].position;
   return Math.atan2(alvo.x - p.x, alvo.z - p.z);
 }
 
 function startAccusation() {
   guarda1(); scene = 'accuse'; unlockMouse(); down.clear(); closeBox();
   ['bottom', 'cross', 'prompt', 'lockTip', 'hint', 'banner', 'partner', 'salvo'].forEach(e => show(e, false));
-  state.accuse = { rodada: -1, erros: 0, limpa: true, usadas: new Set(), fora: new Set(), primeiras: 0, ajudas: [], nada: 0, lado: 0, alvoLado: 0, escuro: 0, depois: null, fuga: false };
+  state.accuse = { rodada: -1, erros: 0, limpa: true, usadas: new Set(), fora: new Set(), primeiras: 0, ajudas: [], falhas: 0, apontados: new Set(), escolhido: false, nada: 0, lado: 0, alvoLado: 0, escuro: 0, depois: null, fuga: false };
   $('objective').textContent = 'A acusação'; $('fade').style.opacity = 1; SFX.door(); events.push({ type: 'accuse' });
   setTimeout(() => {
     fadeT = 0; fadeTo = null; // se a acusação veio no meio de uma troca de lugar
@@ -28,11 +28,27 @@ function startAccusation() {
     state.mode = 'conversa'; state.tonicoMoved = true;
     cv = { sid: A.acusado, dados: C.conversas[A.acusado], fila: [], ops: [], pose: 'calmo', texto: '', letras: 0 }; trocaQuem(A.acusado);
     $('fade').style.opacity = 0; show('conversa');
-    const falas = [...A.abertura];
-    for (const b of C.blocks) { const e = A.blocos[b.id]; falas.push({ som: 'eureka' }, { olha: e.olha }, ...e.falas); }
-    fala([...falas, ...A.virada], proximaRodada);
+    fala(A.abertura, escolheSuspeito);
   }, 600);
 }
+
+/** Antes do discurso, Gaspar aponta alguém. Apontar errado não derrota, mas pesa no final. */
+function escolheSuspeito() {
+  const a = state.accuse; trocaQuem('tonico'); cv.ponto = pontoDe('O corpo de Augusto');
+  cv.tipo = 'detetive'; cv.texto = '"Quem matou o Sr. Augusto?"'; cv.letras = cv.texto.length;
+  $('cvQuem').className = 'detetive'; $('cvQuem').textContent = 'Gaspar Nogueira'; $('cvFala').className = ''; $('cvFala').textContent = cv.texto;
+  $('cvNota').textContent = 'Aponte o culpado. Errar pesa no final.'; $('cvMais').textContent = '';
+  opcoes(C.suspects.filter(s => !a.apontados.has(s.id)).map(s => ({ rotulo: s.name, id: s.id, faz: () => aponta(s.id) })));
+}
+function aponta(id) {
+  const a = state.accuse; a.apontados.add(id); events.push({ type: 'aponta', id });
+  if (id !== C.culprit) { SFX.wrong(); fala(errou(A.engano[id]), escolheSuspeito); return; }
+  a.escolhido = true; const falas = [];
+  for (const b of C.blocks) { const e = A.blocos[b.id]; falas.push({ som: 'eureka' }, { olha: e.olha }, ...e.falas); }
+  fala([...falas, ...A.virada], proximaRodada);
+}
+/** Conta o erro; no primeiro, Tonico avisa o que ele custa. */
+function errou(linhas) { return ++state.accuse.falhas === 1 ? [...linhas, A.avisoErro] : linhas; }
 
 function proximaRodada() {
   const a = state.accuse; a.rodada++; a.erros = 0; a.limpa = true; a.fora.clear();
@@ -76,7 +92,7 @@ function apresenta(id) {
   if (r.quase[id]) { events.push({ type: 'prova', id, quase: true }); SFX.toque(); fala(r.quase[id], menuProvas); return; }
   a.erros++; a.alvoLado = Math.max(-1, a.alvoLado - 0.35); state.candleOutT = 0.55; SFX.wrong(); events.push({ type: 'prova', id, certa: false });
   const l = r.erradas[id] || [`> ${entry(id).name}...`, ...A.nada[a.nada++ % A.nada.length]];
-  fala(l, a.erros >= tune.accuseMiss ? socorro : menuProvas);
+  fala(errou(l), a.erros >= tune.accuseMiss ? socorro : menuProvas);
 }
 function vence(linhas) {
   const a = state.accuse; a.pediu = false; a.alvoLado = Math.max(PASSO * (a.rodada + 1), Math.min(1, a.alvoLado + PASSO));
@@ -88,10 +104,11 @@ function socorro() {
   a.ajudas.push(s[0].match(/^@(\w+)/)[1]); // quem teve de falar pelo detetive: o final cobra isso
   const n = a.ajudas.length; vence(n === 1 ? [...s, A.avisoAjuda] : n === tune.endContested ? [...s, A.avisoContestado] : s);
 }
-/** 'confessa' se Gaspar venceu sozinho; 'calado' com alguma ajuda; 'contestado' com ajuda em quase tudo. */
+/** 'confessa' se Gaspar não errou nem foi socorrido; 'contestado' com ajuda em quase tudo ou erro demais; 'calado' no resto. */
 function finalDaAcusacao() {
-  const n = state.accuse ? state.accuse.ajudas.length : 0, id = n >= tune.endContested ? 'contestado' : n ? 'calado' : 'confessa';
-  return { id, ...A.finais[id], custo: id === 'contestado' ? A.custo[state.accuse.ajudas[n - 1]] : '' };
+  const n = state.accuse ? state.accuse.ajudas.length : 0, f = state.accuse ? state.accuse.falhas : 0;
+  const id = n >= tune.endContested || f >= tune.endContestedErr ? 'contestado' : n || f >= tune.endSilentErr ? 'calado' : 'confessa';
+  return { id, ...A.finais[id], custo: (id === 'contestado' && n ? A.custo[state.accuse.ajudas[n - 1]] : '') || '', erros: !f ? '' : f === 1 ? 'Você errou uma vez diante da sala.' : `Você errou ${f} vezes diante da sala.` };
 }
 
 /** Tudo escuro por um instante; quando a luz volta, Rafael está na escada e Tonico na frente dele. */

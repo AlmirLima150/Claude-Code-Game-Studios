@@ -49,7 +49,7 @@ function juntarCom(o) {
   if (d.action && !d.clues.length) return null;
   if (d.clues.some(id => available(clueById[id]) && !isFound(id))) return null; // primeiro se examina
   const ids = d.clues.filter(isFound); if (!ids.length) return null;
-  return ids.includes(state.levando) ? { devolve: true, rotulo: 'Devolver ao lugar' } : { ids, rotulo: `Juntar com: ${d.label}` };
+  return ids.includes(state.levando) ? { devolve: true, rotulo: 'Devolver ao lugar' } : { ids, rotulo: `Juntar com: ${ids.length === 1 ? entry(ids[0]).name : d.label}` };
 }
 const jaTentou = new Set(); // 'pista na mão|pistas do objeto' que já não combinaram
 function encosta(j) {
