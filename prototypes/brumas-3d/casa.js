@@ -294,6 +294,7 @@ world.remove(estante); estantePivot.add(estante); estante.position.set(0.22, 0, 
 { const m = montaSala('estante_movel', estantePivot).malha; m.position.set(0.34 - 0.12, 0, 3.0 - 1.6); }
 const escada = inter('Escada em caracol', -0.6, 3.0, { data: { action: () => descend() }, glint: false }); vulto(escada, 0.6, 2.2, 1.3); escada.visible = false;
 const tapete = inter('Tapete junto à estante', 1.25, 3.0, { data: { clues: ['barro'] }, glintY: 0.15 });
+vulto(tapete, 0.95, 0.3, 1.15); // alvo maior que o barro: não exige pontaria no chão
 const janela = inter('Janela da biblioteca', 4.0, 0.16, { data: { clues: ['janela'] }, glintY: 1.5 }); vulto(janela, 1.4, 1.5, 0.05, 1.1);
 const corpo = inter('O corpo de Augusto', 3.9, 4.4, { ry: Math.PI * 0.85, data: { flavor: 'O Sr. Augusto Brandão, coberto com um lençol na própria poltrona. O Dr. Otávio já examinou o corpo. A mão direita ainda pende para o lado da mesinha.' }, glint: false });
 fillModel(corpo, 'poltrona_corpo', () => { const l = std({ color: 0xb9b1a2, roughness: 1 }); box(0.8, 0.42, 0.75, M.leatherRed, 0, 0, 0, { parent: corpo }); box(0.62, 0.7, 0.4, l, 0, 0.42, -0.1, { parent: corpo }); sphere(0.14, l, 0.1, 1.1, -0.12, { parent: corpo }); });
@@ -339,6 +340,7 @@ const sapatos = inter('Sapatos secando no aquecedor', 11.55, 19.5, { data: { clu
 const pasta = inter('Pasta de couro', 8.5, 20.6, { y: 0.74, data: { clues: ['plantas'], idle: 'A pasta de couro de Rafael, fechada com fivela. Sem nada que ligue Rafael ao Coronel, você não tem motivo para abrir a pasta de um advogado.' }, glintY: 0.2 });
 const colonia = inter('Frasco de colônia', 9.78, 23.5, { y: 0.55, data: { clues: ['colonia'] }, glintY: 0.2 });
 const lareiraQ = inter('Lareira do quarto', 11.7, 20.9, { y: 0.06, data: { clues: ['carta_queimada'], idle: () => state.act === 1 ? 'Uma lareira pequena, fria e limpa. Ninguém acendeu fogo aqui esta noite.' : 'A lareira está morna, e do corredor Rafael não tira os olhos de você. "Procura alguma coisa, detetive?" Falta uma prova de que ele mentiu para você revirar as cinzas.' }, glintY: 0.4 }); vulto(lareiraQ, 0.35, 0.7, 0.54);
+vulto(lareiraQ, 0.75, 0.8, 1.15); // a boca da lareira inteira serve de alvo
 const enredo = inter('Caderno de Marina', 12.5, 20.6, { y: 0.74, data: { clues: ['enredo'] }, glintY: 0.2 });
 const livro = inter('Livro na cabeceira', 13.78, 23.5, { y: 0.55, data: { clues: ['livro'] }, glintY: 0.2 });
 const cobrancas = inter('Cartas na mesa de cabeceira', 17.78, 23.5, { y: 0.55, data: { clues: ['cobrancas'] }, glintY: 0.2 });

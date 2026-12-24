@@ -11,6 +11,7 @@ window.CONFIG = {
   runSpeed: { value: 4.6, min: 2, max: 9, step: 0.1 },             // com Shift
   mouseSens: { value: 0.0022, min: 0.0005, max: 0.006, step: 0.0001 }, // radianos por pixel
   turnSpeed: { value: 2.2, min: 0.5, max: 5, step: 0.1 },          // setas, radianos por segundo
+  cornerSlip: { value: 0.32, min: 0, max: 0.5, step: 0.08 },        // quanto o corpo escorrega para passar numa quina (m)
   reach: { value: 2.7, min: 1.5, max: 5, step: 0.1 },              // distância para examinar/falar (m)
   headBob: { value: 0.035, min: 0, max: 0.1, step: 0.005 },        // balanço da cabeça ao andar (m)
   // ---- exame de perto ----
