@@ -77,6 +77,8 @@ function rotulosDeToque() {
 }
 
 if (TOQUE) {
+  // fora do body, que gira junto com o jogo quando o aparelho está em pé: o aviso fica legível
+  const deite = document.createElement('div'); deite.id = 'deite'; deite.setAttribute('role', 'status'); deite.textContent = 'Segure o aparelho deitado para jogar.'; document.documentElement.appendChild(deite);
   document.body.classList.add('toque'); fitUi(); resize();
   document.body.insertAdjacentHTML('beforeend', '<div id="alavanca" class="parada"><i id="alavancaPino"></i></div>');
   canvas.addEventListener('pointerdown', dedoDesce); canvas.addEventListener('pointermove', dedoAnda);

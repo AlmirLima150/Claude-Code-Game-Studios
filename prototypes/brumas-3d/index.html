@@ -7,6 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Brumas com Máscara 3D</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2310141c'/%3E%3Ccircle cx='14' cy='14' r='7' fill='none' stroke='%23e8a33d' stroke-width='3'/%3E%3Cpath d='M19 19l7 7' stroke='%23e8a33d' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/fontes.css">
 <link rel="stylesheet" href="telas.css">
 </head>
@@ -786,12 +787,18 @@ function onKey(code) {
 }
 // S anda para trás; a solução abre pelo botão, Tab ou S com o caderno aberto
 const PAINEIS = ['notes', 'solve', 'mapPanel', 'opcoes'];
-function closeAll(segue = false) { if (document.activeElement) document.activeElement.blur(); PAINEIS.forEach(p => show(p, false)); const was = state.panel; state.panel = null; if (was && scene === 'play' && !segue) lockMouse(); refreshLockTip(); }
+/** Com um painel aberto, o que está atrás não recebe foco nem clique (Tab e Enter não chegam lá). */
+function isolaFundo(sim) { for (const id of ['title', 'intro', 'end', 'historia']) if ($(id)) $(id).inert = sim; }
+let focoAntes = null;
+function closeAll(segue = false) { if (document.activeElement) document.activeElement.blur(); PAINEIS.forEach(p => show(p, false)); const was = state.panel; state.panel = null; isolaFundo(false);
+  if (was === 'opcoes' && focoAntes && focoAntes.offsetParent) focoAntes.focus({ preventScroll: true }); if (was && scene === 'play' && !segue) lockMouse(); refreshLockTip(); }
 function openPanel(p) {
   if (state.panel === p) { closeAll(); return; }
   if (p === 'solve' && state.found.length < 3) return;
-  PAINEIS.forEach(q => show(q, false)); closeBox(); state.panel = p; show(p); SFX.page(); unlockMouse(); down.clear();
+  if (p === 'opcoes') focoAntes = document.activeElement;
+  isolaFundo(true); PAINEIS.forEach(q => show(q, false)); closeBox(); state.panel = p; show(p); SFX.page(); unlockMouse(); down.clear();
   if (p === 'notes') renderNotes(); else if (p === 'solve') renderSolve(); else if (p === 'opcoes') renderOpcoes(); else { drawMap(); if (TOQUE) centraPlanta(); }
+  if (p === 'opcoes') { const b = botoesDe($(p))[0]; if (b) b.focus({ preventScroll: true }); }
   refreshLockTip();
 }
 document.querySelectorAll('#notes [data-tab]').forEach(b => b.onclick = () => { state.tab = b.dataset.tab; SFX.page(); renderNotes(); });

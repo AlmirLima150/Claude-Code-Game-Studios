@@ -115,6 +115,10 @@ body { font-variant-numeric: tabular-nums; }
 .sus ul { margin: 8px 0 0; padding-left: 16px; font-size: 15px; line-height: 1.32; color: #463b30; } .sus .nada { font-size: 15px; color: #7d6f58; }
 .tag { font-family: inherit; font-size: 15px; font-weight: 600; padding: 2px 8px 3px; cursor: pointer; border: 2px solid; background: none; transform: rotate(-2deg); } .tag.s { color: var(--vinho); } .tag.d { color: #3f5a4c; } .tag.n { color: #7d6f58; border-style: dashed; transform: none; }
 #solve .pbody { display: flex; gap: 30px; }
+/* em pé, o jogo se desenha deitado; este aviso fica de pé para dar para ler */
+#deite { display: none; }
+@media (orientation: portrait) { #deite { display: block; position: fixed; z-index: 50; left: 16px; right: 16px; bottom: 16px; padding: 14px 16px; text-align: center; font: 18px/1.35 Spectral, Georgia, serif; color: #fff1d6; background: #10141cf2; border: 1px solid var(--ambar, #e8a33d); pointer-events: none; animation: some .6s 7s forwards; } }
+@keyframes some { to { opacity: 0; visibility: hidden; } }
 #maskCanvas { width: 290px; height: 379px; flex: none; box-shadow: 0 4px 14px #2a232088; transform: rotate(-1deg); margin: 6px 0 0 6px; }
 /* o caso: quatro partes, duas dúvidas em cada */
 .blocks { flex: 1; min-width: 0; }
