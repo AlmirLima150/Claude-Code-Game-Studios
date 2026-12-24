@@ -30,7 +30,8 @@ function retratoDoCaso() {
 /** Durante a acusação só muda o que pesa no final; o resto do caso fica como estava ao reunir todos. */
 function guardaAcusacao() { const s = leSalvo(); if (s) guarda(SALVO, { ...s, acu: state.acu }); }
 /** Depois de um final: guarda o momento antes da acusação, para uma tentativa nova. */
-function guardaPonto() { const s = leSalvo(); if (s) guarda(PONTO, { ...s, acu: null }); }
+// com prova faltando, a tentativa nova volta à investigação, para dar para achar
+function guardaPonto() { const s = leSalvo(); if (s) guarda(PONTO, { ...s, acu: null, acusou: !provasEmFalta().length }); }
 function lePonto() { const s = podeSalvar && leGuardado(PONTO); return s && s.v === SALVO_VERSAO && Array.isArray(s.found) ? s : null; }
 /** Guarda agora. Só durante a investigação: a acusação recomeça do início se a página fechar. */
 function salva() {

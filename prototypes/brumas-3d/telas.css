@@ -202,3 +202,8 @@ body { font-variant-numeric: tabular-nums; }
 
 /* perguntas em aberto, no alto do caderno */
 .abertas { border: 1px solid #2a232055; padding: 8px 14px; margin-bottom: 12px; } .abertas p { margin: 4px 0; } .abertas span { font-style: italic; color: #7d6f58; } .abertas p.da span { font-style: normal; font-weight: 600; color: #8e2a2a; }
+
+.so { margin: 0 0 8px; color: #8e2a2a; }
+/* um sai antes de o outro entrar: o nome do cômodo e o objetivo nunca se cruzam */
+#roomName { transition: opacity .3s .4s; } #objective { transition: transform .35s, opacity .8s; }
+#top.quieto #roomName { transition-delay: 0s; } #top.quieto #objective { transition-delay: .35s; }
