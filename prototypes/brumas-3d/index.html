@@ -54,7 +54,7 @@
   </div>
   <div id="pausa" class="panel hidden on">
     <div class="phead"><h2>Jogo pausado</h2><button class="btn x" data-close>Fechar (Esc)</button></div>
-    <div class="pbody"><p>Nada acontece enquanto o jogo está pausado. O caso fica salvo neste aparelho.</p>
+    <div class="pbody"><p>Nada acontece enquanto o jogo está pausado. <span id="pausaSalvo"></span></p>
       <div class="btns"><button class="btn big forte" id="bVolta">Continuar jogando</button><button class="btn big" id="bPausaOpcoes">Opções</button><button class="btn big" id="bMenu">Salvar e voltar ao menu</button></div></div>
   </div>
   <div id="exame" class="hidden">
@@ -800,7 +800,9 @@ function openPanel(p) {
   if (p === 'solve' && state.found.length < 3) return;
   if (p === 'opcoes') focoAntes = document.activeElement;
   isolaFundo(true); PAINEIS.forEach(q => show(q, false)); closeBox(); state.panel = p; show(p); SFX.page(); unlockMouse(); down.clear();
-  if (p === 'notes') renderNotes(); else if (p === 'solve') renderSolve(); else if (p === 'opcoes') renderOpcoes(); else if (p === 'mapPanel') { drawMap(); if (TOQUE) centraPlanta(); }
+  if (p === 'notes') renderNotes(); else if (p === 'solve') renderSolve(); else if (p === 'opcoes') renderOpcoes(); else if (p === 'pausa') { const salvo = state.found.length > 0; // o caso só é salvo a partir da primeira anotação
+    $('bMenu').textContent = salvo ? 'Salvar e voltar ao menu' : 'Voltar ao menu'; $('pausaSalvo').textContent = salvo ? 'O caso fica salvo neste aparelho.' : 'Ainda não há anotações: o caso só é salvo a partir da primeira.'; }
+  else if (p === 'mapPanel') { drawMap(); if (TOQUE) centraPlanta(); }
   if (p === 'opcoes') { const b = botoesDe($(p))[0]; if (b) b.focus({ preventScroll: true }); }
   refreshLockTip();
 }
@@ -862,9 +864,9 @@ function drawMap() {
     c.fillStyle = open ? T : '#7d6f58'; const quarto = r.id.startsWith('q_');
     const label = quarto ? r.name.replace('Quarto de ', '') : r.name; c.font = `${here ? '600 ' : ''}${quarto ? 20 : 27}px ${FONT}`;
     const cx = X((r.x0 + r.x1) / 2), cz = Z((r.z0 + r.z1) / 2);
-    if (r.id === 'vestibulo') { c.save(); c.translate(cx, cz); c.rotate(-Math.PI / 2); c.fillText(label, 0, 0); c.restore(); }
+    if (r.id === 'vestibulo') { c.save(); c.translate(cx, cz); c.rotate(-Math.PI / 2); c.fillText(label, 0, 0); if (!open) { c.font = `italic 20px ${FONT}`; c.fillText('trancado', 0, 28); } c.restore(); } // o corredor é estreito: os dois textos correm ao longo dele
     else c.fillText(label, cx, cz);
-    if (!open && !quarto) { c.font = `italic 20px ${FONT}`; c.fillText('trancado', cx, cz + 28); }
+    if (!open && !quarto && r.id !== 'vestibulo') { c.font = `italic 20px ${FONT}`; c.fillText('trancado', cx, cz + 28); }
     if (left) { c.fillStyle = V; c.beginPath(); c.arc(cx, cz + (r.id === 'vestibulo' ? 96 : 30), 7, 0, 7); c.fill(); }
   }
   // portas: um vão claro na parede
