@@ -7,6 +7,8 @@
 
 const A = C.acusacao;
 const PASSO = 1 / A.rodadas.length; // quanto Rafael recua por contestação vencida
+/** Contestações para as quais o caderno ainda não tem nenhuma prova: sem elas não há confissão. */
+const provasEmFalta = () => A.rodadas.filter(r => !Object.keys(r.certas).some(isFound));
 
 function corpoDe(id) { return id === 'tonico' ? tonico : people[id]; }
 function poeEm(id, [x, z]) { corpoDe(id).position.set(x, 0, z); if (id !== 'tonico') moveCollider(id, x, z); }
@@ -67,7 +69,7 @@ function proximaRodada() {
   if (a.rodada >= A.rodadas.length) { a.alvoLado = 1; fala(finalDaAcusacao().queda || A.queda, encerraAcusacao); return; }
   const r = A.rodadas[a.rodada]; events.push({ type: 'contesta', id: r.id });
   nextFlash = Math.max(nextFlash, 6); SFX.thunder(false);
-  fala(r.fala, Object.keys(r.certas).some(podeUsar) ? menuProvas : () => fala(A.semProva, socorro));
+  fala(r.fala, Object.keys(r.certas).some(podeUsar) ? menuProvas : () => { a.semProva = true; fala(A.semProva, socorro); });
 }
 const podeUsar = id => isFound(id) && !state.accuse.usadas.has(id) && !state.accuse.fora.has(id);
 
@@ -121,7 +123,7 @@ function socorro() {
 function finalDaAcusacao() {
   const n = state.accuse ? state.accuse.ajudas.length : 0, f = state.accuse ? state.accuse.falhas : 0;
   const id = n >= tune.endContested || f >= tune.endContestedErr ? 'contestado' : n || f >= tune.endSilentErr ? 'calado' : 'confessa';
-  return { id, ...A.finais[id], custo: (id === 'contestado' && n ? A.custo[state.accuse.ajudas[n - 1].quem] : '') || '', erros: !f ? '' : f === 1 ? 'Você errou uma vez diante da sala.' : `Você errou ${f} vezes diante da sala.` };
+  return { id, ...A.finais[id], falta: state.accuse && state.accuse.semProva ? 'Faltou uma prova no seu caderno.' : '', custo: (id === 'contestado' && n ? A.custo[state.accuse.ajudas[n - 1].quem] : '') || '', erros: !f ? '' : f === 1 ? 'Você errou uma vez diante da sala.' : `Você errou ${f} vezes diante da sala.` };
 }
 
 /** Tudo escuro por um instante; quando a luz volta, Rafael está na escada e Tonico na frente dele. */

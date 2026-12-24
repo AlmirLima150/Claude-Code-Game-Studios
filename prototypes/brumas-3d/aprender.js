@@ -12,7 +12,7 @@ const LICOES = [
   { tecla: 'Arraste para girar. Clique em cada ponto âmbar até ver tudo. No teclado: setas e E.', toque: 'Arraste para girar. Toque em cada ponto âmbar até ver tudo.', mostra: () => state.mode === 'exame', feito: () => state.found.length > 0 },
   { tecla: 'A pista já está anotada. Aperte C para abrir o caderno.', toque: 'A pista já está anotada. Toque em Caderno, no alto da tela.', mostra: naCasa, feito: () => state.panel === 'notes' },
   { tecla: 'Para falar com alguém, mire na pessoa e aperte E.', toque: 'Para falar com alguém, chegue perto e toque na pessoa.', quando: () => unlocked('vestibulo'), mostra: naCasa, feito: () => state.mode === 'conversa' && cv.sid !== 'tonico' },
-  { tecla: 'Uma pista explica outra. No caderno (C), Comparar só mostra lado a lado. Para responder, escolha Levar na mão.', toque: 'Uma pista explica outra. No Caderno, Comparar só mostra lado a lado. Para responder, escolha Levar na mão.', quando: () => !!ligacaoDaVez() || !!state.levando, mostra: naCasa, feito: () => !!state.levando },
+  { tecla: 'Uma pista explica outra. No caderno (C), Ler lado a lado não responde. Para responder, escolha Levar na mão.', toque: 'Uma pista explica outra. No Caderno, Ler lado a lado não responde. Para responder, escolha Levar na mão.', quando: () => !!ligacaoDaVez() || !!state.levando, mostra: naCasa, feito: () => !!state.levando },
   { tecla: 'Vá até a pista que combina com ela, mire e aperte E para Juntar. G guarda.', toque: 'Vá até a pista que combina com ela e toque para Juntar. Para guardar, toque no nome dela.', quando: () => !!state.levando, mostra: naCasa, feito: () => state.ligadas.length > 0 },
 ];
 const licaoAcabou = () => state.licao >= LICOES.length;

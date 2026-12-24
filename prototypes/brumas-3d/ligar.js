@@ -118,7 +118,9 @@ function renderSolve() {
   $('solveNota').textContent = `Para responder, pegue uma pista no Caderno, leve até a outra que explica ela e encoste. Respondidas: ${n} de ${total}.`;
   // com o caso fechado, o botão vem antes dos cartões: à vista no celular e sem tampar texto
   let h = '<div class="casos">';
-  const fecho = state.solved.size !== C.blocks.length ? '' : podeAcusar() ? `<button class="btn big forte acusar" id="bAcusar">${semTeclas('Reunir todos e acusar (Enter)')}</button>` : '<p class="acusar">Falta achar como a estante da biblioteca abre. Volte lá com a vela.</p>';
+  const fecho = state.solved.size !== C.blocks.length ? '' : podeAcusar() ? (provasEmFalta().length
+    ? `<p class="acusar">Ainda falta uma prova para a acusação. Sem ela, o culpado não vai confessar. Feche para continuar investigando (a Dica ajuda) ou acuse assim mesmo.</p><button class="btn big acusar" id="bAcusar">Acusar mesmo assim</button>`
+    : `<button class="btn big forte acusar" id="bAcusar">${semTeclas('Reunir todos e acusar (Enter)')}</button>`) : '<p class="acusar">Falta achar como a estante da biblioteca abre. Volte lá com a vela.</p>';
   if (fecho) h += `<div class="fecho">${fecho}</div>`;
   for (const b of [...C.blocks].sort((x, y) => x.por - y.por)) {
     h += `<div class="caso ${state.solved.has(b.id) ? 'ok' : ''}"><b>${esc(b.title)}</b>`;
@@ -129,7 +131,8 @@ function renderSolve() {
   el.innerHTML = h; if ($('bAcusar')) $('bAcusar').onclick = () => finish();
   el.parentNode.scrollTop = 0; drawMask($('maskCanvas'), state.solved.size, false);
 }
-function teclaSolucao(code) { if (code === 'Enter' && $('bAcusar')) { $('bAcusar').click(); return true; } return false; }
+/** Com prova faltando, acusar só por clique: Enter não passa por cima do aviso. */
+function teclaSolucao(code) { if (code === 'Enter' && $('bAcusar') && !provasEmFalta().length) { $('bAcusar').click(); return true; } return false; }
 
 /** Casos salvos antes da versão 0.7: as partes resolvidas viram ligações feitas. */
 function arrumaLigacoes() {
